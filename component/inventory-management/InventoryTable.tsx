@@ -10,7 +10,7 @@ import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
 import {
-  Chip,
+  
   Typography,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
@@ -132,28 +132,21 @@ export default function InventoryTable({ inventories, setInventoryData}: Props) 
             );
           case "stock":
             return (
-              <Chip
-                label={item.stock}
-                sx={{
-                  background:
-                    item.stock === 0
-                      ? "#FEE2E2"
-                      : item.stock <=
-                        item.minStock
-                      ? "#FEF3C7"
-                      : "#DCFCE7",
-                  color:
-                    item.stock === 0
-                      ? "#DC2626"
-                      : item.stock <=
-                        item.minStock
-                      ? "#B45309"
-                      : "#15803D",
-                  fontWeight: FONT_WEIGHT.BOLD,
-                  borderRadius: "8px",
-                  fontFamily: FONT_FAMILY.BODY,
-                }}
-              />
+             <Typography
+  sx={{
+    color:
+      item.stock === 0
+        ? "#DC2626"
+        : item.stock <= item.minStock
+        ? "#B45309"
+        : "#15803D",
+
+    fontWeight: FONT_WEIGHT.BOLD,
+    fontFamily: FONT_FAMILY.BODY,
+  }}
+>
+  {item.stock}
+</Typography>
             );
           case "price":
             return (

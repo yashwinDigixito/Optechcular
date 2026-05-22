@@ -19,6 +19,8 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { DescriptionOutlined } from "@mui/icons-material";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default function RoleViewContent({ id }: { id: string }) {
   const currentRole = roles.find((r) => r.id === id);
@@ -33,22 +35,10 @@ export default function RoleViewContent({ id }: { id: string }) {
   return (
     <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
       {/* Navigation Header */}
-      <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-        <Link href="/roles" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: FONT_WEIGHT.MEDIUM,
-              fontFamily: FONT_FAMILY.BUTTON,
-              fontSize: FONT_SIZE.SUB_HEADING,
-              color: colors.primary,
-            }}
-          >
-            Back 
-          </Button>
-        </Link>
-      </Box>
+      <BackButton
+                                       href="/roles"
+                                       fadeInStyle={getFadeInStyle(0.1)}
+                                     />
 
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
@@ -114,7 +104,7 @@ export default function RoleViewContent({ id }: { id: string }) {
                 />
                 <InfoLine 
                     label="Created On" 
-                    value={currentRole.createdOn} 
+                    value={formatDate(currentRole.createdOn)} 
                     icon={<CalendarMonthOutlinedIcon sx={{ fontSize: 20, color: colors.primary }} />}
                 />
               </SideCard>

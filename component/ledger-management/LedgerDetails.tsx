@@ -2,6 +2,7 @@
 
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
 import { Ledger } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import { InfoLine, SideCard, getFadeInStyle } from "@/component/common/ViewPage";
 import { AddModeratorTwoTone, LocalAtm } from "@mui/icons-material";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -20,6 +21,7 @@ import {
     Typography,
 } from "@mui/material";
 import Link from "next/link";
+import BackButton from "../common/BackButton";
 
 interface Props {
     ledger: Ledger;
@@ -31,22 +33,10 @@ export default function LedgerDetails({ ledger }: Props) {
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/ledgers" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+         <BackButton
+                                          href="/ledgers"
+                                          fadeInStyle={getFadeInStyle(0.1)}
+                                        />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -113,7 +103,7 @@ export default function LedgerDetails({ ledger }: Props) {
                                
                                 <InfoLine 
                                     label="Created On" 
-                                    value={ledger.createdOn} 
+                                    value={formatDate(ledger.createdOn)} 
                                     icon={<CalendarMonthOutlinedIcon sx={{ fontSize: 20, color: colors.primary }} />}
                                 />
                                 <InfoLine 
@@ -143,6 +133,7 @@ export default function LedgerDetails({ ledger }: Props) {
                                         Account Notes
                                     </Typography>
                                 </Stack>
+                                {ledger.notes && ledger.notes.trim() !== "" && (
                                 <Typography 
                                     sx={{ 
                                         color: colors.textMain, 
@@ -157,6 +148,7 @@ export default function LedgerDetails({ ledger }: Props) {
                                 >
                                     {ledger.notes || "No additional administrative notes recorded for this ledger."}
                                 </Typography>
+                                )}
                             </SideCard>
                         </Stack>
                     </Box>

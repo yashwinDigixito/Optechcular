@@ -4,7 +4,7 @@ export interface Customer {
   customerId: string;
   customerName: string;
   customerType: string;
-
+ fullName :string;
   status: string;
 
   profileImage?: string;
@@ -13,7 +13,8 @@ export interface Customer {
   phone: string;
   alternatePhone?: string;
   website?: string;
-
+addressLine1 ?: string;
+addressLine2 ?: string;
   address: string;
   city: string;
   state: string;
@@ -941,7 +942,110 @@ export interface FrameVariation {
 }
 
 
+export interface GRNItem {
+  barcode: string;
 
+  productName: string;
+
+  productSku: string;
+
+  category: string;
+
+  brand: string;
+
+  modelNo: string;
+
+  size: string;
+
+  so: string;
+
+  polarised: "Yes" | "No";
+
+  photochromatic: "Yes" | "No";
+
+  clipNo: string;
+
+  mrp: number;
+
+  buyingPrice: number;
+
+  grnQty: number;
+
+  receivedQty: number;
+
+  acceptedQty: number;
+
+  rejectedQty: number;
+
+  batchNo: string;
+
+  manufactureDate: string;
+
+  expiryDate: string;
+
+  taxPercentage: number;
+
+  discount: number;
+
+  totalAmount: number;
+}
+
+export interface GRN {
+  id: string;
+
+  grnId: string;
+
+  vendorName: string;
+
+  mobileNumber: string;
+
+  address: string;
+
+  gstNumber: string;
+
+  documentNo: string;
+
+  documentDate: string;
+
+  billingMethod: "Invoice" | "DC";
+
+  againstPurchaseOrder: "Yes" | "No";
+
+  purchaseOrderNo: string;
+
+  productType:
+    | "Optical Lens"
+    | "Frame/Sunglass"
+    | "Accessories"
+    | "Contact Lens"
+    | "Frame/Sunglass_Rx"
+    | "Accompaniments";
+
+  entryType:
+    | "Combined Entry"
+    | "Separate Entry"
+    | "Bulk Process";
+
+  barcode: string;
+
+  status:
+    | "Draft"
+    | "Pending"
+    | "Completed"
+    | "Cancelled";
+
+  remarks: string;
+
+  notes: string;
+
+  createdOn: string;
+
+  updatedDate: string;
+
+  createdBy: string;
+
+  grnItems: GRNItem[];
+}
 
 
 

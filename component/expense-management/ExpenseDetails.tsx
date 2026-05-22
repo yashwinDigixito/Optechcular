@@ -18,6 +18,8 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default async function ExpenseDetailsPage({
     params,
@@ -38,22 +40,10 @@ export default async function ExpenseDetailsPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Top Navigation Bar */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/expenses" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+             <BackButton
+             href="/customers"
+             fadeInStyle={getFadeInStyle(0.1)}
+           />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -103,7 +93,7 @@ export default async function ExpenseDetailsPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Transaction Date: {expense.expenseDate}
+                        Transaction Date: {formatDate(expense.expenseDate)}
                     </Typography>
                 </Box>
 
@@ -129,11 +119,11 @@ export default async function ExpenseDetailsPage({
                             <SideCard title="Financial Details">
                                 <InfoLine label="Total Amount" value={`${expense.currency} ${expense.amount.toLocaleString()}`} />
                                 <InfoLine label="Currency Code" value={expense.currency} />
-                                <InfoLine label="Billing Date" value={expense.expenseDate} />
+                                <InfoLine label="Billing Date" value={formatDate(expense.expenseDate)} />
                             </SideCard>
 
                             <SideCard title="Audit Tracking">
-                                <InfoLine label="System Entry" value={expense.createdOn} />
+                                <InfoLine label="System Entry" value={formatDate(expense.createdOn)} />
                                 <InfoLine label="Authorized By" value={expense.createdBy} />
                             </SideCard>
                         </Stack>
@@ -217,7 +207,7 @@ export default async function ExpenseDetailsPage({
                                         </Typography>
                                     </Box>
                                     
-                                    {expense.notes && (
+                                 {expense.notes && expense.notes.trim() !== "" && (
                                         <Box sx={{ pt: 2, borderTop: `1px dashed ${colors.border}` }}>
                                             <Typography sx={{ color: colors.textSecondary, fontSize: 11, fontWeight: FONT_WEIGHT.BOLD, fontFamily: FONT_FAMILY.BODY, textTransform: "uppercase", mb: 0.5 }}>
                                                 Internal Remarks

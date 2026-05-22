@@ -2,6 +2,7 @@
 
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT } from "@/assets/constants";
 import { BrandGroup } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -141,7 +142,7 @@ export default function BrandGroupTable({ groups, setGroupData }: Props) {
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {group.createdOn}
+                {formatDate(group.createdOn)}
               </Typography>
             );
           case "actions":

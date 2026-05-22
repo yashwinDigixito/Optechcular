@@ -2,6 +2,7 @@
 
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
 import { LedgerGroup } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import { InfoLine, SideCard, getFadeInStyle } from "@/component/common/ViewPage";
 import { AccountTreeTwoTone } from "@mui/icons-material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -18,6 +19,7 @@ import {
     Typography,
 } from "@mui/material";
 import Link from "next/link";
+import BackButton from "../common/BackButton";
 
 interface Props {
     ledgerGroup: LedgerGroup;
@@ -29,22 +31,10 @@ export default function LedgerGroupDetails({ ledgerGroup }: Props) {
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/ledger-groups" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+             <BackButton
+                                              href="/ledger-groups"
+                                              fadeInStyle={getFadeInStyle(0.1)}
+                                            />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -215,7 +205,7 @@ export default function LedgerGroupDetails({ ledgerGroup }: Props) {
                                             Reference Date
                                         </Typography>
                                         <Typography sx={{ color: colors.textMain, fontWeight: FONT_WEIGHT.MEDIUM }}>
-                                            {ledgerGroup.createdAt}
+                                            {formatDate(ledgerGroup.createdAt)}
                                         </Typography>
                                     </Box>
                                 </Stack>

@@ -19,6 +19,8 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function FrameViewPage({
     params,
@@ -42,22 +44,10 @@ export default async function FrameViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/frames" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+             <BackButton
+                        href="/products/frames"
+                        fadeInStyle={getFadeInStyle(0.1)}
+                      />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -85,7 +75,7 @@ export default async function FrameViewPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Created On: {frame.createdOn}
+                        Created On: {formatDate(frame.createdOn)}
                     </Typography>
                 </Box>
 

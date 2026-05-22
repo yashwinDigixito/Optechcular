@@ -3,6 +3,8 @@ import {
   DashboardStat,
   Expense,
   Frame,
+  GRN,
+  GRNItem,
   Inventory,
   Invoice,
   Ledger,
@@ -1682,8 +1684,8 @@ export const frames: Frame[] = [
     warrantyPeriod: "2 Years",
     supplierName: "Oakley India",
     countryOfOrigin: "USA",
-    createdOn: "10/05/2026",
-    updatedDate: "11/05/2026",
+    createdOn: "13/05/2026",
+    updatedDate: "12/05/2026",
     createdBy: "Admin",
     variations: [
       {
@@ -1756,7 +1758,8 @@ export const frames: Frame[] = [
     features: ["Luxury Finish", "Premium Hinges"],
     tax: 18,
     countryOfOrigin: "Italy",
-    createdOn: "13/05/2026",
+    createdOn: "14/05/2026",
+    updatedDate: "12/05/2026",
     variations: [
       {
         colorCode: "PRD-BRN",
@@ -1823,6 +1826,7 @@ export const frames: Frame[] = [
     description: "Stylish sporty sunglasses.",
     tax: 18,
     createdOn: "15/05/2026",
+    updatedDate: "12/05/2026",
     variations: [
       {
         colorCode: "MAT-BLK",
@@ -2741,7 +2745,7 @@ export const customers = [
     lastLogin: "2026-05-12",
     lastPurchase: "2026-05-11",
 
-    notes: "Premium repeat customer.",
+    notes: "",
 
     createdOn: "2026-05-01",
     updatedDate: "2026-05-12",
@@ -4364,3 +4368,471 @@ export const stores: Store[] = [
     capacityLimit: 64,
   }
 ];
+
+
+
+export const grnData: GRN[] = [
+  {
+    id: "1",
+
+    grnId: "GRN-1001",
+
+    vendorName: "A R ENTERPRISES",
+
+    mobileNumber: "+91 9876543210",
+
+    address: "70/A6 Rama Road, Delhi",
+
+    gstNumber: "07AAJFA1784A1ZS",
+
+    documentNo: "INV-4501",
+
+    documentDate: "2026-05-11",
+
+    billingMethod: "Invoice",
+
+    againstPurchaseOrder: "Yes",
+
+    purchaseOrderNo: "PO-2201",
+
+    productType: "Frame/Sunglass",
+
+    entryType: "Combined Entry",
+
+    barcode: "664689800124",
+
+    status: "Completed",
+
+    remarks: "All products received in good condition.",
+
+    notes: "Urgent stock received.",
+
+    createdOn: "2026-05-11",
+
+    updatedDate: "2026-05-12",
+
+    createdBy: "Admin",
+
+    grnItems: [
+      {
+        barcode: "664689800124",
+
+        productName: "TOM FORD FT5401/V 052",
+
+        productSku: "TF5401-052",
+
+        category: "Optical Frame",
+
+        brand: "Tom Ford",
+
+        modelNo: "FT5401",
+
+        size: "51-20-145",
+
+        so: "Optical Frame",
+
+        polarised: "No",
+
+        photochromatic: "No",
+
+        clipNo: "",
+
+        mrp: 32500,
+
+        buyingPrice: 21000,
+
+        grnQty: 2,
+
+        receivedQty: 2,
+
+        acceptedQty: 2,
+
+        rejectedQty: 0,
+
+        batchNo: "BATCH-101",
+
+        manufactureDate: "2026-01-10",
+
+        expiryDate: "",
+
+        taxPercentage: 18,
+
+        discount: 500,
+
+        totalAmount: 49060,
+      },
+    ],
+  },
+
+  {
+    id: "2",
+
+    grnId: "GRN-1002",
+
+    vendorName: "Vision Opticals",
+
+    mobileNumber: "+91 9123456789",
+
+    address: "Andheri East, Mumbai",
+
+    gstNumber: "27AAACV4456P1ZV",
+
+    documentNo: "DC-1005",
+
+    documentDate: "2026-05-13",
+
+    billingMethod: "DC",
+
+    againstPurchaseOrder: "No",
+
+    purchaseOrderNo: "",
+
+    productType: "Contact Lens",
+
+    entryType: "Separate Entry",
+
+    barcode: "CL99887711",
+
+    status: "Pending",
+
+    remarks: "Partial quantity received.",
+
+    notes: "",
+
+    createdOn: "2026-05-13",
+
+    updatedDate: "2026-05-13",
+
+    createdBy: "Manager",
+
+    grnItems: [
+      {
+        barcode: "CL99887711",
+
+        productName: "Bausch & Lomb Ultra",
+
+        productSku: "BL-ULTRA",
+
+        category: "Contact Lens",
+
+        brand: "Bausch & Lomb",
+
+        modelNo: "Ultra",
+
+        size: "14.2",
+
+        so: "Contact Lens",
+
+        polarised: "No",
+
+        photochromatic: "No",
+
+        clipNo: "",
+
+        mrp: 2500,
+
+        buyingPrice: 1800,
+
+        grnQty: 20,
+
+        receivedQty: 18,
+
+        acceptedQty: 18,
+
+        rejectedQty: 0,
+
+        batchNo: "CL-B-55",
+
+        manufactureDate: "2026-02-01",
+
+        expiryDate: "2028-02-01",
+
+        taxPercentage: 12,
+
+        discount: 200,
+
+        totalAmount: 36080,
+      },
+    ],
+  },
+
+  {
+    id: "3",
+
+    grnId: "GRN-1003",
+
+    vendorName: "Luxottica India",
+
+    mobileNumber: "+91 9988776655",
+
+    address: "Bangalore, Karnataka",
+
+    gstNumber: "29AABCL8899P1ZZ",
+
+    documentNo: "INV-9088",
+
+    documentDate: "2026-05-15",
+
+    billingMethod: "Invoice",
+
+    againstPurchaseOrder: "Yes",
+
+    purchaseOrderNo: "PO-3002",
+
+    productType: "Frame/Sunglass_Rx",
+
+    entryType: "Bulk Process",
+
+    barcode: "RAY99881",
+
+    status: "Completed",
+
+    remarks: "Premium sunglasses stock.",
+
+    notes: "Display section stock.",
+
+    createdOn: "2026-05-15",
+
+    updatedDate: "2026-05-15",
+
+    createdBy: "Admin",
+
+    grnItems: [
+      {
+        barcode: "RAY99881",
+
+        productName: "RayBan Aviator",
+
+        productSku: "RB3025",
+
+        category: "Sunglass",
+
+        brand: "RayBan",
+
+        modelNo: "3025",
+
+        size: "58-14-135",
+
+        so: "Sunglass",
+
+        polarised: "Yes",
+
+        photochromatic: "No",
+
+        clipNo: "",
+
+        mrp: 14500,
+
+        buyingPrice: 9800,
+
+        grnQty: 10,
+
+        receivedQty: 10,
+
+        acceptedQty: 10,
+
+        rejectedQty: 0,
+
+        batchNo: "RB-2026-01",
+
+        manufactureDate: "2026-01-20",
+
+        expiryDate: "",
+
+        taxPercentage: 18,
+
+        discount: 1000,
+
+        totalAmount: 114640,
+      },
+    ],
+  },
+
+  {
+    id: "4",
+
+    grnId: "GRN-1004",
+
+    vendorName: "Essilor India",
+
+    mobileNumber: "+91 8877665544",
+
+    address: "Noida, Uttar Pradesh",
+
+    gstNumber: "09AAACE4554D1ZT",
+
+    documentNo: "INV-7782",
+
+    documentDate: "2026-05-18",
+
+    billingMethod: "Invoice",
+
+    againstPurchaseOrder: "No",
+
+    purchaseOrderNo: "",
+
+    productType: "Optical Lens",
+
+    entryType: "Combined Entry",
+
+    barcode: "ESS-4455",
+
+    status: "Draft",
+
+    remarks: "Lens stock under QC.",
+
+    notes: "",
+
+    createdOn: "2026-05-18",
+
+    updatedDate: "2026-05-18",
+
+    createdBy: "Store Manager",
+
+    grnItems: [
+      {
+        barcode: "ESS-4455",
+
+        productName: "Essilor Crizal Lens",
+
+        productSku: "ESS-CRIZAL",
+
+        category: "Lens",
+
+        brand: "Essilor",
+
+        modelNo: "Crizal",
+
+        size: "Medium",
+
+        so: "Lens",
+
+        polarised: "No",
+
+        photochromatic: "Yes",
+
+        clipNo: "",
+
+        mrp: 8500,
+
+        buyingPrice: 6200,
+
+        grnQty: 15,
+
+        receivedQty: 15,
+
+        acceptedQty: 14,
+
+        rejectedQty: 1,
+
+        batchNo: "ESS-B22",
+
+        manufactureDate: "2026-03-12",
+
+        expiryDate: "",
+
+        taxPercentage: 18,
+
+        discount: 300,
+
+        totalAmount: 109440,
+      },
+    ],
+  },
+
+  {
+    id: "5",
+
+    grnId: "GRN-1005",
+
+    vendorName: "Oakley Sports",
+
+    mobileNumber: "+91 7766554433",
+
+    address: "Pune, Maharashtra",
+
+    gstNumber: "27AAACO9988L1ZK",
+
+    documentNo: "INV-6501",
+
+    documentDate: "2026-05-20",
+
+    billingMethod: "Invoice",
+
+    againstPurchaseOrder: "Yes",
+
+    purchaseOrderNo: "PO-4005",
+
+    productType: "Accessories",
+
+    entryType: "Separate Entry",
+
+    barcode: "OK-ACC-22",
+
+    status: "Cancelled",
+
+    remarks: "Shipment damaged during transport.",
+
+    notes: "Vendor informed for replacement.",
+
+    createdOn: "2026-05-20",
+
+    updatedDate: "2026-05-21",
+
+    createdBy: "Admin",
+
+    grnItems: [
+      {
+        barcode: "OK-ACC-22",
+
+        productName: "Oakley Cleaning Kit",
+
+        productSku: "OK-KIT-01",
+
+        category: "Accessories",
+
+        brand: "Oakley",
+
+        modelNo: "Cleaning Kit",
+
+        size: "Standard",
+
+        so: "Accessories",
+
+        polarised: "No",
+
+        photochromatic: "No",
+
+        clipNo: "",
+
+        mrp: 1200,
+
+        buyingPrice: 800,
+
+        grnQty: 50,
+
+        receivedQty: 50,
+
+        acceptedQty: 0,
+
+        rejectedQty: 50,
+
+        batchNo: "OK-B-55",
+
+        manufactureDate: "2026-04-01",
+
+        expiryDate: "",
+
+        taxPercentage: 18,
+
+        discount: 0,
+
+        totalAmount: 47200,
+      },
+    ],
+  },
+];
+
+
+
+

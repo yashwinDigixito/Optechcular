@@ -20,6 +20,8 @@ import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import QrCodeScannerOutlinedIcon from "@mui/icons-material/QrCodeScannerOutlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default async function InventoryDetailsPage({
     params,
@@ -37,22 +39,10 @@ export default async function InventoryDetailsPage({
 
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/inventory" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+             <BackButton
+             href="/inventory"
+                                              fadeInStyle={getFadeInStyle(0.1)}
+                                            />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
@@ -112,7 +102,7 @@ export default async function InventoryDetailsPage({
                             fontWeight: FONT_WEIGHT.BOLD,
                         }}
                     >
-                        Branch: {item.branch} | Warehouse Location: {item.location}
+                        Last Updated: {formatDate(item.updatedDate)}
                     </Typography>
                 </Box>
 
@@ -151,8 +141,8 @@ export default async function InventoryDetailsPage({
                             </SideCard>
 
                             <SideCard title="System Audit">
-                                <InfoLine label="Registered On" value={item.createdOn} />
-                                <InfoLine label="Last Stock Update" value={item.updatedDate} />
+                                <InfoLine label="Registered On" value={formatDate(item.createdOn)} />
+                                <InfoLine label="Last Stock Update" value={formatDate(item.updatedDate)} />
                                 <InfoLine label="Managed By" value={item.createdBy} />
                             </SideCard>
                         </Stack>
@@ -225,7 +215,7 @@ export default async function InventoryDetailsPage({
                                 <IconLine icon={<LocalShippingOutlinedIcon sx={{ color: colors.primary }} />} text={`Supplier: ${item.supplier}`} />
                                 <IconLine icon={<MapOutlinedIcon sx={{ color: colors.primary }} />} text={`Location: ${item.location}`} />
                             </SideCard>
-
+                             {item.notes && item.notes.trim() !== "" && (
                             <SideCard title="Internal Remarks">
                                 <Typography
                                     sx={{
@@ -239,6 +229,7 @@ export default async function InventoryDetailsPage({
                                     {item.notes || "No additional product instructions or notes found."}
                                 </Typography>
                             </SideCard>
+                                )}
 
                             <SideCard title="Logistics Overview">
                                 <IconLine icon={<StorefrontOutlinedIcon sx={{ color: colors.primary }} />} text={`Branch: ${item.branch}`} />

@@ -23,6 +23,8 @@ import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 
 import { DataNotFound, IconLine, InfoLine, SideCard, getFadeInStyle } from "../common/ViewPage";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 
 export default async function CustomerViewPage({
@@ -44,22 +46,10 @@ export default async function CustomerViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/customers" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+  <BackButton
+  href="/customers"
+  fadeInStyle={getFadeInStyle(0.1)}
+/>
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -111,7 +101,7 @@ export default async function CustomerViewPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Created On: {customer.createdOn}
+                        Created On: {formatDate(customer.createdOn)} 
                     </Typography>
                 </Box>
 
@@ -276,7 +266,7 @@ export default async function CustomerViewPage({
                                     {customer.country} - {customer.postalCode}
                                 </Typography>
                             </SideCard>
-
+                             {customer.notes && customer.notes.trim() !== "" && (
                             <SideCard title="Notes">
                                 <Typography 
                                     sx={{ 
@@ -286,9 +276,10 @@ export default async function CustomerViewPage({
                                         lineHeight: 1.7 
                                     }}
                                 >
-                                    {customer.notes || "No notes available"}
+                                    {customer.notes }
                                 </Typography>
                             </SideCard>
+                             )}
                         </Stack>
                     </Box>
                 </Box>

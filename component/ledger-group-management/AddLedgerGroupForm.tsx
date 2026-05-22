@@ -1,220 +1,272 @@
 "use client";
 
 import {
-  useState,
-} from "react";
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
 
 import {
   Box,
   Button,
+  Card,
   Grid,
   MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import Link from "next/link";
+import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import * as yup from "yup";
+
+import FormSection from "@/component/common/FormSection";
+import BackButton from "../common/BackButton";
+
+const validationSchema = yup.object({
+  groupName: yup.string().required("Ledger group name is required"),
+  status: yup.string().required("Status is required"),
+});
+
 export default function AddLedgerGroupForm() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
 
-  const router =
-    useRouter();
+  const { colors, borderRadius } = themeConfig;
 
-  const [formData, setFormData] =
-    useState({
-
+  const formik = useFormik({
+    initialValues: {
       groupName: "",
-
-      status:
-        "Active",
-
+      status: "Active",
       notes: "",
-    });
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      console.log("Ledger Group:", values);
+      router.push("/ledger-groups");
+    },
+  });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-
-    setFormData({
-
-      ...formData,
-
-      [e.target.name]:
-        e.target.value,
-    });
+  const buttonBaseSx = {
+    height: 52,
+    borderRadius: borderRadius.medium,
+    px: 4,
+    fontWeight: FONT_WEIGHT.BOLD,
+    fontFamily: FONT_FAMILY.BUTTON,
+    fontSize: FONT_SIZE.BUTTON,
+    textTransform: "none",
   };
 
-  const handleSubmit = () => {
+  const primaryButtonSx = {
+    ...buttonBaseSx,
+    background: colors.primary,
+    color: colors.white,
+    border: `1px solid ${colors.primary}`,
+    boxShadow: "none",
 
-    console.log(
-      "Ledger Group:",
-      formData
-    );
+    "&:hover": {
+      background: colors.primaryDark,
+      border: `1px solid ${colors.primaryDark}`,
+      color: colors.white,
+      boxShadow: "none",
+    },
 
-    router.push(
-      "/ledger-groups"
-    );
+    "&.Mui-disabled": {
+      background: colors.primary,
+      color: colors.white,
+      opacity: 0.5,
+    },
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-    <Box sx={{ mb: 3 }}>
-        <Link
-          href="/ledger-groups"
-          style={{
-            textDecoration:
-              "none",
-          }}
-        >
-          <Button
-            startIcon={
-              <ArrowBackIcon />
-            }
-            sx={{
-              textTransform:"none",
-              fontWeight:600,
-            }}
-          >
-            Back to Ledger Groups
-          </Button>
-        </Link>
-      </Box>
-      <Box
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/ledger-groups" />
+
+      <Card
         sx={{
           p: 4,
-
-          borderRadius:
-            "24px",
-
-          border:
-            "1px solid #E2E8F0",
-
-          background:
-            "#FFFFFF",
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
         <Typography
           sx={{
-            fontSize:
-              "28px",
-
-            fontWeight:
-              700,
-
-            mb: 4,
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
           }}
         >
           Add Ledger Group
         </Typography>
 
-        <Grid
-          container
-          spacing={3}
-        >
-          {/* GROUP NAME */}
-          <Grid size={{ xs: 12 }}>
-
-            <TextField
-              fullWidth
-              label="Ledger Group Name"
-              name="groupName"
-              value={
-                formData.groupName
-              }
-              onChange={
-                handleChange
-              }
-            />
-
-          </Grid>
-
-          {/* STATUS */}
-          <Grid size={{ xs: 12 }}>
-
-            <TextField
-              select
-              fullWidth
-              label="Status"
-              name="status"
-              value={
-                formData.status
-              }
-              onChange={
-                handleChange
-              }
-            >
-              <MenuItem value="Active">
-                Active
-              </MenuItem>
-
-              <MenuItem value="Inactive">
-                Inactive
-              </MenuItem>
-
-            </TextField>
-
-          </Grid>
-
-          {/* NOTES */}
-          <Grid size={{ xs: 12 }}>
-
-            <TextField
-              fullWidth
-              multiline
-              rows={4}
-              label="Notes"
-              name="notes"
-              value={
-                formData.notes
-              }
-              onChange={
-                handleChange
-              }
-            />
-
-          </Grid>
-
-        </Grid>
-
-        {/* BUTTONS */}
-        <Box
+        <Typography
           sx={{
-            mt: 5,
-
-            display:
-              "flex",
-
-            justifyContent:
-              "flex-end",
-
-            gap: 2,
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          <Button
-            variant="outlined"
-            onClick={() =>
-              router.push(
-                "/ledger-groups"
-              )
-            }
-          >
-            Cancel
-          </Button>
+          Step {step} of 2 - Add ledger group details, status, and internal
+          notes.
+        </Typography>
 
-          <Button
-            variant="contained"
-            onClick={
-              handleSubmit
-            }
-          >
-            Save Ledger Group
-          </Button>
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Ledger Group Information"
+                  description="Add ledger group name and current status."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Ledger Group Name *"
+                      name="groupName"
+                      value={formik.values.groupName}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.groupName &&
+                        Boolean(formik.errors.groupName)
+                      }
+                      helperText={
+                        formik.touched.groupName && formik.errors.groupName
+                      }
+                    />
+                  </Grid>
 
-        </Box>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.status &&
+                        Boolean(formik.errors.status)
+                      }
+                      helperText={formik.touched.status && formik.errors.status}
+                    >
+                      <MenuItem value="Active">Active</MenuItem>
+                      <MenuItem value="Inactive">Inactive</MenuItem>
+                    </TextField>
+                  </Grid>
+                </FormSection>
+              )}
 
-      </Box>
+              {step === 2 && (
+                <FormSection
+                  title="2. Additional Information"
+                  description="Add internal notes for this ledger group."
+                >
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
 
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
+
+                  {step < 2 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/ledger-groups")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Save Ledger Group
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
+            </Grid>
+          </form>
+        </FormikProvider>
+      </Card>
     </Box>
   );
 }

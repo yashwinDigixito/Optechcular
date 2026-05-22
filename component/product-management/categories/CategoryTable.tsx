@@ -13,6 +13,7 @@ import {
 
 import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/assets/utils";
 
 interface CategoryTableProps {
   categories: Category[];
@@ -140,7 +141,7 @@ export default function CategoryTable({
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {category.createdOn}
+                {formatDate(category.createdOn)}
               </Typography>
             );
           case "actions":

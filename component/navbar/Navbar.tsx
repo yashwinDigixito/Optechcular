@@ -61,8 +61,8 @@ const Navbar = ({
             backgroundColor: "white",
             zIndex: 1300,
             boxShadow: "none",
-            borderBottom:"1px solid #E5E7EB",
-            height: "72px",
+           
+            height: "60px",
             justifyContent: "center",
             }}
       >

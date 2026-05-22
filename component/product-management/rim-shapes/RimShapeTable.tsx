@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/assets/utils";
 
 interface Props {
   rimShapes: RimShape[];
@@ -187,7 +188,7 @@ export default function RimShapeTable({
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {shape.createdOn}
+                {formatDate(shape.createdOn)}
               </Typography>
             );
           case "actions":

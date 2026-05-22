@@ -9,6 +9,7 @@ import {
 import {
   SalesTarget,
 } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -153,7 +154,7 @@ export default function SalesTargetTable({ salesTargets, setSalesTargetData}: Pr
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                { target.dueDate }
+                { formatDate(target.dueDate) }
               </Typography>
             );
           case "month":

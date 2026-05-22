@@ -1,6 +1,14 @@
 "use client";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+import FormSection from "@/component/common/FormSection";
+
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import {
   Box,
   Button,
@@ -11,10 +19,9 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import * as yup from "yup";
-import FormSection from "@/component/common/FormSection";
 
 const groupTypes = [
   "Premium Brand Group",
@@ -47,6 +54,9 @@ const validationSchema = yup.object({
 
 export default function BrandGroupForm() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+
+  const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
     initialValues: {
@@ -84,39 +94,34 @@ export default function BrandGroupForm() {
     },
   });
 
+ 
+
   return (
-    <Box sx={{ p: 3, background: "#F8FAFC", minHeight: "100vh" }}>
-      <Box sx={{ mb: 3 }}>
-        <Link
-          href="/products/brand-groups"
-          style={{ textDecoration: "none" }}
-        >
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: 600,
-            }}
-          >
-            Back to Brand Groups
-          </Button>
-        </Link>
-      </Box>
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/products/brand-groups" />
 
       <Card
         sx={{
           p: 4,
-          borderRadius: "24px",
-          border: "1px solid #E2E8F0",
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
           boxShadow: "none",
+          background: colors.white,
         }}
       >
         <Typography
           sx={{
-            fontSize: 32,
-            fontWeight: 700,
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
             mb: 1,
-            color: "#0F172A",
           }}
         >
           Add Brand Group
@@ -124,208 +129,331 @@ export default function BrandGroupForm() {
 
         <Typography
           sx={{
-            color: "#64748B",
+            color: colors.textSecondary,
             mb: 4,
-            fontSize: "14px",
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Create and manage premium, budget, and luxury brand group classifications.
+          Step {step} of 4 - Create and manage premium, budget, and luxury brand
+          group classifications.
         </Typography>
 
         <FormikProvider value={formik}>
           <form onSubmit={formik.handleSubmit}>
             <Grid container spacing={1}>
-
-              <FormSection
-                title="1. Brand Group Information"
-                description="Configure group identity, classification, and operational settings."
-              >
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    fullWidth
-                    label="Group ID"
-                    name="groupId"
-                    value={formik.values.groupId}
-                    onChange={formik.handleChange}
-                    placeholder="e.g. BG-1001"
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    fullWidth
-                    label="Group Name *"
-                    name="groupName"
-                    value={formik.values.groupName}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    error={
-                      formik.touched.groupName &&
-                      Boolean(formik.errors.groupName)
-                    }
-                    helperText={
-                      formik.touched.groupName &&
-                      formik.errors.groupName
-                    }
-                    placeholder="e.g. Premium Brands"
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    select
-                    fullWidth
-                    label="Group Type *"
-                    name="groupType"
-                    value={formik.values.groupType}
-                    onChange={formik.handleChange}
-                  >
-                    {groupTypes.map((type) => (
-                      <MenuItem key={type} value={type}>
-                        {type}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    select
-                    fullWidth
-                    label="Parent Category *"
-                    name="parentCategory"
-                    value={formik.values.parentCategory}
-                    onChange={formik.handleChange}
-                  >
-                    {parentCategories.map((cat) => (
-                      <MenuItem key={cat} value={cat}>
-                        {cat}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    select
-                    fullWidth
-                    label="Priority Level *"
-                    name="priorityLevel"
-                    value={formik.values.priorityLevel}
-                    onChange={formik.handleChange}
-                  >
-                    {priorityLevels.map((level) => (
-                      <MenuItem key={level} value={level}>
-                        {level}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    select
-                    fullWidth
-                    label="Status *"
-                    name="status"
-                    value={formik.values.status}
-                    onChange={formik.handleChange}
-                  >
-                    <MenuItem value="Active">Active</MenuItem>
-                    <MenuItem value="Inactive">Inactive</MenuItem>
-                  </TextField>
-                </Grid>
-
-                <Grid size={{ xs: 12 }}>
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    label="Description"
-                    name="description"
-                    value={formik.values.description}
-                    onChange={formik.handleChange}
-                  />
-                </Grid>
-              </FormSection>
-
-              <FormSection
-                title="2. Performance Statistics"
-                description="Track group performance and business metrics."
-              >
-                {[
-                  ["Total Brands", "totalBrands"],
-                  ["Active Brands", "activeBrands"],
-                  ["Total Products", "totalProducts"],
-                  ["Revenue Contribution", "revenueContribution"],
-                  ["Display Order", "displayOrder"],
-                ].map(([label, name]) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={name}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Brand Group Information"
+                  description="Configure group identity, classification, and operational settings."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      type="number"
-                      label={label}
-                      name={name}
-                      value={(formik.values as any)[name]}
+                      label="Group ID"
+                      name="groupId"
+                      value={formik.values.groupId}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. BG-1001"
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Group Name *"
+                      name="groupName"
+                      value={formik.values.groupName}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.groupName &&
+                        Boolean(formik.errors.groupName)
+                      }
+                      helperText={
+                        formik.touched.groupName && formik.errors.groupName
+                      }
+                      placeholder="e.g. Premium Brands"
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Group Type *"
+                      name="groupType"
+                      value={formik.values.groupType}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.groupType &&
+                        Boolean(formik.errors.groupType)
+                      }
+                      helperText={
+                        formik.touched.groupType && formik.errors.groupType
+                      }
+                    >
+                      {groupTypes.map((type) => (
+                        <MenuItem key={type} value={type}>
+                          {type}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Parent Category *"
+                      name="parentCategory"
+                      value={formik.values.parentCategory}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.parentCategory &&
+                        Boolean(formik.errors.parentCategory)
+                      }
+                      helperText={
+                        formik.touched.parentCategory &&
+                        formik.errors.parentCategory
+                      }
+                    >
+                      {parentCategories.map((cat) => (
+                        <MenuItem key={cat} value={cat}>
+                          {cat}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Priority Level *"
+                      name="priorityLevel"
+                      value={formik.values.priorityLevel}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.priorityLevel &&
+                        Boolean(formik.errors.priorityLevel)
+                      }
+                      helperText={
+                        formik.touched.priorityLevel &&
+                        formik.errors.priorityLevel
+                      }
+                    >
+                      {priorityLevels.map((level) => (
+                        <MenuItem key={level} value={level}>
+                          {level}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.status && Boolean(formik.errors.status)
+                      }
+                      helperText={formik.touched.status && formik.errors.status}
+                    >
+                      <MenuItem value="Active">Active</MenuItem>
+                      <MenuItem value="Inactive">Inactive</MenuItem>
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Description"
+                      name="description"
+                      value={formik.values.description}
                       onChange={formik.handleChange}
                     />
                   </Grid>
-                ))}
-              </FormSection>
+                </FormSection>
+              )}
 
-              <FormSection
-                title="3. Manager Information"
-                description="Assign group manager and communication details."
-              >
-                {[
-                  ["Manager Name *", "managerName"],
-                  ["Manager Email *", "managerEmail"],
-                  ["Manager Phone *", "managerPhone"],
-                ].map(([label, name]) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={name}>
+              {step === 2 && (
+                <FormSection
+                  title="2. Performance Statistics"
+                  description="Track group performance and business metrics."
+                >
+                  {[
+                    ["Total Brands", "totalBrands"],
+                    ["Active Brands", "activeBrands"],
+                    ["Total Products", "totalProducts"],
+                    ["Revenue Contribution", "revenueContribution"],
+                    ["Display Order", "displayOrder"],
+                  ].map(([label, name]) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={name}>
+                      <TextField
+                        fullWidth
+                        type="number"
+                        label={label}
+                        name={name}
+                        value={(formik.values as any)[name]}
+                        onChange={formik.handleChange}
+                      />
+                    </Grid>
+                  ))}
+                </FormSection>
+              )}
+
+              {step === 3 && (
+                <FormSection
+                  title="3. Manager Information"
+                  description="Assign group manager and communication details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      label={label}
-                      name={name}
-                      value={(formik.values as any)[name]}
+                      label="Manager Name *"
+                      name="managerName"
+                      value={formik.values.managerName}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.managerName &&
+                        Boolean(formik.errors.managerName)
+                      }
+                      helperText={
+                        formik.touched.managerName &&
+                        formik.errors.managerName
+                      }
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Manager Email *"
+                      name="managerEmail"
+                      value={formik.values.managerEmail}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.managerEmail &&
+                        Boolean(formik.errors.managerEmail)
+                      }
+                      helperText={
+                        formik.touched.managerEmail &&
+                        formik.errors.managerEmail
+                      }
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Manager Phone *"
+                      name="managerPhone"
+                      value={formik.values.managerPhone}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.managerPhone &&
+                        Boolean(formik.errors.managerPhone)
+                      }
+                      helperText={
+                        formik.touched.managerPhone &&
+                        formik.errors.managerPhone
+                      }
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {step === 4 && (
+                <FormSection
+                  title="4. Additional Information"
+                  description="Add notes and extra operational information."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      type="date"
+                      label="Created On"
+                      name="createdOn"
+                      value={formik.values.createdOn}
+                      onChange={formik.handleChange}
+                      slotProps={{
+                        inputLabel: {
+                          shrink: true,
+                        },
+                      }}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      type="date"
+                      label="Updated Date"
+                      name="updatedDate"
+                      value={formik.values.updatedDate}
+                      onChange={formik.handleChange}
+                      slotProps={{
+                        inputLabel: {
+                          shrink: true,
+                        },
+                      }}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Created By"
+                      name="createdBy"
+                      value={formik.values.createdBy}
                       onChange={formik.handleChange}
                     />
                   </Grid>
-                ))}
-              </FormSection>
 
-              <FormSection
-                title="4. Additional Information"
-                description="Add notes and extra operational information."
-              >
-                <Grid size={{ xs: 12 }}>
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    label="Notes"
-                    name="notes"
-                    value={formik.values.notes}
-                    onChange={formik.handleChange}
-                  />
-                </Grid>
-              </FormSection>
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
 
               {formik.submitCount > 0 && !formik.isValid && (
                 <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
                   <Box
                     sx={{
                       p: 2,
-                      borderRadius: "12px",
-                      bgcolor: "#FEF2F2",
-                      border: "1px solid #FCA5A5",
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
                     }}
                   >
                     <Typography
                       sx={{
-                        color: "#DC2626",
-                        fontWeight: 700,
-                        fontSize: "14px",
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
                       }}
                     >
                       Please review the highlighted red sections above.
@@ -335,23 +463,51 @@ export default function BrandGroupForm() {
               )}
 
               <Grid size={{ xs: 12 }}>
-                <Button
-                  type="submit"
-                  variant="contained"
+                <Box
                   sx={{
-                    height: 52,
-                    borderRadius: "14px",
-                    px: 4,
-                    fontWeight: 700,
-                    boxShadow: "none",
-                    textTransform: "none",
-                    fontSize: "15px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
                   }}
                 >
-                  Save Group
-                </Button>
-              </Grid>
+                  <Button
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
 
+                  {step < 4 ? (
+                    <Button
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        variant="outlined"
+                        onClick={() => router.push("/products/brand-groups")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Save Group
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
             </Grid>
           </form>
         </FormikProvider>

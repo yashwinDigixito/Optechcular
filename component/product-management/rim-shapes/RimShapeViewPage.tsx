@@ -18,6 +18,8 @@ import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function RimShapeViewPage({
     params,
@@ -38,22 +40,10 @@ export default async function RimShapeViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/rim-shapes" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+           <BackButton
+                                   href="/products/rim-shapes"
+                                   fadeInStyle={getFadeInStyle(0.1)}
+                                 />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -81,7 +71,7 @@ export default async function RimShapeViewPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Created On: {rimShape.createdOn}
+                        Created On: {formatDate(rimShape.createdOn)}
                     </Typography>
                 </Box>
 
@@ -125,8 +115,8 @@ export default async function RimShapeViewPage({
 
                             <SideCard title="System Information">
                                 <InfoLine label="Created By" value={rimShape.createdBy} />
-                                <InfoLine label="Date Created" value={rimShape.createdOn} />
-                                <InfoLine label="Last Updated" value={rimShape.updatedDate} />
+                                <InfoLine label="Date Created" value={formatDate(rimShape.createdOn)} />
+                                <InfoLine label="Last Updated" value={formatDate(rimShape.updatedDate)} />
                             </SideCard>
                         </Stack>
                     </Box>
@@ -200,7 +190,7 @@ export default async function RimShapeViewPage({
                                 <IconLine icon={<BadgeOutlinedIcon sx={{ color: colors.primary }} />} text={`Status: ${rimShape.status}`} />
                             </SideCard>
 
-                            {rimShape.notes && (
+                          {rimShape.notes && rimShape.notes.trim() !== "" && (
                                 <SideCard title="Admin Notes">
                                     <Typography 
                                         sx={{ 

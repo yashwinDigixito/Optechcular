@@ -1,19 +1,30 @@
 "use client";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
 import {
   Box,
   Button,
+  Card,
   Divider,
   Grid,
   TextField,
   Typography,
 } from "@mui/material";
+
 import { FormikProvider, useFormik } from "formik";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import * as yup from "yup";
+
 import { Invoice } from "@/assets/types";
+import FormSection from "@/component/common/FormSection";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 
 interface Props {
   invoice: Invoice;
@@ -37,6 +48,9 @@ const validationSchema = yup.object({
 
 export default function EditInvoiceForm({ invoice }: Props) {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+
+  const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
     initialValues: {
@@ -91,6 +105,8 @@ export default function EditInvoiceForm({ invoice }: Props) {
     Number(formik.values.shippingCharge) -
     Number(formik.values.discountAmount);
 
+  
+
   const textField = (
     label: string,
     name: string,
@@ -120,230 +136,321 @@ export default function EditInvoiceForm({ invoice }: Props) {
           Boolean((formik.errors as any)[name])
         }
         helperText={
-          (formik.touched as any)[name] &&
-          (formik.errors as any)[name]
+          (formik.touched as any)[name] && (formik.errors as any)[name]
         }
       />
     </Grid>
   );
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Box sx={{ mb: 3 }}>
-        <Link href="/invoices" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{ textTransform: "none", fontWeight: 600 }}
-          >
-            Back
-          </Button>
-        </Link>
-      </Box>
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/invoices" />
 
-      <Box
+      <Card
         sx={{
-          background: "#FFFFFF",
-          borderRadius: "24px",
-          border: "1px solid #E2E8F0",
           p: 4,
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
         <Typography
           sx={{
-            fontSize: "28px",
-            fontWeight: 700,
-            color: "#0F172A",
-            mb: 4,
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
           }}
         >
           Edit Invoice
         </Typography>
 
+        <Typography
+          sx={{
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
+          }}
+        >
+          Step {step} of 6 - Update invoice details, customer information,
+          product details, payment, and invoice summary.
+        </Typography>
+
         <FormikProvider value={formik}>
           <form onSubmit={formik.handleSubmit}>
-            <Grid container spacing={3}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Invoice Details"
+                  description="Update invoice number, order number, invoice date, and due date."
+                >
+                  {textField("Invoice ID", "invoiceId")}
+                  {textField("Invoice No *", "invoiceNo")}
+                  {textField("Order No *", "orderNo")}
+                  {textField("Invoice Date", "invoiceDate", "date")}
+                  {textField("Due Date", "dueDate", "date")}
+                </FormSection>
+              )}
+
+              {step === 2 && (
+                <FormSection
+                  title="2. Customer Details"
+                  description="Update customer name, email, phone, billing address, and shipping address."
+                >
+                  {textField("Customer Name *", "customerName")}
+                  {textField("Email *", "email", "email")}
+                  {textField("Phone *", "phone")}
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Billing Address"
+                      name="billingAddress"
+                      value={formik.values.billingAddress}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Shipping Address"
+                      name="shippingAddress"
+                      value={formik.values.shippingAddress}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {step === 3 && (
+                <FormSection
+                  title="3. Product Details"
+                  description="Update product, category, brand, material, quantity, and price details."
+                >
+                  {textField("Product Name *", "productName")}
+                  {textField("Product Type", "productType")}
+                  {textField("Category *", "category")}
+                  {textField("Brand *", "brand")}
+                  {textField("Brand Group", "brandGroup")}
+                  {textField("Material *", "material")}
+                  {textField("Quantity *", "quantity", "number")}
+                  {textField("Unit Price *", "unitPrice", "number")}
+                  {textField("Tax %", "tax", "number")}
+                  {textField("Discount", "discount", "number")}
+                </FormSection>
+              )}
+
+              {step === 4 && (
+                <FormSection
+                  title="4. Amount Details"
+                  description="Update subtotal, tax, discount, shipping, paid amount, and balance due."
+                >
+                  {textField("Line Total", "lineTotal", "number")}
+                  {textField("Subtotal", "subtotal", "number")}
+                  {textField("Tax Amount", "taxAmount", "number")}
+                  {textField("Discount Amount", "discountAmount", "number")}
+                  {textField("Shipping Charge", "shippingCharge", "number")}
+                  {textField("Paid Amount", "paidAmount", "number")}
+                  {textField("Balance Due", "balanceDue", "number")}
+                </FormSection>
+              )}
+
+              {step === 5 && (
+                <FormSection
+                  title="5. Payment Details"
+                  description="Update invoice status, payment status, payment method, and transaction ID."
+                >
+                  {textField("Invoice Status *", "invoiceStatus")}
+                  {textField("Payment Status *", "paymentStatus")}
+                  {textField("Payment Method", "paymentMethod")}
+                  {textField("Transaction ID", "transactionId")}
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {step === 6 && (
+                <Grid size={{ xs: 12 }}>
+                  <Box
+                    sx={{
+                      mt: 2,
+                      p: 3,
+                      borderRadius: borderRadius.medium,
+                      background: colors.bgLight,
+                      border: `1px solid ${colors.border}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: "20px",
+                        fontFamily: FONT_FAMILY.HEADING,
+                        color: colors.textMain,
+                        mb: 2,
+                      }}
+                    >
+                      Invoice Summary
+                    </Typography>
+
+                    <Divider sx={{ mb: 2 }} />
+
+                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                      <Typography>Subtotal</Typography>
+                      <Typography sx={{ fontWeight: FONT_WEIGHT.SEMI_BOLD }}>
+                        ₹{Number(formik.values.subtotal).toLocaleString()}
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                      <Typography>Tax Amount</Typography>
+                      <Typography sx={{ fontWeight: FONT_WEIGHT.SEMI_BOLD }}>
+                        ₹{Number(formik.values.taxAmount).toLocaleString()}
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                      <Typography>Shipping</Typography>
+                      <Typography sx={{ fontWeight: FONT_WEIGHT.SEMI_BOLD }}>
+                        ₹{Number(formik.values.shippingCharge).toLocaleString()}
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
+                      <Typography>Discount</Typography>
+                      <Typography sx={{ fontWeight: FONT_WEIGHT.SEMI_BOLD }}>
+                        -₹{Number(formik.values.discountAmount).toLocaleString()}
+                      </Typography>
+                    </Box>
+
+                    <Divider sx={{ mb: 2 }} />
+
+                    <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                      <Typography
+                        sx={{
+                          fontWeight: FONT_WEIGHT.BOLD,
+                          fontSize: "18px",
+                          color: colors.textMain,
+                        }}
+                      >
+                        Grand Total
+                      </Typography>
+
+                      <Typography
+                        sx={{
+                          fontWeight: FONT_WEIGHT.BOLD,
+                          fontSize: "20px",
+                          color: colors.primary,
+                        }}
+                      >
+                        ₹{grandTotal.toLocaleString()}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Grid>
+              )}
+
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
               <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mb: 2 }}>
-                  Invoice Details
-                </Typography>
-              </Grid>
-
-              {textField("Invoice ID", "invoiceId")}
-              {textField("Invoice No *", "invoiceNo")}
-              {textField("Order No *", "orderNo")}
-              {textField("Invoice Date", "invoiceDate", "date")}
-              {textField("Due Date", "dueDate", "date")}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>
-                  Customer Details
-                </Typography>
-              </Grid>
-
-              {textField("Customer Name *", "customerName")}
-              {textField("Email *", "email")}
-              {textField("Phone *", "phone")}
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Billing Address"
-                  name="billingAddress"
-                  value={formik.values.billingAddress}
-                  onChange={formik.handleChange}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Shipping Address"
-                  name="shippingAddress"
-                  value={formik.values.shippingAddress}
-                  onChange={formik.handleChange}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>
-                  Product Details
-                </Typography>
-              </Grid>
-
-              {textField("Product Name *", "productName")}
-              {textField("Product Type", "productType")}
-              {textField("Category *", "category")}
-              {textField("Brand *", "brand")}
-              {textField("Brand Group", "brandGroup")}
-              {textField("Material *", "material")}
-              {textField("Quantity *", "quantity", "number")}
-              {textField("Unit Price *", "unitPrice", "number")}
-              {textField("Tax %", "tax", "number")}
-              {textField("Discount", "discount", "number")}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>
-                  Amount Details
-                </Typography>
-              </Grid>
-
-              {textField("Line Total", "lineTotal", "number")}
-              {textField("Subtotal", "subtotal", "number")}
-              {textField("Tax Amount", "taxAmount", "number")}
-              {textField("Discount Amount", "discountAmount", "number")}
-              {textField("Shipping Charge", "shippingCharge", "number")}
-              {textField("Paid Amount", "paidAmount", "number")}
-              {textField("Balance Due", "balanceDue", "number")}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>
-                  Payment Details
-                </Typography>
-              </Grid>
-
-              {textField("Invoice Status *", "invoiceStatus")}
-              {textField("Payment Status *", "paymentStatus")}
-              {textField("Payment Method", "paymentMethod")}
-              {textField("Transaction ID", "transactionId")}
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={4}
-                  label="Notes"
-                  name="notes"
-                  value={formik.values.notes}
-                  onChange={formik.handleChange}
-                />
-              </Grid>
-            </Grid>
-
-            <Box
-              sx={{
-                mt: 5,
-                p: 3,
-                borderRadius: "16px",
-                background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
-              }}
-            >
-              <Typography sx={{ fontWeight: 700, fontSize: "20px", mb: 2 }}>
-                Invoice Summary
-              </Typography>
-
-              <Divider sx={{ mb: 2 }} />
-
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                <Typography>Subtotal</Typography>
-                <Typography sx={{ fontWeight: 600 }}>
-                  ₹{Number(formik.values.subtotal).toLocaleString()}
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                <Typography>Tax Amount</Typography>
-                <Typography sx={{ fontWeight: 600 }}>
-                  ₹{Number(formik.values.taxAmount).toLocaleString()}
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                <Typography>Shipping</Typography>
-                <Typography sx={{ fontWeight: 600 }}>
-                  ₹{Number(formik.values.shippingCharge).toLocaleString()}
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-                <Typography>Discount</Typography>
-                <Typography sx={{ fontWeight: 600 }}>
-                  -₹{Number(formik.values.discountAmount).toLocaleString()}
-                </Typography>
-              </Box>
-
-              <Divider sx={{ mb: 2 }} />
-
-              <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                <Typography sx={{ fontWeight: 700, fontSize: "18px" }}>
-                  Grand Total
-                </Typography>
-
-                <Typography
+                <Box
                   sx={{
-                    fontWeight: 700,
-                    fontSize: "20px",
-                    color: "#2563EB",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                    mt: 3,
                   }}
                 >
-                  ₹{grandTotal.toLocaleString()}
-                </Typography>
-              </Box>
-            </Box>
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
 
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 2,
-                mt: 5,
-              }}
-            >
-              <Button variant="outlined" onClick={() => router.push("/invoices")}>
-                Cancel
-              </Button>
+                  {step < 6 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/invoices")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
 
-              <Button type="submit" variant="contained">
-                Update Invoice
-              </Button>
-            </Box>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Update Invoice
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
+            </Grid>
           </form>
         </FormikProvider>
-      </Box>
+      </Card>
     </Box>
   );
 }

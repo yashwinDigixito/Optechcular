@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/assets/utils";
 
 interface Props {
   frames: Frame[];
@@ -221,7 +222,7 @@ export default function FrameTable({
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {frame.createdOn}
+                {formatDate(frame.createdOn)}
               </Typography>
             );
           case "actions":

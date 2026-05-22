@@ -25,6 +25,8 @@ import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/const
 import { invoices } from "@/assets/genericdata";
 import StatusChip from "@/component/common/StatusChip";
 import { DataNotFound, IconLine, InfoLine, SideCard, SummaryLine, getFadeInStyle } from "@/component/common/ViewPage";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default async function InvoiceDetails({
     params,
@@ -45,22 +47,11 @@ export default async function InvoiceDetails({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/invoices" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+            
+              <BackButton
+                                               href="/invoices"
+                                               fadeInStyle={getFadeInStyle(0.1)}
+                                             />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -89,7 +80,7 @@ export default async function InvoiceDetails({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Issued Date: {invoice.invoiceDate}
+                        Issued Date: { formatDate(invoice.invoiceDate)}
                     </Typography>
                 </Box>
 
@@ -160,8 +151,8 @@ export default async function InvoiceDetails({
                             </SideCard>
 
                             <SideCard title="System Audit">
-                                <InfoLine label="Entry Date" value={invoice.createdOn} />
-                                <InfoLine label="Last Update" value={invoice.updatedDate} />
+                                <InfoLine label="Entry Date" value={formatDate(invoice.createdOn)} />
+                                <InfoLine label="Last Update" value={formatDate(invoice.updatedDate)} />
                                 <InfoLine label="Authorized By" value={invoice.createdBy} />
                             </SideCard>
                         </Stack>
@@ -225,12 +216,13 @@ export default async function InvoiceDetails({
                                     {invoice.shippingAddress || "Matches billing address"}
                                 </Typography>
                             </SideCard>
-
+                               {invoice.notes && invoice.notes.trim() !== "" && (
                             <SideCard title="Internal Remarks">
                                 <Typography sx={{ color: colors.textSecondary, fontSize: FONT_SIZE.SMALL, fontFamily: FONT_FAMILY.BODY, fontStyle: "italic", lineHeight: 1.6 }}>
                                     {invoice.notes || "No additional instructions recorded for this billing cycle."}
                                 </Typography>
                             </SideCard>
+                                )}
                         </Stack>
                     </Box>
                 </Box>

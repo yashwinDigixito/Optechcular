@@ -21,6 +21,8 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function MaterialViewPage({
     params,
@@ -41,22 +43,10 @@ export default async function MaterialViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/materials" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+             <BackButton
+                        href="/products/materials"
+                        fadeInStyle={getFadeInStyle(0.1)}
+                      />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -84,7 +74,7 @@ export default async function MaterialViewPage({
                             fontWeight: FONT_WEIGHT.REGULAR
                         }}
                     >
-                        Created On: {material.createdOn}
+                        Created On: {formatDate(material.createdOn)}
                     </Typography>
                 </Box>
 
@@ -137,7 +127,7 @@ export default async function MaterialViewPage({
 
                             <SideCard title="System Audit">
                                 <InfoLine label="Created By" value={material.createdBy} />
-                                <InfoLine label="Last Updated" value={material.updatedDate} />
+                                <InfoLine label="Last Updated" value={formatDate(material.updatedDate)} />
                                 <InfoLine label="Modified By" value={material.lastModifiedBy} />
                             </SideCard>
                         </Stack>
@@ -217,7 +207,7 @@ export default async function MaterialViewPage({
                                 <IconLine icon={<BadgeOutlinedIcon sx={{ color: colors.primary }} />} text={`Supplier: ${material.supplierName}`} />
                             </SideCard>
 
-                            {material.notes && (
+                            {material.notes && material.notes.trim() !== "" && (
                                 <SideCard title="Internal Notes">
                                     <Typography 
                                         sx={{ 

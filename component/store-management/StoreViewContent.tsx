@@ -2,6 +2,7 @@
 
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
 import { stores } from "@/assets/genericdata";
+import { formatDate } from "@/assets/utils";
 import { DataNotFound, InfoLine, SideCard, getFadeInStyle } from "@/component/common/ViewPage";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
@@ -31,6 +32,7 @@ import {
   Typography,
 } from "@mui/material";
 import Link from "next/link";
+import BackButton from "../common/BackButton";
 
 export default function StoreViewContent({ id }: { id: string }) {
   const currentStore = stores.find((s) => s.id === id);
@@ -63,20 +65,10 @@ export default function StoreViewContent({ id }: { id: string }) {
     <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight, pb: 6 }}>
       {/* Navigation Header */}
       <Box sx={{ px: 3, pt: 2, display: "flex", justifyContent: "space-between", alignItems: "center", ...getFadeInStyle(0.1) }}>
-        <Link href="/stores" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: FONT_WEIGHT.MEDIUM,
-              fontFamily: FONT_FAMILY.BUTTON,
-              fontSize: FONT_SIZE.SUB_HEADING,
-              color: colors.primary,
-            }}
-          >
-            Back to Register
-          </Button>
-        </Link>
+          <BackButton
+                                           href="/stores"
+                                           fadeInStyle={getFadeInStyle(0.1)}
+                                         />
         <Chip
           label="ERP Branch Terminal"
           variant="outlined"
@@ -90,7 +82,7 @@ export default function StoreViewContent({ id }: { id: string }) {
         />
       </Box>
 
-      <Container maxWidth="xl" sx={{ py: 3 }}>
+      <Container maxWidth="xl" sx={{ py: 1 }}>
         {/* Header Section */}
         <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
           <Stack direction="row" spacing={2} sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
@@ -140,7 +132,7 @@ export default function StoreViewContent({ id }: { id: string }) {
                 fontWeight: FONT_WEIGHT.SEMI_BOLD
             }}
           >
-            System Code: {currentStore.storeCode} • Registered On: {currentStore.createdOn}
+            System Code: {currentStore.storeCode} • Registered On: {formatDate(currentStore.createdOn)}
           </Typography>
         </Box>
 

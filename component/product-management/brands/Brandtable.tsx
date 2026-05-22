@@ -13,6 +13,7 @@ import {
 
 import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/assets/utils";
 
 interface BrandTableProps {
   brands: Brand[];
@@ -167,7 +168,7 @@ export default function BrandTable({
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {brand.createdDate}
+                {formatDate(brand.createdDate)}
               </Typography>
             );
           case "actions":

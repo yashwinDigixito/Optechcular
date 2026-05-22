@@ -7,6 +7,7 @@ import {
   themeConfig,
 } from "@/assets/constants";
 import { RoleType } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -166,7 +167,7 @@ export default function RoleTable({ roles,setRoleData}: Props) {
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                { role.createdOn }
+                { formatDate(role.createdOn) }
               </Typography>
             );
           case "actions":

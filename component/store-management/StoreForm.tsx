@@ -1,257 +1,410 @@
 "use client";
 
 import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
+import {
   Box,
   Button,
+  Card,
+  Grid,
+  MenuItem,
   TextField,
   Typography,
-  MenuItem,
-  Stack,
-  Divider,
 } from "@mui/material";
-import Link from "next/link";
-import { useState } from "react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+
+import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import * as yup from "yup";
+
+import FormSection from "@/component/common/FormSection";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+
+const validationSchema = yup.object({
+  storeName: yup.string().required("Store name is required"),
+  storeCode: yup.string().required("Store code is required"),
+  location: yup.string().required("Location is required"),
+  phone: yup.string().required("Phone is required"),
+  email: yup.string().email("Enter valid email").required("Email is required"),
+  manager: yup.string().required("Manager is required"),
+  status: yup.string().required("Status is required"),
+  storeType: yup.string().required("Store type is required"),
+  gstin: yup.string().required("GSTIN is required"),
+  monthlyTarget: yup.number().min(0).required("Monthly target is required"),
+  monthlyRevenue: yup.number().min(0).required("Monthly revenue is required"),
+  totalStaff: yup.number().min(0).required("Total staff is required"),
+  totalSKUs: yup.number().min(0).required("Total SKUs is required"),
+  inventoryValue: yup.number().min(0).required("Inventory value is required"),
+  operatingHours: yup.string().required("Operating hours are required"),
+  capacityLimit: yup.number().min(0).required("Capacity limit is required"),
+});
 
 export default function StoreForm() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
 
-  // Basic Info
-  const [storeName, setStoreName] = useState("");
-  const [storeCode, setStoreCode] = useState("");
-  const [storeType, setStoreType] = useState("Retail Outlet");
-  const [manager, setManager] = useState("");
-  const [status, setStatus] = useState("Active");
+  const { colors, borderRadius } = themeConfig;
 
-  // Contact Info
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [location, setLocation] = useState("");
+  const formik = useFormik({
+    initialValues: {
+      id: "",
+      storeName: "",
+      storeCode: "",
+      location: "",
+      phone: "",
+      email: "",
+      manager: "",
+      status: "Active",
+      createdOn: new Date().toISOString().split("T")[0],
+      storeType: "Retail Outlet",
+      gstin: "",
+      monthlyTarget: 0,
+      monthlyRevenue: 0,
+      totalStaff: 0,
+      totalSKUs: 0,
+      inventoryValue: 0,
+      operatingHours: "10:00 AM - 09:30 PM",
+      capacityLimit: 50,
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      console.log("ERP Store Registered:", values);
+      router.push("/stores");
+    },
+  });
 
-  // ERP Specific Info
-  const [gstin, setGstin] = useState("");
-  const [monthlyTarget, setMonthlyTarget] = useState("");
-  const [monthlyRevenue, setMonthlyRevenue] = useState("");
-  const [totalStaff, setTotalStaff] = useState("");
-  const [totalSKUs, setTotalSKUs] = useState("");
-  const [inventoryValue, setInventoryValue] = useState("");
-  const [operatingHours, setOperatingHours] = useState("10:00 AM - 09:30 PM");
-
-  const handleSubmit = () => {
-    const payload = {
-      storeName,
-      storeCode,
-      storeType,
-      manager,
-      status,
-      phone,
-      email,
-      location,
-      gstin,
-      monthlyTarget: Number(monthlyTarget) || 0,
-      monthlyRevenue: Number(monthlyRevenue) || 0,
-      totalStaff: Number(totalStaff) || 0,
-      totalSKUs: Number(totalSKUs) || 0,
-      inventoryValue: Number(inventoryValue) || 0,
-      operatingHours,
-      capacityLimit: 50, // default capacity
-      createdOn: new Date().toLocaleDateString("en-GB"),
-    };
-
-    console.log("ERP Store Registered:", payload);
-    router.push("/stores");
-  };
+ 
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string,
+    md: number = 6
+  ) => (
+    <Grid size={{ xs: 12, md }} key={name}>
+      <TextField
+        fullWidth
+        type={type}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        placeholder={placeholder}
+        slotProps={
+          type === "date"
+            ? {
+                inputLabel: {
+                  shrink: true,
+                },
+              }
+            : undefined
+        }
+        error={
+          (formik.touched as any)[name] &&
+          Boolean((formik.errors as any)[name])
+        }
+        helperText={
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        }
+      />
+    </Grid>
+  );
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Box sx={{ mb: 3 }}>
-        <Link href="/stores" style={{ textDecoration: "none" }}>
-          <Button startIcon={<ArrowBackIcon />} sx={{ textTransform: "none", fontWeight: 600 }}>
-            Back to Stores
-          </Button>
-        </Link>
-      </Box>
-      <Box
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/stores" />
+
+      <Card
         sx={{
-          background: "#FFFFFF",
-          borderRadius: "24px",
-          border: "1px solid #E2E8F0",
           p: 4,
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
-        <Typography sx={{ fontSize: "28px", fontWeight: 700, color: "#0F172A", mb: 1 }}>
+        <Typography
+          sx={{
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
+          }}
+        >
           Add Store
         </Typography>
-        <Typography sx={{ color: "#64748B", mb: 4, fontSize: "14px" }}>
-          Register a new branch, warehouse, or retail showroom into the Optechcular ERP network.
+
+        <Typography
+          sx={{
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
+          }}
+        >
+          Step {step} of 3 - Register a new branch, warehouse, or retail
+          showroom into the Optechcular ERP network.
         </Typography>
 
-        <Stack spacing={4}>
-          {/* SECTION 1: PRIMARY INFORMATION */}
-          <Box>
-            <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#334155", mb: 2 }}>
-              1. Branch Profiling
-            </Typography>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
-              <TextField
-                fullWidth
-                label="Store Name"
-                value={storeName}
-                onChange={(e) => setStoreName(e.target.value)}
-                placeholder="e.g. Hyderabad Hitech City Store"
-              />
-              <TextField
-                fullWidth
-                label="Store Code"
-                value={storeCode}
-                onChange={(e) => setStoreCode(e.target.value)}
-                placeholder="e.g. STR-HYD-04"
-              />
-              <TextField
-                select
-                fullWidth
-                label="Store Type"
-                value={storeType}
-                onChange={(e) => setStoreType(e.target.value)}
-              >
-                <MenuItem value="Retail Outlet">Retail Outlet</MenuItem>
-                <MenuItem value="Mega Showroom">Mega Showroom</MenuItem>
-                <MenuItem value="Warehouse Hub">Warehouse Hub</MenuItem>
-                <MenuItem value="Distribution Center">Distribution Center</MenuItem>
-              </TextField>
-              <TextField
-                select
-                fullWidth
-                label="Status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <MenuItem value="Active">Active</MenuItem>
-                <MenuItem value="Inactive">Inactive</MenuItem>
-              </TextField>
-            </Box>
-          </Box>
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Branch Profiling"
+                  description="Add store ID, name, code, type, status, and created date."
+                >
+                  {textField("ID", "id", "text", "e.g. 1")}
+                  {textField(
+                    "Store Name *",
+                    "storeName",
+                    "text",
+                    "e.g. Mumbai Flagship Store"
+                  )}
+                  {textField(
+                    "Store Code *",
+                    "storeCode",
+                    "text",
+                    "e.g. STR-MUM-01"
+                  )}
 
-          <Divider />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Store Type *"
+                      name="storeType"
+                      value={formik.values.storeType}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.storeType &&
+                        Boolean(formik.errors.storeType)
+                      }
+                      helperText={
+                        formik.touched.storeType && formik.errors.storeType
+                      }
+                    >
+                      <MenuItem value="Retail Outlet">Retail Outlet</MenuItem>
+                      <MenuItem value="Mega Showroom">Mega Showroom</MenuItem>
+                      <MenuItem value="Warehouse Hub">Warehouse Hub</MenuItem>
+                      <MenuItem value="Distribution Center">
+                        Distribution Center
+                      </MenuItem>
+                    </TextField>
+                  </Grid>
 
-          {/* SECTION 2: CONTACT & OPERATING */}
-          <Box>
-            <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#334155", mb: 2 }}>
-              2. Operations & Contacts
-            </Typography>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
-              <TextField
-                fullWidth
-                label="Store Manager Name"
-                value={manager}
-                onChange={(e) => setManager(e.target.value)}
-                placeholder="e.g. Suresh Kumar"
-              />
-              <TextField
-                fullWidth
-                label="Operating Hours"
-                value={operatingHours}
-                onChange={(e) => setOperatingHours(e.target.value)}
-                placeholder="e.g. 10:00 AM - 09:30 PM"
-              />
-              <TextField
-                fullWidth
-                label="Contact Phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. +91 9100223344"
-              />
-              <TextField
-                fullWidth
-                label="Contact Email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. hyderabad04@optechcular.com"
-              />
-            </Box>
-            <TextField
-              fullWidth
-              multiline
-              rows={2}
-              label="Store Address"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Enter exact branch street, landmark, state, and pin code"
-              sx={{ mt: 3 }}
-            />
-          </Box>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.status && Boolean(formik.errors.status)
+                      }
+                      helperText={formik.touched.status && formik.errors.status}
+                    >
+                      <MenuItem value="Active">Active</MenuItem>
+                      <MenuItem value="Inactive">Inactive</MenuItem>
+                    </TextField>
+                  </Grid>
 
-          <Divider />
+                  {textField("Created On", "createdOn", "date")}
+                </FormSection>
+              )}
 
-          {/* SECTION 3: ERP METRICS */}
-          <Box>
-            <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#334155", mb: 2 }}>
-              3. ERP & Financial Target Specifications
-            </Typography>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1fr" }, gap: 3 }}>
-              <TextField
-                fullWidth
-                label="GSTIN / Tax ID"
-                value={gstin}
-                onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                placeholder="e.g. 36DDDDD4444D4Z4"
-              />
-              <TextField
-                fullWidth
-                label="Monthly Sales Target (₹)"
-                value={monthlyTarget}
-                type="number"
-                onChange={(e) => setMonthlyTarget(e.target.value)}
-                placeholder="e.g. 2500000"
-              />
-              <TextField
-                fullWidth
-                label="Current Month Revenue (₹)"
-                value={monthlyRevenue}
-                type="number"
-                onChange={(e) => setMonthlyRevenue(e.target.value)}
-                placeholder="e.g. 1200000"
-              />
-              <TextField
-                fullWidth
-                label="Active SKU Roster Count"
-                value={totalSKUs}
-                type="number"
-                onChange={(e) => setTotalSKUs(e.target.value)}
-                placeholder="e.g. 850"
-              />
-              <TextField
-                fullWidth
-                label="Physical Inventory Valuation (₹)"
-                value={inventoryValue}
-                type="number"
-                onChange={(e) => setInventoryValue(e.target.value)}
-                placeholder="e.g. 4500000"
-              />
-              <TextField
-                fullWidth
-                label="Assigned Workforce Count"
-                value={totalStaff}
-                type="number"
-                onChange={(e) => setTotalStaff(e.target.value)}
-                placeholder="e.g. 8"
-              />
-            </Box>
-          </Box>
-        </Stack>
+              {step === 2 && (
+                <FormSection
+                  title="2. Operations & Contacts"
+                  description="Add store manager, operating hours, phone, email, and address."
+                >
+                  {textField(
+                    "Store Manager Name *",
+                    "manager",
+                    "text",
+                    "e.g. Amit Sharma"
+                  )}
+                  {textField(
+                    "Operating Hours *",
+                    "operatingHours",
+                    "text",
+                    "e.g. 10:00 AM - 09:30 PM"
+                  )}
+                  {textField(
+                    "Contact Phone *",
+                    "phone",
+                    "text",
+                    "e.g. +91 9876543211"
+                  )}
+                  {textField(
+                    "Contact Email *",
+                    "email",
+                    "email",
+                    "e.g. mumbai01@optechcular.com"
+                  )}
 
-        {/* SUBMIT BUTTONS */}
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 5 }}>
-          <Button variant="outlined" onClick={() => router.push("/stores")} sx={{ borderRadius: "10px", px: 3 }}>
-            Cancel
-          </Button>
-          <Button variant="contained" onClick={handleSubmit} sx={{ borderRadius: "10px", px: 4, boxShadow: "none" }}>
-            Register Store in ERP
-          </Button>
-        </Box>
-      </Box>
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Store Address *"
+                      name="location"
+                      value={formik.values.location}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      placeholder="MG Road, Bandra West, Mumbai, Maharashtra 400050"
+                      error={
+                        formik.touched.location &&
+                        Boolean(formik.errors.location)
+                      }
+                      helperText={
+                        formik.touched.location && formik.errors.location
+                      }
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {step === 3 && (
+                <FormSection
+                  title="3. ERP & Financial Target Specifications"
+                  description="Add GSTIN, monthly target, revenue, staff, SKUs, inventory value, and capacity."
+                >
+                  {textField(
+                    "GSTIN / Tax ID *",
+                    "gstin",
+                    "text",
+                    "e.g. 27AAAAA1111A1Z1",
+                    4
+                  )}
+                  {textField(
+                    "Monthly Sales Target (₹) *",
+                    "monthlyTarget",
+                    "number",
+                    "e.g. 3000000",
+                    4
+                  )}
+                  {textField(
+                    "Current Month Revenue (₹) *",
+                    "monthlyRevenue",
+                    "number",
+                    "e.g. 2650000",
+                    4
+                  )}
+                  {textField("Total Staff *", "totalStaff", "number", "e.g. 14", 4)}
+                  {textField("Total SKUs *", "totalSKUs", "number", "e.g. 1420", 4)}
+                  {textField(
+                    "Inventory Value (₹) *",
+                    "inventoryValue",
+                    "number",
+                    "e.g. 5850000",
+                    4
+                  )}
+                  {textField(
+                    "Capacity Limit *",
+                    "capacityLimit",
+                    "number",
+                    "e.g. 92",
+                    4
+                  )}
+                </FormSection>
+              )}
+
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
+
+                  {step < 3 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/stores")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Register Store in ERP
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
+            </Grid>
+          </form>
+        </FormikProvider>
+      </Card>
     </Box>
   );
 }

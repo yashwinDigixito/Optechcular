@@ -1,16 +1,27 @@
 "use client";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
+import BackButton from "../common/BackButton";
+import FormSection from "@/component/common/FormSection";
+
 import {
   Box,
   Button,
+  Card,
   Grid,
   TextField,
   Typography,
 } from "@mui/material";
+
 import { FormikProvider, useFormik } from "formik";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import * as yup from "yup";
 
 const validationSchema = yup.object({
@@ -38,6 +49,9 @@ const validationSchema = yup.object({
 
 export default function AddOrderForm() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+
+  const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
     initialValues: {
@@ -45,7 +59,6 @@ export default function AddOrderForm() {
       customerName: "",
       email: "",
       phone: "",
-
       salesPerson: "",
       orderSource: "",
 
@@ -55,7 +68,6 @@ export default function AddOrderForm() {
       brandGroup: "",
       material: "",
       rimShape: "",
-
       productName: "",
       productSku: "",
       productVariant: "",
@@ -66,7 +78,6 @@ export default function AddOrderForm() {
       status: "Pending",
       paymentStatus: "Pending",
       deliveryStatus: "Processing",
-
       orderDate: new Date().toISOString().split("T")[0],
 
       subtotal: 0,
@@ -95,6 +106,37 @@ export default function AddOrderForm() {
     },
   });
 
+  const buttonBaseSx = {
+    height: 52,
+    borderRadius: borderRadius.medium,
+    px: 4,
+    fontWeight: FONT_WEIGHT.BOLD,
+    fontFamily: FONT_FAMILY.BUTTON,
+    fontSize: FONT_SIZE.BUTTON,
+    textTransform: "none",
+  };
+
+  const primaryButtonSx = {
+    ...buttonBaseSx,
+    background: colors.primary,
+    color: colors.white,
+    border: `1px solid ${colors.primary}`,
+    boxShadow: "none",
+
+    "&:hover": {
+      background: colors.primaryDark,
+      border: `1px solid ${colors.primaryDark}`,
+      color: colors.white,
+      boxShadow: "none",
+    },
+
+    "&.Mui-disabled": {
+      background: colors.primary,
+      color: colors.white,
+      opacity: 0.5,
+    },
+  };
+
   const textField = (
     label: string,
     name: string,
@@ -110,140 +152,270 @@ export default function AddOrderForm() {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
-        error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-        helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
+        slotProps={
+          type === "date"
+            ? {
+                inputLabel: {
+                  shrink: true,
+                },
+              }
+            : undefined
+        }
+        error={
+          (formik.touched as any)[name] &&
+          Boolean((formik.errors as any)[name])
+        }
+        helperText={
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        }
       />
     </Grid>
   );
 
   return (
-    <Box sx={{ p: 3, background: "#F8FAFC", minHeight: "100vh" }}>
-      <Box sx={{ mb: 3 }}>
-        <Link href="/orders" style={{ textDecoration: "none" }}>
-          <Button startIcon={<ArrowBackIcon />} sx={{ textTransform: "none", fontWeight: 600 }}>
-            Back 
-          </Button>
-        </Link>
-      </Box>
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/orders" />
 
-      <Box sx={{ background: "#FFFFFF", borderRadius: "24px", border: "1px solid #E2E8F0", p: 4 }}>
-        <Typography sx={{ fontSize: "28px", fontWeight: 700, color: "#0F172A", mb: 1 }}>
+      <Card
+        sx={{
+          p: 4,
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
+          }}
+        >
           Add Order
         </Typography>
 
-        <Typography sx={{ color: "#64748B", mb: 4, fontSize: "14px" }}>
-          Add order details linked with brand, category, material, rim shape, and contact lens information.
+        <Typography
+          sx={{
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
+          }}
+        >
+          Step {step} of 6 - Add order details linked with brand, category,
+          material, rim shape, and customer information.
         </Typography>
 
         <FormikProvider value={formik}>
           <form onSubmit={formik.handleSubmit}>
-            <Grid container spacing={3}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Customer Information"
+                  description="Add order number, customer contact details, sales person, and order source."
+                >
+                  {textField("Order No *", "orderNo")}
+                  {textField("Customer Name *", "customerName")}
+                  {textField("Email *", "email", "email")}
+                  {textField("Phone *", "phone")}
+                  {textField("Sales Person", "salesPerson")}
+                  {textField("Order Source", "orderSource")}
+                  {textField("Order Date", "orderDate", "date")}
+                </FormSection>
+              )}
+
+              {step === 2 && (
+                <FormSection
+                  title="2. Product Information"
+                  description="Add product type, category, brand, material, SKU, and variant details."
+                >
+                  {textField("Product Type *", "productType")}
+                  {textField("Category *", "category")}
+                  {textField("Brand *", "brand")}
+                  {textField("Brand Group *", "brandGroup")}
+                  {textField("Material *", "material")}
+                  {textField("Rim Shape *", "rimShape")}
+                  {textField("Product Name *", "productName")}
+                  {textField("Product SKU *", "productSku")}
+                  {textField("Product Variant", "productVariant")}
+                </FormSection>
+              )}
+
+              {step === 3 && (
+                <FormSection
+                  title="3. Pricing Information"
+                  description="Add quantity, product price, discount, tax, shipping, and total amount."
+                >
+                  {textField("Quantity *", "quantity", "number", 4)}
+                  {textField("Product Price *", "productPrice", "number", 4)}
+                  {textField("Subtotal", "subtotal", "number", 4)}
+                  {textField("Discount", "discount", "number", 4)}
+                  {textField("Tax", "tax", "number", 4)}
+                  {textField("Shipping Charge", "shippingCharge", "number", 4)}
+                  {textField("Total Amount", "totalAmount", "number", 4)}
+                </FormSection>
+              )}
+
+              {step === 4 && (
+                <FormSection
+                  title="4. Payment Information"
+                  description="Add payment method, transaction ID, paid amount, and payment due."
+                >
+                  {textField("Payment Status *", "paymentStatus")}
+                  {textField("Payment Method", "paymentMethod")}
+                  {textField("Transaction ID", "transactionId")}
+                  {textField("Paid Amount", "paidAmount", "number")}
+                  {textField("Payment Due", "paymentDue", "number")}
+                </FormSection>
+              )}
+
+              {step === 5 && (
+                <FormSection
+                  title="5. Order Status"
+                  description="Add current order, payment, and delivery status."
+                >
+                  {textField("Status *", "status")}
+                  {textField("Delivery Status *", "deliveryStatus")}
+                </FormSection>
+              )}
+
+              {step === 6 && (
+                <FormSection
+                  title="6. Shipping Details"
+                  description="Add shipping partner, tracking number, delivery date, and addresses."
+                >
+                  {textField("Shipping Partner", "shippingPartner")}
+                  {textField("Tracking No", "trackingNo")}
+                  {textField(
+                    "Estimated Delivery Date",
+                    "estimatedDeliveryDate",
+                    "date"
+                  )}
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Shipping Address"
+                      name="shippingAddress"
+                      value={formik.values.shippingAddress}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Billing Address"
+                      name="billingAddress"
+                      value={formik.values.billingAddress}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
               <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mb: 2 }}>Customer Information</Typography>
-              </Grid>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
 
-              {textField("Order No *", "orderNo")}
-              {textField("Customer Name *", "customerName")}
-              {textField("Email *", "email")}
-              {textField("Phone *", "phone")}
-              {textField("Sales Person", "salesPerson")}
-              {textField("Order Source", "orderSource")}
+                  {step < 6 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/orders")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
 
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>Product Information</Typography>
-              </Grid>
-
-              {textField("Product Type *", "productType")}
-              {textField("Category *", "category")}
-              {textField("Brand *", "brand")}
-              {textField("Brand Group *", "brandGroup")}
-              {textField("Material *", "material")}
-              {textField("Rim Shape *", "rimShape")}
-              {textField("Product Name *", "productName")}
-              {textField("Product SKU *", "productSku")}
-              {textField("Product Variant", "productVariant")}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>Pricing Information</Typography>
-              </Grid>
-
-              {textField("Quantity *", "quantity", "number", 4)}
-              {textField("Product Price *", "productPrice", "number", 4)}
-              {textField("Subtotal", "subtotal", "number", 4)}
-              {textField("Discount", "discount", "number", 4)}
-              {textField("Tax", "tax", "number", 4)}
-              {textField("Shipping Charge", "shippingCharge", "number", 4)}
-              {textField("Total Amount", "totalAmount", "number", 4)}
-              {textField("Paid Amount", "paidAmount", "number", 4)}
-              {textField("Payment Due", "paymentDue", "number", 4)}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>Order Status</Typography>
-              </Grid>
-
-              {textField("Status *", "status")}
-              {textField("Payment Status *", "paymentStatus")}
-              {textField("Delivery Status *", "deliveryStatus")}
-              {textField("Payment Method", "paymentMethod")}
-              {textField("Transaction ID", "transactionId")}
-
-              <Grid size={{ xs: 12 }}>
-                <Typography sx={{ fontWeight: 700, mt: 2, mb: 2 }}>Shipping Details</Typography>
-              </Grid>
-
-              {textField("Shipping Partner", "shippingPartner")}
-              {textField("Tracking No", "trackingNo")}
-              {textField("Estimated Delivery Date", "estimatedDeliveryDate")}
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Shipping Address"
-                  name="shippingAddress"
-                  value={formik.values.shippingAddress}
-                  onChange={formik.handleChange}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Billing Address"
-                  name="billingAddress"
-                  value={formik.values.billingAddress}
-                  onChange={formik.handleChange}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Notes"
-                  name="notes"
-                  value={formik.values.notes}
-                  onChange={formik.handleChange}
-                />
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Save Order
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
               </Grid>
             </Grid>
-
-            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 5 }}>
-              <Button variant="outlined" onClick={() => router.push("/orders")}>
-                Cancel
-              </Button>
-
-              <Button type="submit" variant="contained">
-                Save Order
-              </Button>
-            </Box>
           </form>
         </FormikProvider>
-      </Box>
+      </Card>
     </Box>
   );
 }

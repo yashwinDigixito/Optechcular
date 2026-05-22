@@ -24,6 +24,8 @@ import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
 import { salesTargets } from "@/assets/genericdata";
 import { DataNotFound, IconLine, InfoLine, SideCard, getFadeInStyle } from "@/component/common/ViewPage";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default async function SalesTargetDetails({
     params,
@@ -49,22 +51,10 @@ export default async function SalesTargetDetails({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/sales-target" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back to Targets
-                    </Button>
-                </Link>
-            </Box>
+            <BackButton
+                                             href="/sales-target"
+                                             fadeInStyle={getFadeInStyle(0.1)}
+                                           />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -114,7 +104,7 @@ export default async function SalesTargetDetails({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Last System Update: {target.updatedDate}
+                        Last System Update: {formatDate(target.updatedDate)}
                     </Typography>
                 </Box>
 
@@ -168,8 +158,8 @@ export default async function SalesTargetDetails({
                             </SideCard>
 
                             <SideCard title="Audit Log">
-                                <InfoLine label="System Entry" value={target.createdOn} />
-                                <InfoLine label="Last Modification" value={target.updatedDate} />
+                                <InfoLine label="System Entry" value={formatDate(target.createdOn)} />
+                                <InfoLine label="Last Modification" value={formatDate(target.updatedDate)} />
                                 <InfoLine label="Authorized By" value={target.createdBy} />
                             </SideCard>
                         </Stack>
@@ -248,7 +238,7 @@ export default async function SalesTargetDetails({
                                 <IconLine icon={<CalendarMonthOutlinedIcon sx={{ color: colors.primary }} />} text={`Target Month: ${target.month}`} />
                                 <IconLine icon={<HistoryOutlinedIcon sx={{ color: colors.primary }} />} text={`Deadline: ${target.dueDate}`} />
                             </SideCard>
-
+                             {target.notes && target.notes.trim() !== "" && (
                             <SideCard title="Internal Remarks">
                                 <Typography 
                                     sx={{ 
@@ -262,6 +252,7 @@ export default async function SalesTargetDetails({
                                     {target.notes || "No additional performance remarks documented for this target period."}
                                 </Typography>
                             </SideCard>
+                             )}
                         </Stack>
                     </Box>
                 </Box>

@@ -1,7 +1,15 @@
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
-export const formatDate = (date: string) => {
-  return dayjs(date).format("DD MMM YYYY");
+dayjs.extend(customParseFormat);
+
+export const formatDate = (date?: string) => {
+  if (!date) return "-";
+
+  return dayjs(
+    date,
+    ["DD/MM/YYYY", "DD-MM-YYYY", "YYYY-MM-DD"]
+  ).format("MM/DD/YYYY");
 };
 
 export const formatCurrency = (

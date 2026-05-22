@@ -4,17 +4,19 @@ export const themeConfig = {
     // Brand Colors
     primary: "#2563EB",
     primaryLight: "#EFF6FF",
+    primaryDark: "#1D4ED8",
     
     // Status Colors
     success: "#15803D",
     successBg: "#DCFCE7",
     error: "#B91C1C",
+     errorLight: "#FCA5A5",
     errorBg: "#FEE2E2",
     warning: "#D97706",
     warningBg: "#FEF3C7",
 
     // Neutrals
-    textMain: "#64748B",
+    textMain: "#181818",
     textSecondary: "#64748B",
     textMuted: "#475569",
     border: "#E2E8F0",
@@ -71,6 +73,8 @@ export const FONT_SIZE = {
 
   BODY:
     "14px",
+
+  BUTTON: "15px",
 
   TABLE_BODY:
     "14px",

@@ -76,7 +76,7 @@ export default function RootLayout({
 
     overflowY: "auto",
 
-    padding: "12px 0px 0px 0px",
+    
 
     display: "block",
 

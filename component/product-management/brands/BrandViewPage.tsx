@@ -21,6 +21,8 @@ import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function BrandViewPage({
     params,
@@ -41,22 +43,10 @@ export default async function BrandViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/brands" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+              <BackButton
+              href="/products/brands"
+              fadeInStyle={getFadeInStyle(0.1)}
+            />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -95,7 +85,7 @@ export default async function BrandViewPage({
                             fontWeight: FONT_WEIGHT.BOLD 
                         }}
                     >
-                        Created On: {brand.createdDate}
+                        Created On: {formatDate(brand.createdDate)}
                     </Typography>
                 </Box>
 
@@ -139,7 +129,7 @@ export default async function BrandViewPage({
                                 <InfoLine label="GST Number" value={brand.gstNumber} />
                                 <InfoLine label="PAN Number" value={brand.panNumber} />
                                 <InfoLine label="Created By" value={brand.createdBy} />
-                                <InfoLine label="Updated Date" value={brand.updatedDate} />
+                                <InfoLine label="Updated Date" value={formatDate(brand.updatedDate)} />
                             </SideCard>
                         </Stack>
                     </Box>
@@ -225,7 +215,7 @@ export default async function BrandViewPage({
                                     {brand.description || "No description available"}
                                 </Typography>
                             </SideCard>
-
+                             {brand.notes && brand.notes.trim() !== "" && (
                             <SideCard title="Internal Notes">
                                 <Typography 
                                     sx={{ 
@@ -238,6 +228,7 @@ export default async function BrandViewPage({
                                     {brand.notes || "No notes available"}
                                 </Typography>
                             </SideCard>
+                             )}
                         </Stack>
                     </Box>
                 </Box>

@@ -6,6 +6,7 @@ import {
   FONT_WEIGHT,
 } from "@/assets/constants";
 import { Order } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -188,7 +189,7 @@ export default function OrderTable({ orders, setOrderData}: Props) {
                   fontSize: FONT_SIZE.TABLE_BODY,
                 }}
               >
-                { order.orderDate }
+                { formatDate(order.orderDate) }
               </Typography>
             );
           case "actions":

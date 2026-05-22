@@ -38,6 +38,8 @@ import CustomCard, {
   DataNotFound,
 } from "../common/ViewPage";
 import StatusChip from "../common/StatusChip";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 interface OrderViewProps {
   order: Order | null;
@@ -66,22 +68,11 @@ export default function OrderSummary({ order }: OrderViewProps) {
         bgcolor: colors.bgLight,
       }}
     >
-      <Box sx={{ px: 3, pt: 1, ...getFadeInStyle(0.1) }}>
-        <Link href="/orders" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: FONT_WEIGHT.MEDIUM,
-              fontFamily: FONT_FAMILY.BUTTON,
-              fontSize: FONT_SIZE.BODY,
-              color: colors.primary,
-            }}
-          >
-            Back to Orders
-          </Button>
-        </Link>
-      </Box>
+      
+          <BackButton
+                                           href="/orders"
+                                           fadeInStyle={getFadeInStyle(0.1)}
+                                         />
 
       <Container maxWidth="xl" sx={{ py: 1 }}>
         <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
@@ -114,7 +105,7 @@ export default function OrderSummary({ order }: OrderViewProps) {
               fontWeight: FONT_WEIGHT.BOLD,
             }}
           >
-            Order Date: {order.orderDate}
+            Order Date: {formatDate(order.orderDate)}
           </Typography>
         </Box>
 
@@ -317,7 +308,7 @@ export default function OrderSummary({ order }: OrderViewProps) {
                   <InfoLine label="Tracking Number" value={order.trackingNo} />
                   <InfoLine
                     label="Estimated Delivery"
-                    value={order.estimatedDeliveryDate}
+                    value={formatDate(order.estimatedDeliveryDate)}
                   />
                   <InfoLine label="Shipping Address" value={order.shippingAddress} />
                   <InfoLine label="Billing Address" value={order.billingAddress} />
@@ -395,6 +386,8 @@ export default function OrderSummary({ order }: OrderViewProps) {
                 </Stack>
               </SideCard>
 
+              {order.notes && order.notes.trim() !== "" && (
+
               <SideCard title="Internal Notes">
                 <Typography
                   sx={{
@@ -407,6 +400,7 @@ export default function OrderSummary({ order }: OrderViewProps) {
                   {order.notes || "No additional notes provided for this order."}
                 </Typography>
               </SideCard>
+              )}
             </Stack>
           </Box>
         </Box>

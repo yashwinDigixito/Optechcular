@@ -8,6 +8,7 @@ import {
 import {
   LedgerGroup,
 } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -96,7 +97,7 @@ export default function LedgerGroupTable({ ledgerGroups,setLedgerGroupData}: Pro
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                { ledger.createdAt }
+                {formatDate(ledger.createdAt) }
               </Typography>
             );
           case "notes":

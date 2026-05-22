@@ -1,11 +1,17 @@
 "use client";
 
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import {
   Box,
-  Collapse,
   Drawer,
   List,
   ListItemButton,
@@ -26,350 +32,168 @@ import {
   AdsClick as Target,
   AccountCircle as UserCircle,
   People as Users,
-  Storefront
+  Storefront,
+  NoteAddOutlined,
 } from "@mui/icons-material";
+
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import {
-  usePathname,
-} from "next/navigation";
+import { usePathname } from "next/navigation";
 
 const sidebarMenus = [
-  {
-    title: "Dashboard",
-    icon: <DashboardOutlinedIcon/>,
-    path: "/dashboard",
-  },
-    {
-    title: "Customer Management",
-    icon: <UserCircle />,
-    path: "/customers",
-  },
+  { title: "Dashboard", icon: <DashboardOutlinedIcon />, path: "/dashboard" },
+  { title: "Customer Management", icon: <UserCircle />, path: "/customers" },
   {
     title: "Product Management",
-
     icon: <Layers />,
-
     children: [
-      {
-        title:
-          "Brand Management",
-
-        path:
-          "/products/brands",
-      },
-      {
-      title:
-        "Brand Group Management",
-      path:
-        "/products/brand-groups",
-    },
-
-      {
-        title:
-          "Category Management",
-
-        path:
-          "/products/categories",
-      },
-
-      {
-        title:
-          "Frame Management",
-
-        path:
-          "/products/frames",
-      },
-
-      {
-        title:
-          "Contact Lens Management",
-
-        path:
-          "/products/contact-lens",
-      },
-
-      {
-        title:
-          "Material Management",
-
-        path:
-          "/products/materials",
-      },
-
-      {
-        title:
-          "Rim Shape Management",
-
-        path:
-          "/products/rim-shapes",
-      },
+      { title: "Brand Management", path: "/products/brands" },
+      { title: "Brand Group Management", path: "/products/brand-groups" },
+      { title: "Category Management", path: "/products/categories" },
+      { title: "Frame Management", path: "/products/frames" },
+      { title: "Contact Lens Management", path: "/products/contact-lens" },
+      { title: "Material Management", path: "/products/materials" },
+      { title: "Rim Shape Management", path: "/products/rim-shapes" },
     ],
   },
   {
-    title:"Inventory Management",
+    title: "Inventory Management",
     icon: <Inventory2OutlinedIcon />,
-    path:"/inventory"
+    path: "/inventory",
   },
-  // {
-  //   title:
-  //     "Purchase Order Management",
-
-  //   icon: <Package />,
-
-  //   path: "/purchase-orders",
-  // },
+  { title: "Goods Receipt Note (GRN)", icon: <NoteAddOutlined />, path: "/grn" },
+  { title: "Order Management", icon: <ShoppingCart />, path: "/orders" },
+  { title: "Invoice Management", icon: <FileText />, path: "/invoices" },
+  { title: "Expense Tracking", icon: <CreditCard />, path: "/expenses" },
   {
-    title: "Order Management",
-    icon: <ShoppingCart />,
-    path: "/orders",
+    title: "Ledger Management",
+    icon: <BookOpen />,
+    children: [
+      { title: "Ledger Group", path: "/ledger-groups" },
+      { title: "Ledger Master", path: "/ledgers" },
+    ],
   },
-    {
-    title: "Invoice Management",
-    icon: <FileText />,
-    path: "/invoices",
-  },
-    {
-    title: "Expense Tracking",
-    icon: <CreditCard />,
-    path: "/expenses",
-  },
-  {
-  title: "Ledger Management",
-  icon: <BookOpen />,
-  children: [
-    {
-      title:
-        "Ledger Group",
-      path:
-        "/ledger-groups",
-    },
-    {
-      title:
-        "Ledger Master",
-      path:
-        "/ledgers",
-    },
-  ],
-},
-    {
-    title: "Sales Person Target",
-    icon: <Target />,
-    path: "/sales-target",
-  },
-    {
-    title: "Role Management",
-    icon: <ShieldCheck />,
-    path: "/roles",
-  },
-  {
-    title: "User Management",
-    icon: <Users />,
-    path: "/users",
-  },
-  {
-    title: "Store Management",
-    icon: <Storefront />,
-    path: "/stores",
-  },
+  { title: "Sales Person Target", icon: <Target />, path: "/sales-target" },
+  { title: "Role Management", icon: <ShieldCheck />, path: "/roles" },
+  { title: "User Management", icon: <Users />, path: "/users" },
+  { title: "Store Management", icon: <Storefront />, path: "/stores" },
 ];
 
 type Props = {
   collapsed: boolean;
-
-  setCollapsed: React.Dispatch<
-    React.SetStateAction<boolean>
-  >;
+  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-const SidebarMenu = ({
-  collapsed,
-}: Props) => {
+export default function SidebarMenu({ collapsed }: Props) {
+  const pathname = usePathname();
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+  const [popupTop, setPopupTop] = useState(0);
+  const closeTimer = useRef<NodeJS.Timeout | null>(null);
 
-  const pathname =
-    usePathname();
+  const { colors, borderRadius } = themeConfig;
 
-  const [openMenus, setOpenMenus] =
-    useState<
-      Record<string, boolean>
-    >({});
-
-  const [openChildren, setOpenChildren] =
-    useState<
-      Record<string, boolean>
-    >({});
-
-  const handleToggle = (
-    title: string
-  ) => {
-
+  const handleToggle = (title: string) => {
     setOpenMenus((prev) => {
-
-      const isOpen =
-        prev[title];
-
-      setOpenChildren({});
-
-      return isOpen
-        ? {}
-        : { [title]: true };
+      const isOpen = prev[title];
+      return isOpen ? {} : { [title]: true };
     });
   };
 
-  const handleChildToggle = (
-    title: string
+  const handleCollapsedMouseEnter = (
+    title: string,
+    event?: React.MouseEvent<HTMLDivElement>
   ) => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+    }
 
-    setOpenChildren((prev) => {
+    if (event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      setPopupTop(rect.top);
+    }
 
-      const isOpen =
-        prev[title];
-
-      return {
-        [title]: !isOpen,
-      };
-    });
+    setOpenMenus({ [title]: true });
   };
+
+  const handleCollapsedMouseLeave = () => {
+    closeTimer.current = setTimeout(() => {
+      setOpenMenus({});
+    }, 250);
+  };
+
+  const isChildActive = (menu: any) =>
+    Boolean(menu.children?.some((child: any) => pathname === child.path));
 
   return (
     <Drawer
       variant="permanent"
       sx={{
-        width:
-          collapsed
-            ? 110
-            : 300,
-
+        width: collapsed ? 110 : 300,
         flexShrink: 0,
 
         "& .MuiDrawer-paper": {
-          width:
-            collapsed
-              ? 110
-              : 300,
-
+          width: collapsed ? 110 : 300,
           transition: "0.2s",
-
           height: "100vh",
-
           overflowY: "auto",
-
-          overflowX: "hidden",
-
-          borderRight:
-            "1px solid #E5E7EB",
-
-          background:
-            "#FFFFFF",
-
+          overflowX: "visible",
+          borderRight: `1px solid ${colors.border}`,
+          background: colors.white,
           p: 1,
+          boxSizing: "border-box",
 
-          boxSizing:
-            "border-box",
+          "&::-webkit-scrollbar": {
+            display: "none",
+          },
 
-          "&::-webkit-scrollbar":
-            {
-              display: "none",
-            },
-
-          msOverflowStyle:
-            "none",
-
-          scrollbarWidth:
-            "none",
+          msOverflowStyle: "none",
+          scrollbarWidth: "none",
         },
       }}
     >
-      {/* LOGO */}
       <Box
         sx={{
           display: "flex",
-
           alignItems: "center",
-
-          justifyContent:
-            collapsed
-              ? "center"
-              : "flex-start",
-
-          flexDirection:
-            "column",
-
-          mb:
-            collapsed
-              ? 4
-              : 2,
-
+          justifyContent: collapsed ? "center" : "flex-start",
+          flexDirection: "column",
+          mb: collapsed ? 4 : 2,
           mt: 1,
         }}
       >
         {collapsed ? (
-          <Link
-              href="/dashboard"
-              style={{
-                textDecoration:
-                  "none",
+          <Link href="/dashboard" style={{ textDecoration: "none" }}>
+            <Box
+              sx={{
+                width: 56,
+                height: 56,
+                borderRadius: "50%",
+                background: colors.bgLight,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "1.4rem",
+                fontWeight: FONT_WEIGHT.BOLD,
+                fontFamily: FONT_FAMILY.HEADING,
+                color: colors.primary,
+                border: `1px solid ${colors.border}`,
               }}
             >
-          <Box
-            sx={{
-              width: 56,
-
-              height: 56,
-
-              borderRadius:
-                "50%",
-
-              background:
-                "#F8FAFC",
-
-              display: "flex",
-
-              alignItems:
-                "center",
-
-              justifyContent:
-                "center",
-
-              fontSize:
-                "1.4rem",
-
-              fontWeight: 700,
-
-              color:
-                "primary.main",
-
-              border:
-                "1px solid #E2E8F0",
-            }}
-          >
-            O
-          </Box>
+              O
+            </Box>
           </Link>
         ) : (
           <>
-            <Link
-              href="/dashboard"
-              style={{
-                textDecoration:
-                  "none",
-              }}
-            >
+            <Link href="/dashboard" style={{ textDecoration: "none" }}>
               <Typography
-                variant="h5"
                 sx={{
+                  fontSize: "24px",
                   fontWeight: 800,
-
-                  color:
-                    "primary.main",
-
+                  fontFamily: FONT_FAMILY.HEADING,
+                  color: colors.primary,
                   px: 2,
-
-                  cursor:
-                    "pointer",
-
-                  letterSpacing:
-                    "0.5px",
+                  cursor: "pointer",
+                  letterSpacing: "0.5px",
                 }}
               >
                 OPTECHCULAR
@@ -377,22 +201,15 @@ const SidebarMenu = ({
             </Link>
 
             <Typography
-              variant="caption"
               sx={{
-                fontWeight: 700,
-
-                color:
-                  "text.secondary",
-
+                fontWeight: FONT_WEIGHT.BOLD,
+                fontFamily: FONT_FAMILY.BODY,
+                fontSize: FONT_SIZE.SMALL,
+                color: colors.textSecondary,
                 px: 2,
-
                 mt: 0.5,
-
-                display:
-                  "block",
-
-                letterSpacing:
-                  "1px",
+                display: "block",
+                letterSpacing: "1px",
               }}
             >
               MANAGEMENT SYSTEM
@@ -401,334 +218,216 @@ const SidebarMenu = ({
         )}
       </Box>
 
-      {/* MENU */}
       <List component="nav">
+        {sidebarMenus.map((menu) => {
+          const hasChildren = Boolean(menu.children);
+          const isOpen = Boolean(openMenus[menu.title]);
+          const active = pathname === menu.path || isChildActive(menu);
 
-        {sidebarMenus.map(
-          (menu) => {
+          return (
+            <Box
+              key={menu.title}
+              onMouseEnter={(event) => {
+                if (collapsed && hasChildren) {
+                  handleCollapsedMouseEnter(menu.title, event);
+                }
+              }}
+              onMouseLeave={() => {
+                if (collapsed && hasChildren) {
+                  handleCollapsedMouseLeave();
+                }
+              }}
+              sx={{ position: "relative" }}
+            >
+              <ListItemButton
+                component={hasChildren ? "div" : Link}
+                href={!hasChildren ? menu.path : undefined}
+                onClick={() => {
+                  if (!collapsed && hasChildren) {
+                    handleToggle(menu.title);
+                  }
+                }}
+                sx={{
+                  borderRadius: borderRadius.medium,
+                  mb: 0.8,
+                  minHeight: 52,
+                  justifyContent: collapsed ? "center" : "flex-start",
+                  px: collapsed ? 0 : 1.5,
+                  background: active ? colors.primaryLight : "transparent",
+                  border: active
+                    ? `1px solid ${colors.primaryLight}`
+                    : "1px solid transparent",
+                  transition: "0.2s",
 
-            const hasChildren =
-              Boolean(
-                menu.children
-              );
-
-            const isOpen =
-              Boolean(
-                openMenus[
-                  menu.title
-                ]
-              );
-
-            return (
-              <React.Fragment
-                key={menu.title}
+                  "&:hover": {
+                    background: colors.bgLight,
+                  },
+                }}
               >
-                {/* MAIN MENU */}
-                <ListItemButton
-                  component={
-                    hasChildren
-                      ? "div"
-                      : Link
-                  }
-                  href={
-                    !hasChildren
-                      ? menu.path
-                      : undefined
-                  }
-                  onClick={() =>
-                    hasChildren &&
-                    handleToggle(
-                      menu.title
-                    )
-                  }
+                <ListItemIcon
                   sx={{
-                    borderRadius: 3,
-
-                    mb: 0.8,
-
-                    minHeight: 52,
-
-                    justifyContent:
-                      collapsed
-                        ? "center"
-                        : "flex-start",
-
-                    px:
-                      collapsed
-                        ? 0
-                        : 1.5,
-
-                    background:
-                      pathname ===
-                      menu.path
-                        ? "#EFF6FF"
-                        : "transparent",
-
-                    border:
-                      pathname ===
-                      menu.path
-                        ? "1px solid #DBEAFE"
-                        : "1px solid transparent",
-
-                    transition:
-                      "0.2s",
-
-                    "&:hover": {
-                      background:
-                        "#F8FAFC",
-                    },
+                    minWidth: collapsed ? 0 : 42,
+                    color:
+                      active || isOpen ? colors.primary : colors.textSecondary,
+                    justifyContent: "center",
                   }}
                 >
-                  {/* ICON */}
-                  <ListItemIcon
+                  {menu.icon}
+                </ListItemIcon>
+
+                {!collapsed && (
+                  <ListItemText
+                    primary={
+                      <Typography
+                        sx={{
+                          fontSize: FONT_SIZE.BODY,
+                          fontFamily: FONT_FAMILY.BODY,
+                          fontWeight: active
+                            ? FONT_WEIGHT.BOLD
+                            : FONT_WEIGHT.SEMI_BOLD,
+                          color: active ? colors.primary : colors.textSecondary,
+                        }}
+                      >
+                        {menu.title}
+                      </Typography>
+                    }
+                  />
+                )}
+
+                {!collapsed &&
+                  hasChildren &&
+                  (isOpen ? (
+                    <ExpandLess sx={{ color: colors.textSecondary }} />
+                  ) : (
+                    <ExpandMore sx={{ color: colors.textSecondary }} />
+                  ))}
+              </ListItemButton>
+
+              {hasChildren && !collapsed && isOpen && (
+                <List component="div" disablePadding>
+                  {menu.children?.map((child) => {
+                    const childActive = pathname === child.path;
+
+                    return (
+                      <ListItemButton
+                        key={child.title}
+                        component={Link}
+                        href={child.path}
+                        sx={{
+                          pl: 7,
+                          borderRadius: borderRadius.small,
+                          minHeight: 42,
+                          background: childActive
+                            ? colors.primaryLight
+                            : "transparent",
+
+                          "&:hover": {
+                            background: colors.bgLight,
+                          },
+                        }}
+                      >
+                        <ListItemText
+                          primary={child.title}
+                          slotProps={{
+                            primary: {
+                              sx: {
+                                fontSize: "13px",
+                                fontWeight: childActive
+                                  ? FONT_WEIGHT.BOLD
+                                  : FONT_WEIGHT.SEMI_BOLD,
+                                fontFamily: FONT_FAMILY.BODY,
+                                color: childActive
+                                  ? colors.primary
+                                  : colors.textMuted,
+                              },
+                            },
+                          }}
+                        />
+                      </ListItemButton>
+                    );
+                  })}
+                </List>
+              )}
+
+              {hasChildren && collapsed && isOpen && (
+                <Box
+                  onMouseEnter={() => handleCollapsedMouseEnter(menu.title)}
+                  onMouseLeave={handleCollapsedMouseLeave}
+                  sx={{
+                    position: "fixed",
+                    left: collapsed ? 110 : 300,
+                    top: popupTop,
+                    minWidth: 260,
+                    background: colors.white,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: borderRadius.large,
+                    boxShadow: "0 10px 30px rgba(15,23,42,0.12)",
+                    zIndex: 99999,
+                    p: 1,
+                  }}
+                >
+                  <Typography
                     sx={{
-                      minWidth:
-                        collapsed
-                          ? 0
-                          : 42,
-
-                      color:
-                        pathname ===
-                        menu.path
-                          ? "primary.main"
-                          : isOpen
-                          ? "primary.main"
-                          : "#64748B",
-
-                      justifyContent:
-                        "center",
+                      px: 1.5,
+                      py: 1,
+                      fontSize: "13px",
+                      fontWeight: FONT_WEIGHT.BOLD,
+                      fontFamily: FONT_FAMILY.HEADING,
+                      color: colors.textMain,
+                      borderBottom: `1px solid ${colors.border}`,
+                      mb: 0.5,
                     }}
                   >
-                    {menu.icon}
-                  </ListItemIcon>
+                    {menu.title}
+                  </Typography>
 
-                  {/* TITLE */}
-                  {!collapsed && (
-                    <ListItemText
-                      primary={
-                        <Typography
-                          sx={{
-                            fontSize:
-                              "0.9rem",
+                  {menu.children?.map((child) => {
+                    const childActive = pathname === child.path;
 
-                            fontWeight:
-                              pathname ===
-                              menu.path
-                                ? 700
-                                : 600,
-
-                            color:
-                              pathname ===
-                              menu.path
-                                ? "primary.main"
-                                : "#334155",
-                          }}
-                        >
-                          {
-                            menu.title
-                          }
-                        </Typography>
-                      }
-                    />
-                  )}
-
-                  {/* ARROW */}
-                  {!collapsed &&
-                    hasChildren &&
-                    (isOpen ? (
-                      <ExpandLess
+                    return (
+                      <ListItemButton
+                        key={child.title}
+                        component={Link}
+                        href={child.path}
                         sx={{
-                          color:
-                            "#94A3B8",
-                        }}
-                      />
-                    ) : (
-                      <ExpandMore
-                        sx={{
-                          color:
-                            "#94A3B8",
-                        }}
-                      />
-                    ))}
-                </ListItemButton>
+                          borderRadius: borderRadius.medium,
+                          minHeight: 40,
+                          px: 1.5,
+                          background: childActive
+                            ? colors.primaryLight
+                            : "transparent",
 
-                {/* CHILD MENUS */}
-                {hasChildren &&
-                  !collapsed && (
-                    <Collapse
-                      in={isOpen}
-                      timeout="auto"
-                      unmountOnExit
-                    >
-                      <List
-                        component="div"
-                        disablePadding
+                          "&:hover": {
+                            background: colors.bgLight,
+                          },
+                        }}
                       >
-                        {menu.children?.map(
-                          (
-                            child: {
-                              title: string;
-                              path?: string;
-                              children?: {
-                                title: string;
-                                path: string;
-                              }[];
-                            }
-                          ) => {
-
-                            const childHasChildren =
-                              Boolean(
-                                child.children
-                              );
-
-                            const childOpen =
-                              Boolean(
-                                openChildren[
-                                  child
-                                    .title
-                                ]
-                              );
-
-                            return (
-                              <React.Fragment
-                                key={
-                                  child.title
-                                }
-                              >
-                                {/* CHILD */}
-                                <ListItemButton
-                                  component={
-                                    childHasChildren
-                                      ? "div"
-                                      : Link
-                                  }
-                                  href={
-                                    !childHasChildren
-                                      ? child.path
-                                      : undefined
-                                  }
-                                  onClick={() =>
-                                    childHasChildren &&
-                                    handleChildToggle(
-                                      child.title
-                                    )
-                                  }
-                                  sx={{
-                                    pl: 7,
-
-                                    borderRadius: 2,
-
-                                    minHeight: 42,
-                                  }}
-                                >
-                                  <ListItemText
-                                    primary={
-                                      child.title
-                                    }
-                                    slotProps={{
-                                      primary:
-                                        {
-                                          sx: {
-                                            fontSize:
-                                              "0.82rem",
-
-                                            fontWeight: 600,
-
-                                            color:
-                                              "#475569",
-                                          },
-                                        },
-                                    }}
-                                  />
-
-                                  {childHasChildren &&
-                                    (childOpen ? (
-                                      <ExpandLess />
-                                    ) : (
-                                      <ExpandMore />
-                                    ))}
-                                </ListItemButton>
-
-                                {/* SUB CHILD */}
-                                {childHasChildren && (
-                                  <Collapse
-                                    in={
-                                      childOpen
-                                    }
-                                    timeout="auto"
-                                    unmountOnExit
-                                  >
-                                    <List
-                                      component="div"
-                                      disablePadding
-                                    >
-                                      {child.children?.map(
-                                        (
-                                          subChild: {
-                                            title: string;
-                                            path: string;
-                                          }
-                                        ) => {
-
-                                          return (
-                                            <ListItemButton
-                                              key={
-                                                subChild.title
-                                              }
-                                              component={
-                                                Link
-                                              }
-                                              href={
-                                                subChild.path
-                                              }
-                                              sx={{
-                                                pl: 9,
-
-                                                borderRadius: 2,
-
-                                                minHeight: 40,
-                                              }}
-                                            >
-                                              <ListItemText
-                                                primary={
-                                                  subChild.title
-                                                }
-                                                slotProps={{
-                                                  primary:
-                                                    {
-                                                      sx: {
-                                                        fontSize:
-                                                          "0.8rem",
-
-                                                        fontWeight: 500,
-
-                                                        color:
-                                                          "#64748B",
-                                                      },
-                                                    },
-                                                }}
-                                              />
-                                            </ListItemButton>
-                                          );
-                                        }
-                                      )}
-                                    </List>
-                                  </Collapse>
-                                )}
-                              </React.Fragment>
-                            );
-                          }
-                        )}
-                      </List>
-                    </Collapse>
-                  )}
-              </React.Fragment>
-            );
-          }
-        )}
+                        <ListItemText
+                          primary={child.title}
+                          slotProps={{
+                            primary: {
+                              sx: {
+                                fontSize: "13px",
+                                fontWeight: childActive
+                                  ? FONT_WEIGHT.BOLD
+                                  : FONT_WEIGHT.SEMI_BOLD,
+                                fontFamily: FONT_FAMILY.BODY,
+                                color: childActive
+                                  ? colors.primary
+                                  : colors.textMuted,
+                              },
+                            },
+                          }}
+                        />
+                      </ListItemButton>
+                    );
+                  })}
+                </Box>
+              )}
+            </Box>
+          );
+        })}
       </List>
     </Drawer>
   );
-};
-
-export default SidebarMenu;
+}

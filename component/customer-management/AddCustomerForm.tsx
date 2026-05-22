@@ -1,335 +1,468 @@
 "use client";
 
 import {
-  useState,
-} from "react";
-
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+import FormSection from "@/component/common/FormSection";
 import {
   Box,
   Button,
+  Card,
+  Grid,
   MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
-
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import Link from "next/link";
+import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import * as yup from "yup";
+import BackButton, { primaryButtonSx } from "../common/BackButton";
+
+const validationSchema = yup.object({
+  customerId: yup.string().required("Customer ID is required"),
+  customerName: yup.string().required("Customer name is required"),
+  fullName: yup.string().required("Full name is required"),
+  customerType: yup.string().required("Customer type is required"),
+  status: yup.string().required("Status is required"),
+  email: yup.string().email("Enter valid email").required("Email is required"),
+  phone: yup.string().required("Phone is required"),
+  addressLine1: yup.string().required("Address line 1 is required"),
+  city: yup.string().required("City is required"),
+  state: yup.string().required("State is required"),
+  country: yup.string().required("Country is required"),
+  postalCode: yup.string().required("Postal code is required"),
+});
+
 export default function AddCustomerForm() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const { colors, borderRadius } = themeConfig;
 
-  const router =
-    useRouter();
-
-  const [formData, setFormData] =
-    useState({
-
-      customerType:
-        "B2C",
-
+  const formik = useFormik({
+    initialValues: {
+      id: "",
+      customerId: "",
+      customerName: "",
       fullName: "",
-
-      phoneNumber: "",
-
-      email: "",
-
-      addressLine1: "",
-
-      addressLine2: "",
-
-      city: "",
-
-      state: "",
-
-      country: "",
-
+      customerType: "Individual",
       status: "Active",
-    });
+      email: "",
+      phone: "",
+      alternatePhone: "",
+      addressLine1: "",
+      addressLine2: "",
+      address: "",
+      city: "",
+      state: "",
+      country: "India",
+      postalCode: "",
+      salesPerson: "",
+      customerGroup: "",
+      totalOrders: 0,
+      totalRevenue: 0,
+      lastOrderDate: "",
+      paymentMethod: "UPI",
+      outstandingAmount: 0,
+      creditLimit: 0,
+      gstNumber: "",
+      lastLogin: "",
+      lastPurchase: "",
+      notes: "",
+      createdOn: new Date().toISOString().split("T")[0],
+      updatedDate: "",
+      createdBy: "Admin",
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      const payload = {
+        ...values,
+        address:
+          values.address ||
+          `${values.addressLine1}${
+            values.addressLine2 ? ", " + values.addressLine2 : ""
+          }`,
+      };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+      console.log("Customer Data:", payload);
+      router.push("/customers");
+    },
+  });
 
-    setFormData({
+ 
 
-      ...formData,
-
-      [e.target.name]:
-        e.target.value,
-    });
-  };
-
-  const handleSubmit = () => {
-
-    console.log(
-      "Customer Data:",
-      formData
-    );
-
-    router.push("/customers");
-  };
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      slotProps={type === "date" ? { inputLabel: { shrink: true } } : undefined}
+      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
+      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
+    />
+  );
 
   return (
     <Box
       sx={{
-        p: 3,
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
       }}
     >
-      <Box sx={{ mb: 3 }}>
-        <Link
-          href="/customers"
-          style={{
-            textDecoration:
-              "none",
-          }}
-        >
-          <Button
-            startIcon={
-              <ArrowBackIcon />
-            }
-            sx={{
-              textTransform:"none",
-              fontWeight:600,
-            }}
-          >
-            Back
-          </Button>
-        </Link>
-      </Box>
-      <Box
+      <BackButton href="/customers" />
+
+      <Card
         sx={{
-          background:
-            "#FFFFFF",
-
-          borderRadius:
-            "24px",
-
-          border:
-            "1px solid #E2E8F0",
-
           p: 4,
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
-        {/* HEADER */}
         <Typography
           sx={{
-            fontSize:
-              "28px",
-
-            fontWeight: 700,
-
-            color:
-              "#0F172A",
-
-            mb: 4,
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
           }}
         >
           Add Customer
         </Typography>
 
-        {/* FORM */}
-        <Box
+        <Typography
           sx={{
-            display: "grid",
-
-            gridTemplateColumns:
-              {
-                xs: "1fr",
-
-                md: "1fr 1fr",
-              },
-
-            gap: 3,
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          {/* CUSTOMER TYPE */}
-          <TextField
-            select
-            fullWidth
-            label="Customer Type"
-            name="customerType"
-            value={
-              formData.customerType
-            }
-            onChange={
-              handleChange
-            }
-          >
-            <MenuItem value="B2B">
-              B2B
-            </MenuItem>
+          Step {step} of 6 - Add customer profile, contact details, billing
+          details, and purchase history.
+        </Typography>
 
-            <MenuItem value="B2C">
-              B2C
-            </MenuItem>
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Customer Basic Information"
+                  description="Add customer identity, type, and current status."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("ID", "id", "text", "e.g. 1")}
+                  </Grid>
 
-          </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Customer ID *",
+                      "customerId",
+                      "text",
+                      "e.g. CUS-1001"
+                    )}
+                  </Grid>
 
-          {/* FULL NAME */}
-          <TextField
-            fullWidth
-            label="Full Name"
-            name="fullName"
-            value={
-              formData.fullName
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Customer Name *",
+                      "customerName",
+                      "text",
+                      "e.g. Rahul Sharma"
+                    )}
+                  </Grid>
 
-          {/* PHONE NUMBER */}
-          <TextField
-            fullWidth
-            label="Phone Number"
-            name="phoneNumber"
-            value={
-              formData.phoneNumber
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Full Name *",
+                      "fullName",
+                      "text",
+                      "e.g. Rahul Sharma"
+                    )}
+                  </Grid>
 
-          {/* EMAIL */}
-          <TextField
-            fullWidth
-            label="Email Address"
-            name="email"
-            value={
-              formData.email
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Customer Type *"
+                      name="customerType"
+                      value={formik.values.customerType}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.customerType &&
+                        Boolean(formik.errors.customerType)
+                      }
+                      helperText={
+                        formik.touched.customerType &&
+                        formik.errors.customerType
+                      }
+                    >
+                      <MenuItem value="Individual">Individual</MenuItem>
+                      <MenuItem value="Business">Business</MenuItem>
+                      <MenuItem value="Corporate">Corporate</MenuItem>
+                    </TextField>
+                  </Grid>
 
-          {/* ADDRESS LINE 1 */}
-          <TextField
-            fullWidth
-            label="Address Line 1"
-            name="addressLine1"
-            value={
-              formData.addressLine1
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.status && Boolean(formik.errors.status)
+                      }
+                      helperText={formik.touched.status && formik.errors.status}
+                    >
+                      <MenuItem value="Active">Active</MenuItem>
+                      <MenuItem value="Inactive">Inactive</MenuItem>
+                    </TextField>
+                  </Grid>
+                </FormSection>
+              )}
 
-          {/* ADDRESS LINE 2 */}
-          <TextField
-            fullWidth
-            label="Address Line 2"
-            name="addressLine2"
-            value={
-              formData.addressLine2
-            }
-            onChange={
-              handleChange
-            }
-          />
+              {step === 2 && (
+                <FormSection
+                  title="2. Contact Information"
+                  description="Add customer email, phone, and alternate contact details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Email *", "email", "email")}
+                  </Grid>
 
-          {/* CITY */}
-          <TextField
-            fullWidth
-            label="City"
-            name="city"
-            value={
-              formData.city
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Phone *", "phone")}
+                  </Grid>
 
-          {/* STATE */}
-          <TextField
-            fullWidth
-            label="State"
-            name="state"
-            value={
-              formData.state
-            }
-            onChange={
-              handleChange
-            }
-          />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Alternate Phone", "alternatePhone")}
+                  </Grid>
+                </FormSection>
+              )}
 
-          {/* COUNTRY */}
-          <TextField
-            fullWidth
-            label="Country"
-            name="country"
-            value={
-              formData.country
-            }
-            onChange={
-              handleChange
-            }
-          />
+              {step === 3 && (
+                <FormSection
+                  title="3. Address Information"
+                  description="Add customer billing or communication address."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address Line 1 *", "addressLine1")}
+                  </Grid>
 
-          {/* STATUS */}
-          <TextField
-            select
-            fullWidth
-            label="Status"
-            name="status"
-            value={
-              formData.status
-            }
-            onChange={
-              handleChange
-            }
-          >
-            <MenuItem value="Active">
-              Active
-            </MenuItem>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address Line 2", "addressLine2")}
+                  </Grid>
 
-            <MenuItem value="Inactive">
-              Inactive
-            </MenuItem>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address", "address")}
+                  </Grid>
 
-          </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("City *", "city")}
+                  </Grid>
 
-        </Box>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("State *", "state")}
+                  </Grid>
 
-        {/* BUTTONS */}
-        <Box
-          sx={{
-            display: "flex",
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Country *", "country")}
+                  </Grid>
 
-            justifyContent:
-              "flex-end",
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Postal Code *", "postalCode")}
+                  </Grid>
+                </FormSection>
+              )}
 
-            gap: 2,
+              {step === 4 && (
+                <FormSection
+                  title="4. Sales & Customer Group"
+                  description="Add sales person, customer group, orders, and revenue details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Sales Person", "salesPerson")}
+                  </Grid>
 
-            mt: 5,
-          }}
-        >
-          <Button
-            variant="outlined"
-            onClick={() =>
-              router.push(
-                "/customers"
-              )
-            }
-          >
-            Cancel
-          </Button>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Customer Group", "customerGroup")}
+                  </Grid>
 
-          <Button
-            variant="contained"
-            onClick={
-              handleSubmit
-            }
-          >
-            Save Customer
-          </Button>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Orders", "totalOrders", "number")}
+                  </Grid>
 
-        </Box>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Revenue", "totalRevenue", "number")}
+                  </Grid>
 
-      </Box>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Order Date", "lastOrderDate", "date")}
+                  </Grid>
+                </FormSection>
+              )}
 
+              {step === 5 && (
+                <FormSection
+                  title="5. Payment & Tax Information"
+                  description="Add payment method, outstanding amount, credit limit, and GST details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Payment Method", "paymentMethod")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Outstanding Amount",
+                      "outstandingAmount",
+                      "number"
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Credit Limit", "creditLimit", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("GST Number", "gstNumber")}
+                  </Grid>
+                </FormSection>
+              )}
+
+              {step === 6 && (
+                <FormSection
+                  title="6. Activity & System Information"
+                  description="Add login, purchase, created, updated, and notes information."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Login", "lastLogin", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Purchase", "lastPurchase", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created On", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By", "createdBy")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
+
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg || "#FEF2F2",
+                      border: `1px solid ${colors.errorLight || "#FCA5A5"}`,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
+
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
+
+                  {step < 6 ? (
+                    <Button
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        variant="outlined"
+                        onClick={() => router.push("/customers")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Save Customer
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
+            </Grid>
+          </form>
+        </FormikProvider>
+      </Card>
     </Box>
   );
 }

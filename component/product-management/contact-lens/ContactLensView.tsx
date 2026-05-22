@@ -20,6 +20,8 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import RemoveRedEyeOutlinedIcon from "@mui/icons-material/RemoveRedEyeOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function ContactLensViewPage({
     params,
@@ -40,22 +42,10 @@ export default async function ContactLensViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/contact-lens" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back
-                    </Button>
-                </Link>
-            </Box>
+            <BackButton
+                       href="/products/contact-lens"
+                       fadeInStyle={getFadeInStyle(0.1)}
+                     />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -83,7 +73,7 @@ export default async function ContactLensViewPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Created On: {lens.createdOn}
+                        Created On: {(formatDate(lens.createdOn))}
                     </Typography>
                 </Box>
 
@@ -216,7 +206,7 @@ export default async function ContactLensViewPage({
                                 <InfoLine label="Barcode" value={lens.variants?.[0]?.barcode} />
                             </SideCard>
 
-                            {lens.notes && (
+                           {lens.notes && lens.notes.trim() !== "" && (
                                 <SideCard title="Special Notes">
                                     <Typography 
                                         sx={{ 

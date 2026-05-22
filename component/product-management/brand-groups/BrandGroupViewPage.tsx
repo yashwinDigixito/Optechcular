@@ -21,6 +21,8 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function BrandGroupViewPage({
     params,
@@ -41,22 +43,10 @@ export default async function BrandGroupViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/brand-groups" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+              <BackButton
+              href="/customers"
+              fadeInStyle={getFadeInStyle(0.1)}
+            />
 
             <Container maxWidth="xl" sx={{ py: 1 }}>
                 {/* Header Section */}
@@ -95,7 +85,7 @@ export default async function BrandGroupViewPage({
                             fontWeight: FONT_WEIGHT.BOLD 
                         }}
                     >
-                        Created On: {group.createdOn}
+                        Created On: {formatDate(group.createdOn)}
                     </Typography>
                 </Box>
 
@@ -145,8 +135,8 @@ export default async function BrandGroupViewPage({
                             </SideCard>
 
                             <SideCard title="System Log">
-                                <InfoLine label="Created On" value={group.createdOn} />
-                                <InfoLine label="Updated Date" value={group.updatedDate} />
+                                <InfoLine label="Created On" value={formatDate(group.createdOn)} />
+                                <InfoLine label="Updated Date" value={formatDate(group.updatedDate)} />
                                 <InfoLine label="Created By" value={group.createdBy} />
                             </SideCard>
                         </Stack>
@@ -239,7 +229,7 @@ export default async function BrandGroupViewPage({
                                 <IconLine icon={<MailOutlineOutlinedIcon sx={{ color: colors.primary }} />} text={group.managerEmail} />
                                 <IconLine icon={<PhoneOutlinedIcon sx={{ color: colors.primary }} />} text={group.managerPhone} />
                             </SideCard>
-
+                              {group.notes && group.notes.trim() !== "" && (
                             <SideCard title="Admin Notes">
                                 <Typography 
                                     sx={{ 
@@ -252,6 +242,7 @@ export default async function BrandGroupViewPage({
                                     {group.notes || "No internal notes available"}
                                 </Typography>
                             </SideCard>
+                                    )}
                         </Stack>
                     </Box>
                 </Box>

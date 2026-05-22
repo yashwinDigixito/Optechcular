@@ -20,6 +20,8 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import { formatDate } from "@/assets/utils";
+import BackButton from "@/component/common/BackButton";
 
 export default async function CategoryViewPage({
     params,
@@ -40,24 +42,12 @@ export default async function CategoryViewPage({
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
             {/* Navigation Header */}
-            <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-                <Link href="/products/categories" style={{ textDecoration: "none" }}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: FONT_WEIGHT.MEDIUM,
-                            fontFamily: FONT_FAMILY.BUTTON,
-                            fontSize: FONT_SIZE.SUB_HEADING,
-                            color: colors.primary,
-                        }}
-                    >
-                        Back 
-                    </Button>
-                </Link>
-            </Box>
+            <BackButton
+            href="/customers"
+            fadeInStyle={getFadeInStyle(0.1)}
+          />
 
-            <Container maxWidth="xl" sx={{ py: 1 }}>
+            <Container maxWidth="xl" >
                 {/* Header Section */}
                 <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
                     <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
@@ -94,7 +84,7 @@ export default async function CategoryViewPage({
                             fontWeight: FONT_WEIGHT.BOLD
                         }}
                     >
-                        Created On: {category.createdOn}
+                        Created On: {formatDate(category.createdOn)}
                     </Typography>
                 </Box>
 
@@ -151,8 +141,8 @@ export default async function CategoryViewPage({
                             </SideCard>
 
                             <SideCard title="System Metadata">
-                                <InfoLine label="Created On" value={category.createdOn} />
-                                <InfoLine label="Updated Date" value={category.updatedDate} />
+                                <InfoLine label="Created On" value={formatDate(category.createdOn)} />
+                                <InfoLine label="Updated Date" value={formatDate(category.updatedDate)} />
                                 <InfoLine label="Created By" value={category.createdBy} />
                             </SideCard>
                         </Stack>
@@ -254,7 +244,7 @@ export default async function CategoryViewPage({
                                     text={`Location: ${category.warehouseLocation || "N/A"}`}
                                 />
                             </SideCard>
-
+                           {category.notes && category.notes.trim() !== "" && (
                             <SideCard title="Admin Notes">
                                 <Typography 
                                     sx={{ 
@@ -267,6 +257,7 @@ export default async function CategoryViewPage({
                                     {category.notes || "No internal notes provided"}
                                 </Typography>
                             </SideCard>
+                           )}
                         </Stack>
                     </Box>
                 </Box>

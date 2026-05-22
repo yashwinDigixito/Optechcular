@@ -1,19 +1,29 @@
 "use client";
 
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
 import { Inventory } from "@/assets/types";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import FormSection from "@/component/common/FormSection";
+
 import {
   Box,
   Button,
+  Card,
   Grid,
   TextField,
   Typography,
 } from "@mui/material";
+
 import { FormikProvider, useFormik } from "formik";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import * as yup from "yup";
-import FormSection from "@/component/common/FormSection";
 
 interface Props {
   inventory: Inventory;
@@ -33,6 +43,9 @@ const validationSchema = yup.object({
 
 export default function EditInventoryForm({ inventory }: Props) {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+
+  const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
     initialValues: {
@@ -74,175 +87,232 @@ export default function EditInventoryForm({ inventory }: Props) {
     },
   });
 
+  
   return (
-    <Box sx={{ p: 3, background: "#F8FAFC", minHeight: "100vh" }}>
-      <Box sx={{ mb: 3 }}>
-        <Link href="/inventory" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: 600,
-            }}
-          >
-            Back 
-          </Button>
-        </Link>
-      </Box>
+    <Box
+      sx={{
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
+      }}
+    >
+      <BackButton href="/inventory" />
 
-      <Box
+      <Card
         sx={{
           p: 4,
-          borderRadius: "24px",
-          border: "1px solid #E2E8F0",
-          background: "#FFFFFF",
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
-        <Typography sx={{ fontSize: "28px", fontWeight: 700, mb: 1 }}>
+        <Typography
+          sx={{
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
+          }}
+        >
           Edit Inventory
         </Typography>
 
-        <Typography sx={{ color: "#64748B", mb: 4, fontSize: "14px" }}>
-          Update inventory details linked with category, brand, brand group, material, and rim shape.
+        <Typography
+          sx={{
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
+          }}
+        >
+          Step {step} of 4 - Update inventory details linked with category,
+          brand, brand group, material, and rim shape.
         </Typography>
 
         <FormikProvider value={formik}>
           <form onSubmit={formik.handleSubmit}>
             <Grid container spacing={1}>
-              <FormSection
-                title="1. Product Information"
-                description="Update product identity, SKU, barcode, and classification details."
-              >
-                {[
-                  ["Product Name *", "productName", "e.g. RayBan Aviator Metal Frame"],
-                  ["SKU *", "sku", "e.g. RB-AVI-MET-001"],
-                  ["Barcode", "barcode", "e.g. 123456789"],
-                  ["Category *", "category", "e.g. Frame"],
-                  ["Brand *", "brand", "e.g. RayBan"],
-                  ["Brand Group *", "brandGroup", "e.g. Premium Brands"],
-                  ["Material *", "material", "e.g. Metal"],
-                  ["Rim Shape *", "rimShape", "e.g. Aviator"],
-                ].map(([label, name, placeholder]) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={name}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Product Information"
+                  description="Update product identity, SKU, barcode, and classification details."
+                >
+                  {[
+                    [
+                      "Product Name *",
+                      "productName",
+                      "e.g. RayBan Aviator Metal Frame",
+                    ],
+                    ["SKU *", "sku", "e.g. RB-AVI-MET-001"],
+                    ["Barcode", "barcode", "e.g. 123456789"],
+                    ["Category *", "category", "e.g. Frame"],
+                    ["Brand *", "brand", "e.g. RayBan"],
+                    ["Brand Group *", "brandGroup", "e.g. Premium Brands"],
+                    ["Material *", "material", "e.g. Metal"],
+                    ["Rim Shape *", "rimShape", "e.g. Aviator"],
+                  ].map(([label, name, placeholder]) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={name}>
+                      <TextField
+                        fullWidth
+                        label={label}
+                        name={name}
+                        value={(formik.values as any)[name]}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        error={
+                          (formik.touched as any)[name] &&
+                          Boolean((formik.errors as any)[name])
+                        }
+                        helperText={
+                          (formik.touched as any)[name] &&
+                          (formik.errors as any)[name]
+                        }
+                        placeholder={placeholder}
+                      />
+                    </Grid>
+                  ))}
+                </FormSection>
+              )}
+
+              {step === 2 && (
+                <FormSection
+                  title="2. Stock Details"
+                  description="Update branch, stock quantity, and unit details."
+                >
+                  {[
+                    ["Branch *", "branch", "e.g. Delhi"],
+                    ["Current Stock", "stock", "e.g. 25"],
+                    ["Minimum Stock", "minStock", "e.g. 10"],
+                    ["Unit of Measure", "unitOfMeasure", "e.g. Pair"],
+                  ].map(([label, name, placeholder]) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={name}>
+                      <TextField
+                        fullWidth
+                        type={
+                          name === "stock" || name === "minStock"
+                            ? "number"
+                            : "text"
+                        }
+                        label={label}
+                        name={name}
+                        value={(formik.values as any)[name]}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        error={
+                          (formik.touched as any)[name] &&
+                          Boolean((formik.errors as any)[name])
+                        }
+                        helperText={
+                          (formik.touched as any)[name] &&
+                          (formik.errors as any)[name]
+                        }
+                        placeholder={placeholder}
+                      />
+                    </Grid>
+                  ))}
+                </FormSection>
+              )}
+
+              {step === 3 && (
+                <FormSection
+                  title="3. Pricing Information"
+                  description="Update cost price, selling price, and currency."
+                >
+                  {[
+                    ["Cost Price", "costPrice", "e.g. 3200"],
+                    ["Selling Price", "price", "e.g. 4500"],
+                    ["Currency", "currency", "e.g. INR"],
+                    ["Status *", "status", "e.g. In Stock"],
+                  ].map(([label, name, placeholder]) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={name}>
+                      <TextField
+                        fullWidth
+                        type={
+                          name === "costPrice" || name === "price"
+                            ? "number"
+                            : "text"
+                        }
+                        label={label}
+                        name={name}
+                        value={(formik.values as any)[name]}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        error={
+                          (formik.touched as any)[name] &&
+                          Boolean((formik.errors as any)[name])
+                        }
+                        helperText={
+                          (formik.touched as any)[name] &&
+                          (formik.errors as any)[name]
+                        }
+                        placeholder={placeholder}
+                      />
+                    </Grid>
+                  ))}
+                </FormSection>
+              )}
+
+              {step === 4 && (
+                <FormSection
+                  title="4. Supplier & Location"
+                  description="Update supplier, warehouse location, and internal notes."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      label={label}
-                      name={name}
-                      value={(formik.values as any)[name]}
+                      label="Supplier"
+                      name="supplier"
+                      value={formik.values.supplier}
                       onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-                      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
-                      placeholder={placeholder}
+                      placeholder="e.g. Vision Metals Pvt Ltd"
                     />
                   </Grid>
-                ))}
-              </FormSection>
 
-              <FormSection
-                title="2. Stock Details"
-                description="Update branch, stock quantity, and unit details."
-              >
-                {[
-                  ["Branch *", "branch", "e.g. Delhi"],
-                  ["Current Stock", "stock", "e.g. 25"],
-                  ["Minimum Stock", "minStock", "e.g. 10"],
-                  ["Unit of Measure", "unitOfMeasure", "e.g. Pair"],
-                ].map(([label, name, placeholder]) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={name}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      type={name === "stock" || name === "minStock" ? "number" : "text"}
-                      label={label}
-                      name={name}
-                      value={(formik.values as any)[name]}
+                      label="Location"
+                      name="location"
+                      value={formik.values.location}
                       onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-                      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
-                      placeholder={placeholder}
+                      placeholder="e.g. Delhi Warehouse - Aisle 4, Shelf B"
                     />
                   </Grid>
-                ))}
-              </FormSection>
 
-              <FormSection
-                title="3. Pricing Information"
-                description="Update cost price, selling price, and currency."
-              >
-                {[
-                  ["Cost Price", "costPrice", "e.g. 3200"],
-                  ["Selling Price", "price", "e.g. 4500"],
-                  ["Currency", "currency", "e.g. INR"],
-                  ["Status *", "status", "e.g. In Stock"],
-                ].map(([label, name, placeholder]) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={name}>
+                  <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
-                      type={name === "costPrice" || name === "price" ? "number" : "text"}
-                      label={label}
-                      name={name}
-                      value={(formik.values as any)[name]}
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
                       onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-                      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
-                      placeholder={placeholder}
                     />
                   </Grid>
-                ))}
-              </FormSection>
-
-              <FormSection
-                title="4. Supplier & Location"
-                description="Update supplier, warehouse location, and internal notes."
-              >
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    fullWidth
-                    label="Supplier"
-                    name="supplier"
-                    value={formik.values.supplier}
-                    onChange={formik.handleChange}
-                    placeholder="e.g. Vision Metals Pvt Ltd"
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
-                    fullWidth
-                    label="Location"
-                    name="location"
-                    value={formik.values.location}
-                    onChange={formik.handleChange}
-                    placeholder="e.g. Delhi Warehouse - Aisle 4, Shelf B"
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12 }}>
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    label="Notes"
-                    name="notes"
-                    value={formik.values.notes}
-                    onChange={formik.handleChange}
-                  />
-                </Grid>
-              </FormSection>
+                </FormSection>
+              )}
 
               {formik.submitCount > 0 && !formik.isValid && (
                 <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
                   <Box
                     sx={{
                       p: 2,
-                      borderRadius: "12px",
-                      bgcolor: "#FEF2F2",
-                      border: "1px solid #FCA5A5",
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
                     }}
                   >
-                    <Typography sx={{ color: "#DC2626", fontWeight: 700, fontSize: "14px" }}>
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
                       Please review the highlighted red sections above.
                     </Typography>
                   </Box>
@@ -252,35 +322,56 @@ export default function EditInventoryForm({ inventory }: Props) {
               <Grid size={{ xs: 12 }}>
                 <Box
                   sx={{
-                    mt: 3,
                     display: "flex",
-                    justifyContent: "flex-end",
+                    justifyContent: "space-between",
                     gap: 2,
                   }}
                 >
-                  <Button variant="outlined" onClick={() => router.push("/inventory")}>
-                    Cancel
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
                   </Button>
 
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    sx={{
-                      height: 48,
-                      borderRadius: "12px",
-                      px: 4,
-                      textTransform: "none",
-                      fontWeight: 700,
-                    }}
-                  >
-                    Update Inventory
-                  </Button>
+                  {step < 4 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/inventory")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Update Inventory
+                      </Button>
+                    </Box>
+                  )}
                 </Box>
               </Grid>
             </Grid>
           </form>
         </FormikProvider>
-      </Box>
+      </Card>
     </Box>
   );
 }

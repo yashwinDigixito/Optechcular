@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/assets/utils";
 
 interface Props {
   contactLenses: ContactLens[];
@@ -208,7 +209,7 @@ export default function ContactLensTable({
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                {lens.createdOn}
+                {formatDate(lens.createdOn)}
               </Typography>
             );
           case "actions":

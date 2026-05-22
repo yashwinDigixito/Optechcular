@@ -1,425 +1,357 @@
 "use client";
 
 import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
+
+import {
   Box,
   Button,
+  Card,
   Checkbox,
   Divider,
   FormControlLabel,
+  Grid,
+  MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
-import Link from "next/link";
-import { useState } from "react";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-
+import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import * as yup from "yup";
+
+import FormSection from "@/component/common/FormSection";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 
 const permissionGroups = [
-
   {
-    title:
-      "User Management",
-
-    permissions: [
-      "Create User",
-      "Edit User",
-      "View User",
-      "Deactivate User",
-    ],
+    title: "User Management",
+    permissions: ["Create User", "Edit User", "View User", "Deactivate User"],
   },
-
   {
-    title:
-      "Product Management",
-
-    permissions: [
-      "Frames",
-      "Brands",
-      "Categories",
-      "Materials",
-      "Contact Lens",
-    ],
+    title: "Product Management",
+    permissions: ["Frames", "Brands", "Categories", "Materials", "Contact Lens"],
   },
-
   {
-    title:
-      "Inventory",
-
-    permissions: [
-      "Stock Management",
-      "Purchase Entry",
-      "Barcode Access",
-    ],
+    title: "Inventory",
+    permissions: ["Stock Management", "Purchase Entry", "Barcode Access"],
   },
-
   {
-    title:
-      "Billing & Sales",
-
-    permissions: [
-      "Billing Access",
-      "Reports",
-      "Customer Management",
-    ],
+    title: "Billing & Sales",
+    permissions: ["Billing Access", "Reports", "Customer Management"],
   },
-
 ];
 
+const validationSchema = yup.object({
+  roleName: yup.string().required("Role name is required"),
+  status: yup.string().required("Status is required"),
+  permissions: yup.array().min(1, "Select at least one permission"),
+});
+
 export default function RoleForm() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
 
-  const router =
-    useRouter();
+  const { colors, borderRadius } = themeConfig;
 
-  const [roleName, setRoleName] =
-    useState("");
+  const formik = useFormik({
+    initialValues: {
+      roleName: "",
+      description: "",
+      status: "Active",
+      permissions: [] as string[],
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      console.log("Role Data:", values);
+      router.push("/roles");
+    },
+  });
 
-  const [description, setDescription] =
-    useState("");
+  const handlePermissionChange = (permission: string) => {
+    const permissions = formik.values.permissions;
 
-  const [status, setStatus] =
-    useState("Active");
-
-  const [selectedPermissions,
-    setSelectedPermissions] =
-      useState<string[]>([]);
-
-  const handlePermissionChange = (
-    permission: string
-  ) => {
-
-    setSelectedPermissions(
-      (prev) =>
-
-        prev.includes(
-          permission
-        )
-
-          ? prev.filter(
-              (item) =>
-                item !==
-                permission
-            )
-
-          : [
-              ...prev,
-              permission,
-            ]
-    );
+    if (permissions.includes(permission)) {
+      formik.setFieldValue(
+        "permissions",
+        permissions.filter((item) => item !== permission)
+      );
+    } else {
+      formik.setFieldValue("permissions", [...permissions, permission]);
+    }
   };
 
-  const handleSubmit = () => {
-
-    const payload = {
-
-      roleName,
-
-      description,
-
-      status,
-
-      permissions:
-        selectedPermissions,
-    };
-
-    console.log(
-      "Role Data:",
-      payload
-    );
-
-    router.push("/roles");
-  };
+ 
 
   return (
     <Box
       sx={{
-        p: 3,
+        px: 3,
+        background: colors.bgLight,
+        minHeight: "100vh",
       }}
     >
-      <Box sx={{ mb: 3 }}>
-        <Link
-          href="/roles"
-          style={{
-            textDecoration:"none",
-          }}
-        >
-          <Button
-            startIcon={
-              <ArrowBackIcon />
-            }
-            sx={{
-              textTransform:"none",
-              fontWeight:600,
-            }}
-          >
-            Back to Roles
-          </Button>
-        </Link>
-      </Box>
-      <Box
+      <BackButton href="/roles" />
+
+      <Card
         sx={{
-          background:
-            "#FFFFFF",
-
-          borderRadius:
-            "24px",
-
-          border:
-            "1px solid #E2E8F0",
-
           p: 4,
+          borderRadius: borderRadius.large,
+          border: `1px solid ${colors.border}`,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
-        {/* HEADER */}
         <Typography
           sx={{
-            fontSize:
-              "28px",
-
-            fontWeight: 700,
-
-            color:
-              "#0F172A",
-
-            mb: 4,
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
+            mb: 1,
           }}
         >
           Add Role
         </Typography>
 
-        {/* FORM */}
-        <Box
+        <Typography
           sx={{
-            display: "grid",
-
-            gridTemplateColumns:
-              {
-                xs: "1fr",
-
-                md: "1fr 1fr",
-              },
-
-            gap: 3,
+            color: colors.textSecondary,
+            mb: 4,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          {/* ROLE NAME */}
-          <TextField
-            fullWidth
-            label="Role Name"
-            value={roleName}
-            onChange={(e) =>
-              setRoleName(
-                e.target.value
-              )
-            }
-          />
+          Step {step} of 2 - Add role details, status, description, and
+          permission access.
+        </Typography>
 
-          {/* STATUS */}
-          <TextField
-            select
-            fullWidth
-            label="Status"
-            value={status}
-            onChange={(e) =>
-              setStatus(
-                e.target.value
-              )
-            }
-          >
-            <option value="Active">
-              Active
-            </option>
-
-            <option value="Inactive">
-              Inactive
-            </option>
-
-          </TextField>
-
-        </Box>
-
-        {/* DESCRIPTION */}
-        <TextField
-          fullWidth
-          multiline
-          rows={4}
-          label="Description"
-          value={description}
-          onChange={(e) =>
-            setDescription(
-              e.target.value
-            )
-          }
-          sx={{
-            mt: 3,
-          }}
-        />
-
-        {/* PERMISSIONS */}
-        <Box
-          sx={{
-            mt: 5,
-          }}
-        >
-          <Typography
-            sx={{
-              fontSize:
-                "22px",
-
-              fontWeight: 700,
-
-              color:
-                "#0F172A",
-
-              mb: 3,
-            }}
-          >
-            Permissions
-          </Typography>
-
-          <Box
-            sx={{
-              display: "grid",
-
-              gridTemplateColumns:
-                {
-                  xs: "1fr",
-
-                  md: "1fr 1fr",
-                },
-
-              gap: 3,
-            }}
-          >
-            {permissionGroups.map(
-              (group) => (
-
-                <Box
-                  key={group.title}
-                  sx={{
-                    border:
-                      "1px solid #E2E8F0",
-
-                    borderRadius:
-                      "18px",
-
-                    p: 3,
-
-                    background:
-                      "#F8FAFC",
-                  }}
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
+              {step === 1 && (
+                <FormSection
+                  title="1. Role Information"
+                  description="Add role name, current status, and description."
                 >
-                  <Typography
-                    sx={{
-                      fontSize:
-                        "18px",
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      fullWidth
+                      label="Role Name *"
+                      name="roleName"
+                      value={formik.values.roleName}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.roleName &&
+                        Boolean(formik.errors.roleName)
+                      }
+                      helperText={
+                        formik.touched.roleName && formik.errors.roleName
+                      }
+                    />
+                  </Grid>
 
-                      fontWeight: 700,
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={
+                        formik.touched.status &&
+                        Boolean(formik.errors.status)
+                      }
+                      helperText={formik.touched.status && formik.errors.status}
+                    >
+                      <MenuItem value="Active">Active</MenuItem>
+                      <MenuItem value="Inactive">Inactive</MenuItem>
+                    </TextField>
+                  </Grid>
 
-                      color:
-                        "#0F172A",
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Description"
+                      name="description"
+                      value={formik.values.description}
+                      onChange={formik.handleChange}
+                    />
+                  </Grid>
+                </FormSection>
+              )}
 
-                      mb: 2,
-                    }}
-                  >
-                    {
-                      group.title
-                    }
-                  </Typography>
+              {step === 2 && (
+                <FormSection
+                  title="2. Permissions"
+                  description="Select permission access for this role."
+                >
+                  <Grid size={{ xs: 12 }}>
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: {
+                          xs: "1fr",
+                          md: "1fr 1fr",
+                        },
+                        gap: 3,
+                      }}
+                    >
+                      {permissionGroups.map((group) => (
+                        <Box
+                          key={group.title}
+                          sx={{
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: borderRadius.medium,
+                            p: 3,
+                            background: colors.bgLight,
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontSize: "18px",
+                              fontWeight: FONT_WEIGHT.BOLD,
+                              fontFamily: FONT_FAMILY.HEADING,
+                              color: colors.textMain,
+                              mb: 2,
+                            }}
+                          >
+                            {group.title}
+                          </Typography>
 
-                  <Divider
-                    sx={{
-                      mb: 2,
-                    }}
-                  />
+                          <Divider sx={{ mb: 2 }} />
 
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 1,
+                            }}
+                          >
+                            {group.permissions.map((permission) => (
+                              <FormControlLabel
+                                key={permission}
+                                control={
+                                  <Checkbox
+                                    checked={formik.values.permissions.includes(
+                                      permission
+                                    )}
+                                    onChange={() =>
+                                      handlePermissionChange(permission)
+                                    }
+                                  />
+                                }
+                                label={permission}
+                              />
+                            ))}
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+
+                    {formik.submitCount > 0 && formik.errors.permissions && (
+                      <Typography
+                        sx={{
+                          color: colors.error,
+                          mt: 2,
+                          fontSize: "13px",
+                          fontFamily: FONT_FAMILY.BODY,
+                        }}
+                      >
+                        {formik.errors.permissions as string}
+                      </Typography>
+                    )}
+                  </Grid>
+                </FormSection>
+              )}
+
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
                   <Box
                     sx={{
-                      display:
-                        "flex",
-
-                      flexDirection:
-                        "column",
-
-                      gap: 1,
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
                     }}
                   >
-                    {group.permissions.map(
-                      (
-                        permission
-                      ) => (
-
-                        <FormControlLabel
-                          key={
-                            permission
-                          }
-                          control={
-                            <Checkbox
-                              checked={selectedPermissions.includes(
-                                permission
-                              )}
-                              onChange={() =>
-                                handlePermissionChange(
-                                  permission
-                                )
-                              }
-                            />
-                          }
-                          label={
-                            permission
-                          }
-                        />
-                      )
-                    )}
-
+                    <Typography
+                      sx={{
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
+                      }}
+                    >
+                      Please review the highlighted red sections above.
+                    </Typography>
                   </Box>
+                </Grid>
+              )}
 
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={primaryButtonSx}
+                  >
+                    Back
+                  </Button>
+
+                  {step < 2 ? (
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={() => setStep((prev) => prev + 1)}
+                      sx={primaryButtonSx}
+                    >
+                      Save & Next
+                    </Button>
+                  ) : (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/roles")}
+                        sx={primaryButtonSx}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
+                        Save Role
+                      </Button>
+                    </Box>
+                  )}
                 </Box>
-              )
-            )}
-
-          </Box>
-
-        </Box>
-
-        {/* BUTTONS */}
-        <Box
-          sx={{
-            display: "flex",
-
-            justifyContent:
-              "flex-end",
-
-            gap: 2,
-
-            mt: 5,
-          }}
-        >
-          <Button
-            variant="outlined"
-            onClick={() =>
-              router.push(
-                "/roles"
-              )
-            }
-          >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={
-              handleSubmit
-            }
-          >
-            Save Role
-          </Button>
-
-        </Box>
-
-      </Box>
-
+              </Grid>
+            </Grid>
+          </form>
+        </FormikProvider>
+      </Card>
     </Box>
   );
 }

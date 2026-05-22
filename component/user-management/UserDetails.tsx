@@ -24,6 +24,8 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
 import { users } from "@/assets/genericdata";
 import { DataNotFound, IconLine, InfoLine, SideCard, getFadeInStyle } from "../common/ViewPage";
+import { formatDate } from "@/assets/utils";
+import BackButton from "../common/BackButton";
 
 export default async function UserDetails({
   params,
@@ -44,22 +46,10 @@ export default async function UserDetails({
   return (
     <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
       {/* Navigation Header */}
-      <Box sx={{ px: 3, pt: 2, ...getFadeInStyle(0.1) }}>
-        <Link href="/users" style={{ textDecoration: "none" }}>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: FONT_WEIGHT.MEDIUM,
-              fontFamily: FONT_FAMILY.BUTTON,
-              fontSize: FONT_SIZE.SUB_HEADING,
-              color: colors.primary,
-            }}
-          >
-            Back 
-          </Button>
-        </Link>
-      </Box>
+       <BackButton
+                                        href="/users"
+                                        fadeInStyle={getFadeInStyle(0.1)}
+                                      />
 
       <Container maxWidth="xl" sx={{ py: 1}}>
         {/* Header Section */}
@@ -109,7 +99,7 @@ export default async function UserDetails({
                             fontWeight: FONT_WEIGHT.BOLD 
             }}
           >
-            Account Created: {user.createdOn}
+            Account Created: {formatDate(user.createdOn)}
           </Typography>
         </Box>
 
@@ -146,7 +136,7 @@ export default async function UserDetails({
               <SideCard title="Security & Authentication">
                 <InfoLine label="Security Protocol" value={user.twoFactorEnabled ? "2FA Active" : "Standard"} />
                 <InfoLine label="Current Session" value={user.loginStatus || "Inactive"} />
-                <InfoLine label="Last Known Login" value={user.lastLogin || "Never"} />
+                <InfoLine label="Last Known Login" value={formatDate(user.lastLogin) || "Never"} />
               </SideCard>
 
               <SideCard title="Geographic Information">
@@ -170,8 +160,8 @@ export default async function UserDetails({
               </SideCard>
 
               <SideCard title="Administrative Records">
-                <InfoLine label="Database Creation" value={user.createdOn} />
-                <InfoLine label="Last Modified" value={user.updatedDate} />
+                <InfoLine label="Database Creation" value={formatDate(user.createdOn)} />
+                <InfoLine label="Last Modified" value={formatDate(user.updatedDate)} />
                 <InfoLine label="Created By" value={user.createdBy} />
               </SideCard>
             </Stack>
@@ -249,7 +239,7 @@ export default async function UserDetails({
                 <IconLine icon={<LoginOutlinedIcon sx={{ color: colors.primary }} />} text={`Last Sync: ${user.lastLogin || "N/A"}`} />
                 <IconLine icon={<AssignmentIndOutlinedIcon sx={{ color: colors.primary }} />} text={`Recent Activity: ${user.lastActivity || "None"}`} />
               </SideCard>
-
+{user.notes && user.notes.trim() !== "" && (
               <SideCard title="Managerial Notes">
                 <Typography 
                     sx={{ 
@@ -262,6 +252,7 @@ export default async function UserDetails({
                   {user.notes || "No additional records provided for this user account."}
                 </Typography>
               </SideCard>
+)}
             </Stack>
           </Box>
         </Box>

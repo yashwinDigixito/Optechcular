@@ -250,7 +250,7 @@ export default async function PurchaseOrderViewPage({
                                 <IconLine icon={<PaymentsOutlinedIcon sx={{ color: colors.primary }} />} text={`Payment: ${purchase.paymentStatus}`} />
                             </SideCard>
 
-                            {purchase.notes && (
+                            {purchase.notes && purchase.notes.trim() !== "" && (
                                 <SideCard title="Internal Notes">
                                     <Typography 
                                         sx={{ 

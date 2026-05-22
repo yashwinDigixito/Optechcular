@@ -7,6 +7,7 @@ import {
 import {
   Expense,
 } from "@/assets/types";
+import { formatDate } from "@/assets/utils";
 import CommonTable from "@/component/common/table/CommonTable";
 import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
@@ -123,7 +124,7 @@ export default function ExpenseTable({ expenses, setExpenseData}: Props) {
                   fontFamily: FONT_FAMILY.TABLE_BODY,
                 }}
               >
-                { expense.expenseDate }
+                { formatDate(expense.expenseDate) }
               </Typography>
             );
           case "status":
