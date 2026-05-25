@@ -14,6 +14,7 @@ import {
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 
 import FormSection from "@/component/common/FormSection";
+import { brandGroupSchema } from "@/component/common/FormSection/validations";
 
 import {
   Box,
@@ -57,67 +58,7 @@ const priorityLevels = [
   "Low",
 ];
 
-const validationSchema =
-  yup.object({
-    groupName:
-      yup
-        .string()
-        .required(
-          "Group name is required"
-        ),
 
-    groupType:
-      yup
-        .string()
-        .required(
-          "Group type is required"
-        ),
-
-    parentCategory:
-      yup
-        .string()
-        .required(
-          "Parent category is required"
-        ),
-
-    priorityLevel:
-      yup
-        .string()
-        .required(
-          "Priority level is required"
-        ),
-
-    managerName:
-      yup
-        .string()
-        .required(
-          "Manager name is required"
-        ),
-
-    managerEmail:
-      yup
-        .string()
-        .email(
-          "Enter valid email"
-        )
-        .required(
-          "Manager email is required"
-        ),
-
-    managerPhone:
-      yup
-        .string()
-        .required(
-          "Manager phone is required"
-        ),
-
-    status:
-      yup
-        .string()
-        .required(
-          "Status is required"
-        ),
-  });
 
 export default function EditBrandGroupPage({
   params,
@@ -236,7 +177,7 @@ export default function EditBrandGroupPage({
       enableReinitialize:
         true,
 
-      validationSchema,
+      validationSchema:{brandGroupSchema},
 
       onSubmit: (
         values

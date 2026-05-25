@@ -20,16 +20,9 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
-
 import FormSection from "@/component/common/FormSection";
-import BackButton from "../common/BackButton";
-
-const validationSchema = yup.object({
-  groupName: yup.string().required("Ledger group name is required"),
-  status: yup.string().required("Status is required"),
-});
-
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { ledgerGroupSchema } from "../common/FormSection/validations";
 export default function AddLedgerGroupForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -42,43 +35,12 @@ export default function AddLedgerGroupForm() {
       status: "Active",
       notes: "",
     },
-    validationSchema,
+    validationSchema:ledgerGroupSchema,
     onSubmit: (values) => {
       console.log("Ledger Group:", values);
       router.push("/ledger-groups");
     },
   });
-
-  const buttonBaseSx = {
-    height: 52,
-    borderRadius: borderRadius.medium,
-    px: 4,
-    fontWeight: FONT_WEIGHT.BOLD,
-    fontFamily: FONT_FAMILY.BUTTON,
-    fontSize: FONT_SIZE.BUTTON,
-    textTransform: "none",
-  };
-
-  const primaryButtonSx = {
-    ...buttonBaseSx,
-    background: colors.primary,
-    color: colors.white,
-    border: `1px solid ${colors.primary}`,
-    boxShadow: "none",
-
-    "&:hover": {
-      background: colors.primaryDark,
-      border: `1px solid ${colors.primaryDark}`,
-      color: colors.white,
-      boxShadow: "none",
-    },
-
-    "&.Mui-disabled": {
-      background: colors.primary,
-      color: colors.white,
-      opacity: 0.5,
-    },
-  };
 
   return (
     <Box

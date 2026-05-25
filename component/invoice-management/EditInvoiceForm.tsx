@@ -25,26 +25,11 @@ import * as yup from "yup";
 import { Invoice } from "@/assets/types";
 import FormSection from "@/component/common/FormSection";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { invoiceSchema } from "../common/FormSection/validations";
 
 interface Props {
   invoice: Invoice;
 }
-
-const validationSchema = yup.object({
-  invoiceNo: yup.string().required("Invoice number is required"),
-  orderNo: yup.string().required("Order number is required"),
-  customerName: yup.string().required("Customer name is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone is required"),
-  productName: yup.string().required("Product name is required"),
-  category: yup.string().required("Category is required"),
-  brand: yup.string().required("Brand is required"),
-  material: yup.string().required("Material is required"),
-  quantity: yup.number().min(1).required("Quantity is required"),
-  unitPrice: yup.number().min(0).required("Unit price is required"),
-  invoiceStatus: yup.string().required("Invoice status is required"),
-  paymentStatus: yup.string().required("Payment status is required"),
-});
 
 export default function EditInvoiceForm({ invoice }: Props) {
   const router = useRouter();
@@ -92,7 +77,7 @@ export default function EditInvoiceForm({ invoice }: Props) {
       createdBy: invoice.createdBy || "Admin",
     },
     enableReinitialize: true,
-    validationSchema,
+     validationSchema:invoiceSchema,
     onSubmit: (values) => {
       console.log("Updated Invoice Data:", values);
       router.push("/invoices");

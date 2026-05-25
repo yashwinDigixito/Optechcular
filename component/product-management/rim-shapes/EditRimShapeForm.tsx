@@ -14,6 +14,7 @@ import {
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 
 import FormSection from "@/component/common/FormSection";
+import { rimShapeSchema } from "@/component/common/FormSection/validations";
 
 import {
   Box,
@@ -37,57 +38,7 @@ import * as React from "react";
 
 import * as yup from "yup";
 
-const validationSchema =
-  yup.object({
-    shapeName:
-      yup
-        .string()
-        .required(
-          "Shape name is required"
-        ),
 
-    rimShapeCode:
-      yup
-        .string()
-        .required(
-          "Rim shape code is required"
-        ),
-
-    shapeCategory:
-      yup
-        .string()
-        .required(
-          "Shape category is required"
-        ),
-
-    applicableFor:
-      yup
-        .string()
-        .required(
-          "Applicable for is required"
-        ),
-
-    categoryName:
-      yup
-        .string()
-        .required(
-          "Category name is required"
-        ),
-
-    brandGroup:
-      yup
-        .string()
-        .required(
-          "Brand group is required"
-        ),
-
-    status:
-      yup
-        .string()
-        .required(
-          "Status is required"
-        ),
-  });
 
 export default function EditRimShapePage({
   params,
@@ -196,7 +147,7 @@ export default function EditRimShapePage({
       enableReinitialize:
         true,
 
-      validationSchema,
+       validationSchema:rimShapeSchema,
 
       onSubmit: (
         values

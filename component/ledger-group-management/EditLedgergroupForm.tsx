@@ -25,16 +25,14 @@ import { useState } from "react";
 import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton from "../common/BackButton";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { ledgerGroupSchema } from "../common/FormSection/validations";
 
 interface Props {
   ledgerGroup: LedgerGroup;
 }
 
-const validationSchema = yup.object({
-  groupName: yup.string().required("Ledger group name is required"),
-  status: yup.string().required("Status is required"),
-});
+
 
 export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
   const router = useRouter();
@@ -49,44 +47,14 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
       notes: ledgerGroup.notes || "",
     },
     enableReinitialize: true,
-    validationSchema,
+     validationSchema:ledgerGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Ledger Group:", values);
       router.push("/ledger-groups");
     },
   });
 
-  const buttonBaseSx = {
-    height: 52,
-    borderRadius: borderRadius.medium,
-    px: 4,
-    fontWeight: FONT_WEIGHT.BOLD,
-    fontFamily: FONT_FAMILY.BUTTON,
-    fontSize: FONT_SIZE.BUTTON,
-    textTransform: "none",
-  };
-
-  const primaryButtonSx = {
-    ...buttonBaseSx,
-    background: colors.primary,
-    color: colors.white,
-    border: `1px solid ${colors.primary}`,
-    boxShadow: "none",
-
-    "&:hover": {
-      background: colors.primaryDark,
-      border: `1px solid ${colors.primaryDark}`,
-      color: colors.white,
-      boxShadow: "none",
-    },
-
-    "&.Mui-disabled": {
-      background: colors.primary,
-      color: colors.white,
-      opacity: 0.5,
-    },
-  };
-
+ 
   return (
     <Box
       sx={{

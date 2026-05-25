@@ -24,25 +24,9 @@ import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { storeSchema } from "../common/FormSection/validations";
 
-const validationSchema = yup.object({
-  storeName: yup.string().required("Store name is required"),
-  storeCode: yup.string().required("Store code is required"),
-  location: yup.string().required("Location is required"),
-  phone: yup.string().required("Phone is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  manager: yup.string().required("Manager is required"),
-  status: yup.string().required("Status is required"),
-  storeType: yup.string().required("Store type is required"),
-  gstin: yup.string().required("GSTIN is required"),
-  monthlyTarget: yup.number().min(0).required("Monthly target is required"),
-  monthlyRevenue: yup.number().min(0).required("Monthly revenue is required"),
-  totalStaff: yup.number().min(0).required("Total staff is required"),
-  totalSKUs: yup.number().min(0).required("Total SKUs is required"),
-  inventoryValue: yup.number().min(0).required("Inventory value is required"),
-  operatingHours: yup.string().required("Operating hours are required"),
-  capacityLimit: yup.number().min(0).required("Capacity limit is required"),
-});
+
 
 export default function StoreForm() {
   const router = useRouter();
@@ -71,7 +55,7 @@ export default function StoreForm() {
       operatingHours: "10:00 AM - 09:30 PM",
       capacityLimit: 50,
     },
-    validationSchema,
+    validationSchema:storeSchema ,
     onSubmit: (values) => {
       console.log("ERP Store Registered:", values);
       router.push("/stores");

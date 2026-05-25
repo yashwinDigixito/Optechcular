@@ -24,22 +24,13 @@ import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as yup from "yup";
+import { inventorySchema } from "../common/FormSection/validations";
 
 interface Props {
   inventory: Inventory;
 }
 
-const validationSchema = yup.object({
-  productName: yup.string().required("Product name is required"),
-  sku: yup.string().required("SKU is required"),
-  category: yup.string().required("Category is required"),
-  brand: yup.string().required("Brand is required"),
-  brandGroup: yup.string().required("Brand group is required"),
-  material: yup.string().required("Material is required"),
-  rimShape: yup.string().required("Rim shape is required"),
-  branch: yup.string().required("Branch is required"),
-  status: yup.string().required("Status is required"),
-});
+
 
 export default function EditInventoryForm({ inventory }: Props) {
   const router = useRouter();
@@ -80,7 +71,7 @@ export default function EditInventoryForm({ inventory }: Props) {
       notes: inventory.notes || "",
     },
     enableReinitialize: true,
-    validationSchema,
+   validationSchema:inventorySchema,
     onSubmit: (values) => {
       console.log("Updated Inventory Data Successfully:", values);
       router.push("/inventory");

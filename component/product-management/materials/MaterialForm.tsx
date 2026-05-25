@@ -8,6 +8,7 @@ import {
 } from "@/assets/constants";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { materialSchema } from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
@@ -20,17 +21,6 @@ import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as yup from "yup";
-
-const validationSchema = yup.object({
-  materialName: yup.string().required("Material name is required"),
-  materialCode: yup.string().required("Material code is required"),
-  applicableFor: yup.string().required("Applicable for is required"),
-  categoryName: yup.string().required("Category name is required"),
-  brandGroup: yup.string().required("Brand group is required"),
-  supplierName: yup.string().required("Supplier name is required"),
-  warehouseLocation: yup.string().required("Warehouse location is required"),
-  status: yup.string().required("Status is required"),
-});
 
 export default function MaterialForm() {
   const router = useRouter();
@@ -62,7 +52,7 @@ export default function MaterialForm() {
       createdBy: "Admin",
       lastModifiedBy: "",
     },
-    validationSchema,
+    validationSchema:materialSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,

@@ -8,6 +8,7 @@ import {
 } from "@/assets/constants";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { brandSchema } from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
@@ -28,15 +29,7 @@ const brandTypes = ["Manufacturer", "Supplier", "Distributor", "Private Label"];
 
 const brandGroups = ["Premium Brands", "Budget Brands", "Luxury Brands"];
 
-const validationSchema = yup.object({
-  brandName: yup.string().required("Brand name is required"),
-  brandGroup: yup.string().required("Brand group is required"),
-  category: yup.string().required("Category is required"),
-  status: yup.string().required("Status is required"),
-  contactPerson: yup.string().required("Contact person is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone number is required"),
-});
+
 
 export default function BrandForm() {
   const router = useRouter();
@@ -79,7 +72,7 @@ export default function BrandForm() {
       updatedDate: "",
       createdBy: "",
     },
-    validationSchema,
+    validationSchema:{brandSchema},
     onSubmit: (values) => {
       console.log("Brand Data Saved Successfully:", values);
       router.push("/products/brands");

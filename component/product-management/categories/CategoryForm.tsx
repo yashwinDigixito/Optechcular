@@ -8,6 +8,7 @@ import {
 } from "@/assets/constants";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { categorySchema } from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
@@ -21,15 +22,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as yup from "yup";
 
-const validationSchema = yup.object({
-  categoryName: yup.string().required("Category name is required"),
-  categoryCode: yup.string().required("Category code is required"),
-  categoryType: yup.string().required("Category type is required"),
-  parentCategory: yup.string().required("Parent category is required"),
-  priorityLevel: yup.string().required("Priority level is required"),
-  warehouseLocation: yup.string().required("Warehouse location is required"),
-  status: yup.string().required("Status is required"),
-});
 
 export default function CategoryForm() {
   const router = useRouter();
@@ -59,7 +51,7 @@ export default function CategoryForm() {
       updatedDate: "",
       createdBy: "Admin",
     },
-    validationSchema,
+    validationSchema:{categorySchema},
     onSubmit: (values) => {
       console.log("Category Data Saved Successfully:", values);
       router.push("/products/categories");

@@ -32,74 +32,10 @@ import {
 import {
   useState,
 } from "react";
+import { inventorySchema } from "../common/FormSection/validations";
 
-import * as yup from "yup";
 
-const validationSchema =
-  yup.object({
-    productName:
-      yup
-        .string()
-        .required(
-          "Product name is required"
-        ),
 
-    sku:
-      yup
-        .string()
-        .required(
-          "SKU is required"
-        ),
-
-    category:
-      yup
-        .string()
-        .required(
-          "Category is required"
-        ),
-
-    brand:
-      yup
-        .string()
-        .required(
-          "Brand is required"
-        ),
-
-    brandGroup:
-      yup
-        .string()
-        .required(
-          "Brand group is required"
-        ),
-
-    material:
-      yup
-        .string()
-        .required(
-          "Material is required"
-        ),
-
-    rimShape:
-      yup
-        .string()
-        .required(
-          "Rim shape is required"
-        ),
-
-    branch:
-      yup
-        .string()
-        .required(
-          "Branch is required"
-        ),
-
-    status:
-      yup
-        .string()
-        .required(
-          "Status is required"
-        ),
-  });
 
 export default function AddInventoryForm() {
 
@@ -154,53 +90,21 @@ export default function AddInventoryForm() {
         notes: "",
       },
 
-      validationSchema,
-
-      onSubmit: (
-        values
-      ) => {
-
-        console.log(
-          "Inventory Data Saved Successfully:",
-          values
-        );
-
-        router.push(
-          "/inventory"
-        );
+      validationSchema:inventorySchema,
+onSubmit: (values) => {
+console.log("Inventory Data Saved Successfully:",values);
+router.push("/inventory");
       },
     });
 
  
   return (
     <Box
-      sx={{
-        px: 3,
-
-        background:
-          colors.bgLight,
-
-        minHeight:
-          "100vh",
-      }}
-    >
+      sx={{px: 3, background:colors.bgLight, minHeight:"100vh",}}>
       <BackButton href="/inventory" />
 
       <Card
-        sx={{
-          p: 4,
-
-          borderRadius:
-            borderRadius.large,
-
-          border: `1px solid ${colors.border}`,
-
-          boxShadow:
-            "none",
-
-          background:
-            colors.white,
-        }}
+        sx={{p: 4, borderRadius: borderRadius.large, border: `1px solid ${colors.border}`, boxShadow: "none",background:colors.white,}}
       >
         <Typography
           sx={{

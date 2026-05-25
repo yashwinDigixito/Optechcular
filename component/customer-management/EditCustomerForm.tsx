@@ -22,25 +22,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as yup from "yup";
 import BackButton, { primaryButtonSx } from "../common/BackButton";
+import { CustomerSchema } from "../common/FormSection/validations";
 
 interface Props {
   customer: Customer;
 }
 
-const validationSchema = yup.object({
-  customerId: yup.string().required("Customer ID is required"),
-  customerName: yup.string().required("Customer name is required"),
-  fullName: yup.string().required("Full name is required"),
-  customerType: yup.string().required("Customer type is required"),
-  status: yup.string().required("Status is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone is required"),
-  addressLine1: yup.string().required("Address line 1 is required"),
-  city: yup.string().required("City is required"),
-  state: yup.string().required("State is required"),
-  country: yup.string().required("Country is required"),
-  postalCode: yup.string().required("Postal code is required"),
-});
+
 
 export default function EditCustomerForm({ customer }: Props) {
   const router = useRouter();
@@ -82,7 +70,7 @@ export default function EditCustomerForm({ customer }: Props) {
       createdBy: customer.createdBy || "Admin",
     },
     enableReinitialize: true,
-    validationSchema,
+    validationSchema:{ CustomerSchema },
     onSubmit: (values) => {
       const payload = {
         ...values,

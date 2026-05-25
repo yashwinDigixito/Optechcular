@@ -26,24 +26,11 @@ import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { userSchema } from "../common/FormSection/validations";
 
 interface Props {
   user: User;
 }
-
-const validationSchema = yup.object({
-  id: yup.string().required("ID is required"),
-  userId: yup.string().required("User ID is required"),
-  fullName: yup.string().required("Full name is required"),
-  username: yup.string().required("Username is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone is required"),
-  role: yup.string().required("Role is required"),
-  department: yup.string().required("Department is required"),
-  status: yup.string().required("Status is required"),
-  password: yup.string().required("Password is required"),
-  accessLevel: yup.string().required("Access level is required"),
-});
 
 export default function EditUserForm({ user }: Props) {
   const router = useRouter();
@@ -84,7 +71,7 @@ export default function EditUserForm({ user }: Props) {
       createdBy: user.createdBy || "Admin",
     },
     enableReinitialize: true,
-    validationSchema,
+    validationSchema:userSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,

@@ -27,6 +27,7 @@ import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { roleSchema } from "../common/FormSection/validations";
 
 const permissionGroups = [
   {
@@ -47,11 +48,7 @@ const permissionGroups = [
   },
 ];
 
-const validationSchema = yup.object({
-  roleName: yup.string().required("Role name is required"),
-  status: yup.string().required("Status is required"),
-  permissions: yup.array().min(1, "Select at least one permission"),
-});
+
 
 export default function RoleForm() {
   const router = useRouter();
@@ -66,7 +63,7 @@ export default function RoleForm() {
       status: "Active",
       permissions: [] as string[],
     },
-    validationSchema,
+    validationSchema:roleSchema,
     onSubmit: (values) => {
       console.log("Role Data:", values);
       router.push("/roles");

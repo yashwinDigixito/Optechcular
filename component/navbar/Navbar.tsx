@@ -4,6 +4,7 @@ import AccountCircle from "@mui/icons-material/AccountCircle";
 import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
+import { Link } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -140,6 +141,8 @@ const Navbar = ({
                   },
                 }}
               >
+
+                 <Link href="/profile" style={{ textDecoration: "none" }}>
                 <MenuItem
                   onClick={
                     handleClose
@@ -151,18 +154,22 @@ const Navbar = ({
                     },
                   }}
                 >
+                 
                   <ListItemIcon
                     sx={{
                       color:
                         "grey.600",
                     }}
                   >
-                    <PersonIcon fontSize="small" />
+                     
+                    <PersonIcon fontSize="small"  />
                   </ListItemIcon>
                   <ListItemText>
                     Profile
                   </ListItemText>
+                  
                 </MenuItem>
+                </Link>
                 <MenuItem
                   onClick={
                     handleLogout

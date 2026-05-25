@@ -22,6 +22,7 @@ import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as yup from "yup";
+import { brandGroupSchema } from "@/component/common/FormSection/validations";
 
 const groupTypes = [
   "Premium Brand Group",
@@ -38,19 +39,7 @@ const parentCategories = [
 
 const priorityLevels = ["High", "Medium", "Low"];
 
-const validationSchema = yup.object({
-  groupName: yup.string().required("Group name is required"),
-  groupType: yup.string().required("Group type is required"),
-  parentCategory: yup.string().required("Parent category is required"),
-  priorityLevel: yup.string().required("Priority level is required"),
-  managerName: yup.string().required("Manager name is required"),
-  managerEmail: yup
-    .string()
-    .email("Enter valid email")
-    .required("Manager email is required"),
-  managerPhone: yup.string().required("Manager phone is required"),
-  status: yup.string().required("Status is required"),
-});
+
 
 export default function BrandGroupForm() {
   const router = useRouter();
@@ -86,7 +75,7 @@ export default function BrandGroupForm() {
       createdBy: "Admin",
     },
 
-    validationSchema,
+    validationSchema:{brandGroupSchema},
 
     onSubmit: (values) => {
       console.log("Brand Group Data Saved Successfully:", values);

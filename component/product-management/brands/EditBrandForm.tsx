@@ -9,6 +9,7 @@ import {
 import { brands } from "@/assets/genericdata";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { brandSchema } from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
@@ -23,15 +24,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import * as yup from "yup";
 
-const validationSchema = yup.object({
-  brandName: yup.string().required("Brand name is required"),
-  brandGroup: yup.string().required("Brand group is required"),
-  category: yup.string().required("Category is required"),
-  status: yup.string().required("Status is required"),
-  contactPerson: yup.string().required("Contact person is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone number is required"),
-});
+
 
 export default function EditBrandPage({
   params,
@@ -87,7 +80,7 @@ export default function EditBrandPage({
       createdBy: brand?.createdBy || "",
     },
     enableReinitialize: true,
-    validationSchema,
+    validationSchema:{brandSchema},
     onSubmit: (values) => {
       console.log("Updated Brand Data Successfully:", values);
       router.push("/products/brands");

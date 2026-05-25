@@ -7,8 +7,9 @@ import {
   themeConfig,
 } from "@/assets/constants";
 
-import BackButton from "../common/BackButton";
+
 import FormSection from "@/component/common/FormSection";
+import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 
 import {
   Box,
@@ -22,30 +23,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
-
-const validationSchema = yup.object({
-  orderNo: yup.string().required("Order no is required"),
-  customerName: yup.string().required("Customer name is required"),
-  email: yup.string().email("Enter valid email").required("Email is required"),
-  phone: yup.string().required("Phone is required"),
-
-  productType: yup.string().required("Product type is required"),
-  category: yup.string().required("Category is required"),
-  brand: yup.string().required("Brand is required"),
-  brandGroup: yup.string().required("Brand group is required"),
-  material: yup.string().required("Material is required"),
-  rimShape: yup.string().required("Rim shape is required"),
-
-  productName: yup.string().required("Product name is required"),
-  productSku: yup.string().required("Product SKU is required"),
-  quantity: yup.number().min(1).required("Quantity is required"),
-  productPrice: yup.number().min(0).required("Product price is required"),
-
-  status: yup.string().required("Status is required"),
-  paymentStatus: yup.string().required("Payment status is required"),
-  deliveryStatus: yup.string().required("Delivery status is required"),
-});
+import { orderSchema } from "../common/FormSection/validations";
 
 export default function AddOrderForm() {
   const router = useRouter();
@@ -99,43 +77,14 @@ export default function AddOrderForm() {
       billingAddress: "",
       notes: "",
     },
-    validationSchema,
+    validationSchema:orderSchema,
     onSubmit: (values) => {
       console.log("Order Data:", values);
       router.push("/orders");
     },
   });
 
-  const buttonBaseSx = {
-    height: 52,
-    borderRadius: borderRadius.medium,
-    px: 4,
-    fontWeight: FONT_WEIGHT.BOLD,
-    fontFamily: FONT_FAMILY.BUTTON,
-    fontSize: FONT_SIZE.BUTTON,
-    textTransform: "none",
-  };
-
-  const primaryButtonSx = {
-    ...buttonBaseSx,
-    background: colors.primary,
-    color: colors.white,
-    border: `1px solid ${colors.primary}`,
-    boxShadow: "none",
-
-    "&:hover": {
-      background: colors.primaryDark,
-      border: `1px solid ${colors.primaryDark}`,
-      color: colors.white,
-      boxShadow: "none",
-    },
-
-    "&.Mui-disabled": {
-      background: colors.primary,
-      color: colors.white,
-      opacity: 0.5,
-    },
-  };
+  
 
   const textField = (
     label: string,

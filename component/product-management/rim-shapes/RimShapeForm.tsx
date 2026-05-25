@@ -9,6 +9,7 @@ import {
 
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { rimShapeSchema } from "@/component/common/FormSection/validations";
 
 import {
   Box,
@@ -28,59 +29,9 @@ import { useRouter } from "next/navigation";
 
 import * as React from "react";
 
-import * as yup from "yup";
 
-const validationSchema =
-  yup.object({
-    shapeName:
-      yup
-        .string()
-        .required(
-          "Shape name is required"
-        ),
 
-    rimShapeCode:
-      yup
-        .string()
-        .required(
-          "Rim shape code is required"
-        ),
 
-    shapeCategory:
-      yup
-        .string()
-        .required(
-          "Shape category is required"
-        ),
-
-    applicableFor:
-      yup
-        .string()
-        .required(
-          "Applicable for is required"
-        ),
-
-    categoryName:
-      yup
-        .string()
-        .required(
-          "Category name is required"
-        ),
-
-    brandGroup:
-      yup
-        .string()
-        .required(
-          "Brand group is required"
-        ),
-
-    status:
-      yup
-        .string()
-        .required(
-          "Status is required"
-        ),
-  });
 
 export default function RimShapeForm() {
 
@@ -135,7 +86,7 @@ export default function RimShapeForm() {
           "Admin",
       },
 
-      validationSchema,
+      validationSchema:rimShapeSchema,
 
       onSubmit: (
         values

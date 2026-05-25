@@ -24,17 +24,9 @@ import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import { salePersonSchema } from "../common/FormSection/validations";
 
-const validationSchema = yup.object({
-  targetId: yup.string().required("Target ID is required"),
-  salesPersonId: yup.string().required("Sales person ID is required"),
-  salesPersonName: yup.string().required("Sales person name is required"),
-  targetAmount: yup.number().min(0).required("Target amount is required"),
-  achievedAmount: yup.number().min(0).required("Achieved amount is required"),
-  dueDate: yup.string().required("Due date is required"),
-  month: yup.string().required("Month is required"),
-  status: yup.string().required("Status is required"),
-});
+
 
 export default function AddSalesTargetForm() {
   const router = useRouter();
@@ -58,7 +50,7 @@ export default function AddSalesTargetForm() {
       updatedDate: "",
       createdBy: "Admin",
     },
-    validationSchema,
+    validationSchema:salePersonSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
