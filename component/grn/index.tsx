@@ -235,7 +235,7 @@ export default function GRNManagementPage() {
                 "none",
             }}
           >
-            Add GRN
+            Add Product
           </Button>
         </Box>
 

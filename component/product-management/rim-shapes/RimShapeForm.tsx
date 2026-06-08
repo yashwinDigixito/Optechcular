@@ -6,11 +6,13 @@ import {
   FONT_WEIGHT,
   themeConfig,
 } from "@/assets/constants";
-
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { rimShapeSchema } from "@/component/common/FormSection/validations";
-
 import {
   Box,
   Button,
@@ -19,165 +21,181 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
-import {
-  FormikProvider,
-  useFormik,
-} from "formik";
-
+import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
-
 import * as React from "react";
 
-
-
-
-
 export default function RimShapeForm() {
+  const router = useRouter();
+  const [step, setStep] = React.useState(1);
+  const { colors, borderRadius } = themeConfig;
 
-  const router =
-    useRouter();
+  const formik = useFormik({
+    initialValues: {
+      rimShapeId: "",
+      rimShapeCode: "",
+      shapeName: "",
+      shapeCategory: "",
+      applicableFor: "",
+      categoryName: "",
+      brandGroup: "",
+      linkedBrands: "",
+      materialUsed: "",
+      totalProducts: 0,
+      status: "",
+      description: "",
+      notes: "",
+      createdOn: new Date().toISOString().split("T")[0],
+      updatedDate: "",
+      createdBy: "Admin",
+    },
+    validationSchema: rimShapeSchema,
+    onSubmit: (values) => {
+      const payload = {
+        ...values,
+        linkedBrands: values.linkedBrands
+          ? values.linkedBrands.split(",").map((item) => item.trim())
+          : [],
+        materialUsed: values.materialUsed
+          ? values.materialUsed.split(",").map((item) => item.trim())
+          : [],
+      };
 
-  const [step, setStep] =
-    React.useState(1);
+      console.log("Rim Shape Saved Successfully:", payload);
+      router.push("/products/rim-shapes");
+    },
+  });
 
-  const {
-    colors,
-    borderRadius,
-  } = themeConfig;
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
 
-  const formik =
-    useFormik({
-      initialValues: {
-        rimShapeId: "",
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
 
-        rimShapeCode: "",
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
 
-        shapeName: "",
+    if (step === 1) {
+      formik.setTouched(
+        {
+          rimShapeId: true,
+          rimShapeCode: true,
+          shapeName: true,
+          shapeCategory: true,
+          applicableFor: true,
+          categoryName: true,
+          brandGroup: true,
+          status: true,
+        },
+        true
+      );
 
-        shapeCategory: "",
+      const hasError =
+        (errors as any).rimShapeId ||
+        (errors as any).rimShapeCode ||
+        (errors as any).shapeName ||
+        (errors as any).shapeCategory ||
+        (errors as any).applicableFor ||
+        (errors as any).categoryName ||
+        (errors as any).brandGroup ||
+        (errors as any).status;
 
-        applicableFor: "",
+      if (!hasError) setStep(2);
+      return;
+    }
 
-        categoryName: "",
+    if (step === 2) {
+      formik.setTouched(
+        {
+          linkedBrands: true,
+          materialUsed: true,
+          totalProducts: true,
+        },
+        true
+      );
 
-        brandGroup: "",
+      const hasError =
+        (errors as any).linkedBrands ||
+        (errors as any).materialUsed ||
+        (errors as any).totalProducts;
 
-        linkedBrands: "",
-
-        materialUsed: "",
-
-        totalProducts: 0,
-
-        status: "",
-
-        description: "",
-
-        notes: "",
-
-        createdOn:
-          new Date()
-            .toISOString()
-            .split("T")[0],
-
-        updatedDate: "",
-
-        createdBy:
-          "Admin",
-      },
-
-      validationSchema:rimShapeSchema,
-
-      onSubmit: (
-        values
-      ) => {
-
-        const payload =
-          {
-            ...values,
-
-            linkedBrands:
-              values.linkedBrands
-                ? values.linkedBrands
-                    .split(",")
-                    .map(
-                      (
-                        item
-                      ) =>
-                        item.trim()
-                    )
-                : [],
-
-            materialUsed:
-              values.materialUsed
-                ? values.materialUsed
-                    .split(",")
-                    .map(
-                      (
-                        item
-                      ) =>
-                        item.trim()
-                    )
-                : [],
-          };
-
-        console.log(
-          "Rim Shape Saved Successfully:",
-          payload
-        );
-
-        router.push(
-          "/products/rim-shapes"
-        );
-      },
-    });
-
-
+      if (!hasError) setStep(3);
+      return;
+    }
+  };
 
   return (
-    <Box
-      sx={{
-        px: 3,
-
-        background:
-          colors.bgLight,
-
-        minHeight:
-          "100vh",
-      }}
-    >
+    <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
       <BackButton href="/products/rim-shapes" />
 
       <Card
         sx={{
           p: 4,
-
-          borderRadius:
-            borderRadius.large,
-
+          borderRadius: borderRadius.large,
           border: `1px solid ${colors.border}`,
-
-          boxShadow:
-            "none",
-
-          background:
-            colors.white,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
         <Typography
           sx={{
-            fontSize:
-              FONT_SIZE.PAGE_HEADING,
-
-            fontWeight:
-              FONT_WEIGHT.BOLD,
-
-            fontFamily:
-              FONT_FAMILY.HEADING,
-
-            color:
-              colors.textMain,
-
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
             mb: 1,
           }}
         >
@@ -186,156 +204,38 @@ export default function RimShapeForm() {
 
         <Typography
           sx={{
-            color:
-              colors.textSecondary,
-
+            color: colors.textSecondary,
             mb: 4,
-
-            fontSize:
-              FONT_SIZE.BODY,
-
-            fontFamily:
-              FONT_FAMILY.BODY,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
           Step {step} of 3 - Add rim shape details linked with brand, category,
           materials, and operational information.
         </Typography>
 
-        <FormikProvider
-          value={formik}
-        >
-          <form
-            onSubmit={
-              formik.handleSubmit
-            }
-          >
-            <Grid
-              container
-              spacing={1}
-            >
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
               {step === 1 && (
                 <FormSection
                   title="1. Rim Shape Information"
                   description="Add rim shape identity, category, and brand group information."
                 >
                   {[
-                    [
-                      "Rim Shape ID",
-                      "rimShapeId",
-                      "e.g. RIM-1001",
-                    ],
-
-                    [
-                      "Rim Shape Code *",
-                      "rimShapeCode",
-                      "e.g. ROUND-001",
-                    ],
-
-                    [
-                      "Shape Name *",
-                      "shapeName",
-                      "e.g. Round",
-                    ],
-
-                    [
-                      "Shape Category *",
-                      "shapeCategory",
-                      "e.g. Round",
-                    ],
-
-                    [
-                      "Applicable For *",
-                      "applicableFor",
-                      "e.g. Frame",
-                    ],
-
-                    [
-                      "Category Name *",
-                      "categoryName",
-                      "e.g. Frame",
-                    ],
-
-                    [
-                      "Brand Group *",
-                      "brandGroup",
-                      "e.g. Premium Brands",
-                    ],
-
-                    [
-                      "Status *",
-                      "status",
-                      "e.g. Active",
-                    ],
-                  ].map(
-                    ([
-                      label,
-                      name,
-                      placeholder,
-                    ]) => (
-                      <Grid
-                        size={{
-                          xs: 12,
-                          md: 6,
-                        }}
-                        key={
-                          name
-                        }
-                      >
-                        <TextField
-                          fullWidth
-                          label={
-                            label
-                          }
-                          name={
-                            name
-                          }
-                          value={
-                            (
-                              formik.values as any
-                            )[
-                              name
-                            ]
-                          }
-                          onChange={
-                            formik.handleChange
-                          }
-                          onBlur={
-                            formik.handleBlur
-                          }
-                          error={
-                            (
-                              formik.touched as any
-                            )[
-                              name
-                            ] &&
-                            Boolean(
-                              (
-                                formik.errors as any
-                              )[
-                                name
-                              ]
-                            )
-                          }
-                          helperText={
-                            (
-                              formik.touched as any
-                            )[
-                              name
-                            ] &&
-                            (
-                              formik.errors as any
-                            )[
-                              name
-                            ]
-                          }
-                          placeholder={
-                            placeholder
-                          }
-                        />
-                      </Grid>
-                    )
-                  )}
+                    ["Rim Shape ID *", "rimShapeId", "text", "e.g. RIM-1001"],
+                    ["Rim Shape Code *", "rimShapeCode", "text", "e.g. ROUND-001"],
+                    ["Shape Name *", "shapeName", "text", "e.g. Round"],
+                    ["Shape Category *", "shapeCategory", "text", "e.g. Round"],
+                    ["Applicable For *", "applicableFor", "text", "e.g. Frame"],
+                    ["Category Name *", "categoryName", "text", "e.g. Frame"],
+                    ["Brand Group *", "brandGroup", "text", "e.g. Premium Brands"],
+                    ["Status *", "status", "text", "e.g. Active"],
+                  ].map(([label, name, type, placeholder]) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={name}>
+                      {textField(label, name, type, placeholder)}
+                    </Grid>
+                  ))}
                 </FormSection>
               )}
 
@@ -344,67 +244,26 @@ export default function RimShapeForm() {
                   title="2. Brand & Material Information"
                   description="Link rim shape with brands and material types."
                 >
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 4,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      label="Linked Brands"
-                      name="linkedBrands"
-                      value={
-                        formik.values
-                          .linkedBrands
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                      placeholder="e.g. RayBan, Police"
-                    />
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField(
+                      "Linked Brands *",
+                      "linkedBrands",
+                      "text",
+                      "e.g. RayBan, Police"
+                    )}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 4,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      label="Material Used"
-                      name="materialUsed"
-                      value={
-                        formik.values
-                          .materialUsed
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                      placeholder="e.g. Metal, Titanium"
-                    />
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField(
+                      "Material Used *",
+                      "materialUsed",
+                      "text",
+                      "e.g. Metal, Titanium"
+                    )}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 4,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      type="number"
-                      label="Total Products"
-                      name="totalProducts"
-                      value={
-                        formik.values
-                          .totalProducts
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField("Total Products *", "totalProducts", "number")}
                   </Grid>
                 </FormSection>
               )}
@@ -414,175 +273,86 @@ export default function RimShapeForm() {
                   title="3. Additional Information"
                   description="Add description and notes for operational reference."
                 >
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={
-                        formik.values
-                          .description
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12 }}>
+                    {multilineField("Description *", "description")}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={
-                        formik.values
-                          .notes
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12 }}>
+                    {multilineField("Notes *", "notes")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By *", "createdBy")}
                   </Grid>
                 </FormSection>
               )}
 
-              {formik.submitCount >
-                0 &&
-                !formik.isValid && (
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
                     sx={{
-                      mb: 2,
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
                     }}
                   >
-                    <Box
+                    <Typography
                       sx={{
-                        p: 2,
-
-                        borderRadius:
-                          borderRadius.medium,
-
-                        bgcolor:
-                          colors.errorBg,
-
-                        border: `1px solid ${colors.errorLight}`,
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
                       }}
                     >
-                      <Typography
-                        sx={{
-                          color:
-                            colors.error,
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
 
-                          fontWeight:
-                            FONT_WEIGHT.BOLD,
-
-                          fontSize:
-                            FONT_SIZE.BODY,
-
-                          fontFamily:
-                            FONT_FAMILY.BODY,
-                        }}
-                      >
-                        Please
-                        review
-                        the
-                        highlighted
-                        red
-                        sections
-                        above.
-                      </Typography>
-                    </Box>
-                  </Grid>
-                )}
-
-              <Grid
-                size={{
-                  xs: 12,
-                }}
-              >
+              <Grid size={{ xs: 12 }}>
                 <Box
                   sx={{
-                    display:
-                      "flex",
-
-                    justifyContent:
-                      "space-between",
-
+                    display: "flex",
+                    justifyContent: "space-between",
                     gap: 2,
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
-                    disabled={
-                      step === 1
-                    }
-                    onClick={() =>
-                      setStep(
-                        (
-                          prev
-                        ) =>
-                          prev -
-                          1
-                      )
-                    }
-                    sx={
-                      primaryButtonSx
-                    }
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 3 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() =>
-                        setStep(
-                          (
-                            prev
-                          ) =>
-                            prev +
-                            1
-                        )
-                      }
-                      sx={
-                        primaryButtonSx
-                      }
+                      onClick={handleNext}
+                      sx={primaryButtonSx}
                     >
                       Save & Next
                     </Button>
                   ) : (
-                    <Box
-                      sx={{
-                        display:
-                          "flex",
-
-                        gap: 2,
-                      }}
-                    >
+                    <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
-                        onClick={() =>
-                          router.push(
-                            "/products/rim-shapes"
-                          )
-                        }
-                        sx={
-                          primaryButtonSx
-                        }
+                        onClick={() => router.push("/products/rim-shapes")}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>
@@ -590,9 +360,7 @@ export default function RimShapeForm() {
                       <Button
                         type="submit"
                         variant="contained"
-                        sx={
-                          primaryButtonSx
-                        }
+                        sx={primaryButtonSx}
                       >
                         Save Rim Shape
                       </Button>

@@ -6,11 +6,12 @@ import {
   FONT_WEIGHT,
   themeConfig,
 } from "@/assets/constants";
-
 import { Inventory } from "@/assets/types";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
-
 import {
   Box,
   Button,
@@ -19,23 +20,19 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 import { inventorySchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   inventory: Inventory;
 }
 
-
-
 export default function EditInventoryForm({ inventory }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-
   const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
@@ -43,35 +40,28 @@ export default function EditInventoryForm({ inventory }: Props) {
       productName: inventory.productName || "",
       sku: inventory.sku || "",
       barcode: inventory.barcode || "",
-
       category: inventory.category || "",
       brand: inventory.brand || "",
       brandGroup: inventory.brandGroup || "",
       material: inventory.material || "",
       rimShape: inventory.rimShape || "",
-
       branch: inventory.branch || "",
       stock: inventory.stock || 0,
       minStock: inventory.minStock || 0,
       unitOfMeasure: inventory.unitOfMeasure || "",
-
       costPrice: inventory.costPrice || 0,
       price: inventory.price || 0,
       currency: inventory.currency || "INR",
-
       status: inventory.status || "",
-
       supplier: inventory.supplier || "",
       location: inventory.location || "",
-
       createdOn: inventory.createdOn || "",
       updatedDate: new Date().toISOString().split("T")[0],
       createdBy: inventory.createdBy || "",
-
       notes: inventory.notes || "",
     },
     enableReinitialize: true,
-   validationSchema:inventorySchema,
+    validationSchema: inventorySchema,
     onSubmit: (values) => {
       console.log("Updated Inventory Data Successfully:", values);
       router.push("/inventory");
@@ -79,6 +69,141 @@ export default function EditInventoryForm({ inventory }: Props) {
   });
 
   
+
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          productName: true,
+          sku: true,
+          barcode: true,
+          category: true,
+          brand: true,
+          brandGroup: true,
+          material: true,
+          rimShape: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).productName ||
+        (errors as any).sku ||
+        (errors as any).barcode ||
+        (errors as any).category ||
+        (errors as any).brand ||
+        (errors as any).brandGroup ||
+        (errors as any).material ||
+        (errors as any).rimShape;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          branch: true,
+          stock: true,
+          minStock: true,
+          unitOfMeasure: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).branch ||
+        (errors as any).stock ||
+        (errors as any).minStock ||
+        (errors as any).unitOfMeasure;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          costPrice: true,
+          price: true,
+          currency: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).costPrice ||
+        (errors as any).price ||
+        (errors as any).currency ||
+        (errors as any).status;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -134,34 +259,24 @@ export default function EditInventoryForm({ inventory }: Props) {
                     [
                       "Product Name *",
                       "productName",
+                      "text",
                       "e.g. RayBan Aviator Metal Frame",
                     ],
-                    ["SKU *", "sku", "e.g. RB-AVI-MET-001"],
-                    ["Barcode", "barcode", "e.g. 123456789"],
-                    ["Category *", "category", "e.g. Frame"],
-                    ["Brand *", "brand", "e.g. RayBan"],
-                    ["Brand Group *", "brandGroup", "e.g. Premium Brands"],
-                    ["Material *", "material", "e.g. Metal"],
-                    ["Rim Shape *", "rimShape", "e.g. Aviator"],
-                  ].map(([label, name, placeholder]) => (
+                    ["SKU *", "sku", "text", "e.g. RB-AVI-MET-001"],
+                    ["Barcode *", "barcode", "text", "e.g. 123456789"],
+                    ["Category *", "category", "text", "e.g. Frame"],
+                    ["Brand *", "brand", "text", "e.g. RayBan"],
+                    [
+                      "Brand Group *",
+                      "brandGroup",
+                      "text",
+                      "e.g. Premium Brands",
+                    ],
+                    ["Material *", "material", "text", "e.g. Metal"],
+                    ["Rim Shape *", "rimShape", "text", "e.g. Aviator"],
+                  ].map(([label, name, type, placeholder]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                        placeholder={placeholder}
-                      />
+                      {textField(label, name, type, placeholder)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -173,34 +288,13 @@ export default function EditInventoryForm({ inventory }: Props) {
                   description="Update branch, stock quantity, and unit details."
                 >
                   {[
-                    ["Branch *", "branch", "e.g. Delhi"],
-                    ["Current Stock", "stock", "e.g. 25"],
-                    ["Minimum Stock", "minStock", "e.g. 10"],
-                    ["Unit of Measure", "unitOfMeasure", "e.g. Pair"],
-                  ].map(([label, name, placeholder]) => (
+                    ["Branch *", "branch", "text", "e.g. Delhi"],
+                    ["Current Stock *", "stock", "number", "e.g. 25"],
+                    ["Minimum Stock *", "minStock", "number", "e.g. 10"],
+                    ["Unit of Measure *", "unitOfMeasure", "text", "e.g. Pair"],
+                  ].map(([label, name, type, placeholder]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={
-                          name === "stock" || name === "minStock"
-                            ? "number"
-                            : "text"
-                        }
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                        placeholder={placeholder}
-                      />
+                      {textField(label, name, type, placeholder)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -212,34 +306,13 @@ export default function EditInventoryForm({ inventory }: Props) {
                   description="Update cost price, selling price, and currency."
                 >
                   {[
-                    ["Cost Price", "costPrice", "e.g. 3200"],
-                    ["Selling Price", "price", "e.g. 4500"],
-                    ["Currency", "currency", "e.g. INR"],
-                    ["Status *", "status", "e.g. In Stock"],
-                  ].map(([label, name, placeholder]) => (
+                    ["Cost Price *", "costPrice", "number", "e.g. 3200"],
+                    ["Selling Price *", "price", "number", "e.g. 4500"],
+                    ["Currency *", "currency", "text", "e.g. INR"],
+                    ["Status *", "status", "text", "e.g. In Stock"],
+                  ].map(([label, name, type, placeholder]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={
-                          name === "costPrice" || name === "price"
-                            ? "number"
-                            : "text"
-                        }
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                        placeholder={placeholder}
-                      />
+                      {textField(label, name, type, placeholder)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -251,37 +324,37 @@ export default function EditInventoryForm({ inventory }: Props) {
                   description="Update supplier, warehouse location, and internal notes."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Supplier"
-                      name="supplier"
-                      value={formik.values.supplier}
-                      onChange={formik.handleChange}
-                      placeholder="e.g. Vision Metals Pvt Ltd"
-                    />
+                    {textField(
+                      "Supplier *",
+                      "supplier",
+                      "text",
+                      "e.g. Vision Metals Pvt Ltd"
+                    )}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Location"
-                      name="location"
-                      value={formik.values.location}
-                      onChange={formik.handleChange}
-                      placeholder="e.g. Delhi Warehouse - Aisle 4, Shelf B"
-                    />
+                    {textField(
+                      "Location *",
+                      "location",
+                      "text",
+                      "e.g. Delhi Warehouse - Aisle 4, Shelf B"
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By *", "createdBy")}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
@@ -323,7 +396,7 @@ export default function EditInventoryForm({ inventory }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -332,7 +405,7 @@ export default function EditInventoryForm({ inventory }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -343,7 +416,7 @@ export default function EditInventoryForm({ inventory }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/inventory")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

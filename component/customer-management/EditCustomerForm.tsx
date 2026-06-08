@@ -20,15 +20,17 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
-import BackButton, { primaryButtonSx } from "../common/BackButton";
+
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "../common/BackButton";
 import { CustomerSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   customer: Customer;
 }
-
-
 
 export default function EditCustomerForm({ customer }: Props) {
   const router = useRouter();
@@ -70,7 +72,7 @@ export default function EditCustomerForm({ customer }: Props) {
       createdBy: customer.createdBy || "Admin",
     },
     enableReinitialize: true,
-    validationSchema:{ CustomerSchema },
+    validationSchema: CustomerSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -103,11 +105,142 @@ export default function EditCustomerForm({ customer }: Props) {
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
-      slotProps={type === "date" ? { inputLabel: { shrink: true } } : undefined}
-      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
     />
   );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          id: true,
+          customerId: true,
+          customerName: true,
+          fullName: true,
+          customerType: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).id ||
+        (errors as any).customerId ||
+        (errors as any).customerName ||
+        (errors as any).fullName ||
+        (errors as any).customerType ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          email: true,
+          phone: true,
+          alternatePhone: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).email ||
+        (errors as any).phone ||
+        (errors as any).alternatePhone;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          addressLine1: true,
+          addressLine2: true,
+          address: true,
+          city: true,
+          state: true,
+          country: true,
+          postalCode: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).addressLine1 ||
+        (errors as any).addressLine2 ||
+        (errors as any).address ||
+        (errors as any).city ||
+        (errors as any).state ||
+        (errors as any).country ||
+        (errors as any).postalCode;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          salesPerson: true,
+          customerGroup: true,
+          totalOrders: true,
+          totalRevenue: true,
+          lastOrderDate: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).salesPerson ||
+        (errors as any).customerGroup ||
+        (errors as any).totalOrders ||
+        (errors as any).totalRevenue ||
+        (errors as any).lastOrderDate;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          paymentMethod: true,
+          outstandingAmount: true,
+          creditLimit: true,
+          gstNumber: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).paymentMethod ||
+        (errors as any).outstandingAmount ||
+        (errors as any).creditLimit ||
+        (errors as any).gstNumber;
+
+      if (!hasError) setStep(6);
+    }
+  };
 
   return (
     <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
@@ -157,24 +290,77 @@ export default function EditCustomerForm({ customer }: Props) {
                   <Grid size={{ xs: 12, md: 6 }}>
                     {textField("ID", "id", "text", "e.g. 1")}
                   </Grid>
+
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField("Customer ID *", "customerId", "text", "e.g. CUS-1001")}
+                    {textField(
+                      "Customer ID *",
+                      "customerId",
+                      "text",
+                      "e.g. CUS-1001"
+                    )}
                   </Grid>
+
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField("Customer Name *", "customerName", "text", "e.g. Rahul Sharma")}
+                    {textField(
+                      "Customer Name *",
+                      "customerName",
+                      "text",
+                      "e.g. Rahul Sharma"
+                    )}
                   </Grid>
+
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField("Full Name *", "fullName", "text", "e.g. Rahul Sharma")}
+                    {textField(
+                      "Full Name *",
+                      "fullName",
+                      "text",
+                      "e.g. Rahul Sharma"
+                    )}
                   </Grid>
+
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField select fullWidth label="Customer Type *" name="customerType" value={formik.values.customerType} onChange={formik.handleChange}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Customer Type *"
+                      name="customerType"
+                      value={formik.values.customerType}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.customerType &&
+                          formik.errors.customerType
+                      )}
+                      helperText={
+                        formik.touched.customerType
+                          ? formik.errors.customerType
+                          : ""
+                      }
+                    >
                       <MenuItem value="Individual">Individual</MenuItem>
                       <MenuItem value="Business">Business</MenuItem>
                       <MenuItem value="Corporate">Corporate</MenuItem>
                     </TextField>
                   </Grid>
+
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField select fullWidth label="Status *" name="status" value={formik.values.status} onChange={formik.handleChange}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Status *"
+                      name="status"
+                      value={formik.values.status}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.status && formik.errors.status
+                      )}
+                      helperText={
+                        formik.touched.status ? formik.errors.status : ""
+                      }
+                    >
                       <MenuItem value="Active">Active</MenuItem>
                       <MenuItem value="Inactive">Inactive</MenuItem>
                     </TextField>
@@ -183,73 +369,208 @@ export default function EditCustomerForm({ customer }: Props) {
               )}
 
               {step === 2 && (
-                <FormSection title="2. Contact Information" description="Update customer email, phone, and alternate contact details.">
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Email *", "email", "email")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Phone *", "phone")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Alternate Phone", "alternatePhone")}</Grid>
+                <FormSection
+                  title="2. Contact Information"
+                  description="Update customer email, phone, and alternate contact details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Email *", "email", "email")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Phone *", "phone")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Alternate Phone", "alternatePhone")}
+                  </Grid>
                 </FormSection>
               )}
 
               {step === 3 && (
-                <FormSection title="3. Address Information" description="Update customer billing or communication address.">
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Address Line 1 *", "addressLine1")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Address Line 2", "addressLine2")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Address", "address")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("City *", "city")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("State *", "state")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Country *", "country")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Postal Code *", "postalCode")}</Grid>
+                <FormSection
+                  title="3. Address Information"
+                  description="Update customer billing or communication address."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address Line 1 *", "addressLine1")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address Line 2", "addressLine2")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address", "address")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("City *", "city")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("State *", "state")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Country *", "country")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Postal Code *", "postalCode")}
+                  </Grid>
                 </FormSection>
               )}
 
               {step === 4 && (
-                <FormSection title="4. Sales & Customer Group" description="Update sales person, customer group, orders, and revenue details.">
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Sales Person", "salesPerson")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Customer Group", "customerGroup")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Total Orders", "totalOrders", "number")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Total Revenue", "totalRevenue", "number")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Last Order Date", "lastOrderDate", "date")}</Grid>
+                <FormSection
+                  title="4. Sales & Customer Group"
+                  description="Update sales person, customer group, orders, and revenue details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Sales Person", "salesPerson")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Customer Group", "customerGroup")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Orders", "totalOrders", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Revenue", "totalRevenue", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Order Date", "lastOrderDate", "date")}
+                  </Grid>
                 </FormSection>
               )}
 
               {step === 5 && (
-                <FormSection title="5. Payment & Tax Information" description="Update payment method, outstanding amount, credit limit, and GST details.">
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Payment Method", "paymentMethod")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Outstanding Amount", "outstandingAmount", "number")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Credit Limit", "creditLimit", "number")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("GST Number", "gstNumber")}</Grid>
+                <FormSection
+                  title="5. Payment & Tax Information"
+                  description="Update payment method, outstanding amount, credit limit, and GST details."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Payment Method", "paymentMethod")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Outstanding Amount",
+                      "outstandingAmount",
+                      "number"
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Credit Limit", "creditLimit", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("GST Number", "gstNumber")}
+                  </Grid>
                 </FormSection>
               )}
 
               {step === 6 && (
-                <FormSection title="6. Activity & System Information" description="Update login, purchase, created, updated, and notes information.">
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Last Login", "lastLogin", "date")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Last Purchase", "lastPurchase", "date")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Created On", "createdOn", "date")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Updated Date", "updatedDate", "date")}</Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>{textField("Created By", "createdBy")}</Grid>
+                <FormSection
+                  title="6. Activity & System Information"
+                  description="Update login, purchase, created, updated, and notes information."
+                >
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Login", "lastLogin", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Last Purchase", "lastPurchase", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created On", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By", "createdBy")}
+                  </Grid>
+
                   <Grid size={{ xs: 12 }}>
-                    <TextField fullWidth multiline minRows={3} label="Notes" name="notes" value={formik.values.notes} onChange={formik.handleChange} />
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      label="Notes"
+                      name="notes"
+                      value={formik.values.notes}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      slotProps={{
+                        inputLabel: {
+                          shrink: true,
+                        },
+                      }}
+                      error={Boolean(
+                        formik.touched.notes && formik.errors.notes
+                      )}
+                      helperText={
+                        formik.touched.notes ? formik.errors.notes : ""
+                      }
+                    />
                   </Grid>
                 </FormSection>
               )}
 
               <Grid size={{ xs: 12 }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                  <Button variant="outlined" disabled={step === 1} onClick={() => setStep((prev) => prev - 1)} sx={primaryButtonSx}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={secondaryButtonSx}
+                  >
                     Back
                   </Button>
 
                   {step < 6 ? (
-                    <Button variant="contained" onClick={() => setStep((prev) => prev + 1)} sx={primaryButtonSx}>
+                    <Button
+                      type="button"
+                      variant="contained"
+                      onClick={handleNext}
+                      sx={primaryButtonSx}
+                    >
                       Save & Next
                     </Button>
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
-                      <Button variant="outlined" onClick={() => router.push("/customers")} sx={primaryButtonSx}>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => router.push("/customers")}
+                        sx={secondaryButtonSx}
+                      >
                         Cancel
                       </Button>
-                      <Button type="submit" variant="contained" sx={primaryButtonSx}>
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={primaryButtonSx}
+                      >
                         Update Customer
                       </Button>
                     </Box>

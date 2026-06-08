@@ -22,11 +22,14 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { userSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   user: User;
@@ -71,7 +74,7 @@ export default function EditUserForm({ user }: Props) {
       createdBy: user.createdBy || "Admin",
     },
     enableReinitialize: true,
-    validationSchema:userSchema,
+    validationSchema: userSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -85,7 +88,6 @@ export default function EditUserForm({ user }: Props) {
     },
   });
 
-  
 
   const textField = (
     label: string,
@@ -102,6 +104,7 @@ export default function EditUserForm({ user }: Props) {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
+        sx={fieldSx}
         slotProps={
           type === "date" || type === "datetime-local"
             ? {
@@ -111,16 +114,195 @@ export default function EditUserForm({ user }: Props) {
               }
             : undefined
         }
-        error={
-          (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
-        }
-        helperText={
+        error={Boolean(
           (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
         }
       />
     </Grid>
   );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[],
+    md: number = 6
+  ) => (
+    <Grid size={{ xs: 12, md }} key={name}>
+      <TextField
+        select
+        fullWidth
+        label={label}
+        name={name}
+        value={String((formik.values as any)[name])}
+        onChange={(event) => {
+          if (name === "twoFactorEnabled") {
+            formik.setFieldValue(name, event.target.value === "true");
+          } else {
+            formik.handleChange(event);
+          }
+        }}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      >
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={3}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          id: true,
+          userId: true,
+          fullName: true,
+          username: true,
+          email: true,
+          phone: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).id ||
+        (errors as any).userId ||
+        (errors as any).fullName ||
+        (errors as any).username ||
+        (errors as any).email ||
+        (errors as any).phone;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          role: true,
+          department: true,
+          status: true,
+          password: true,
+          profileImage: true,
+          permissions: true,
+          accessLevel: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).role ||
+        (errors as any).department ||
+        (errors as any).status ||
+        (errors as any).password ||
+        (errors as any).profileImage ||
+        (errors as any).permissions ||
+        (errors as any).accessLevel;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          address: true,
+          city: true,
+          state: true,
+          country: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).address ||
+        (errors as any).city ||
+        (errors as any).state ||
+        (errors as any).country;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          totalOrdersManaged: true,
+          assignedCustomers: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).totalOrdersManaged ||
+        (errors as any).assignedCustomers;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          lastLogin: true,
+          lastActivity: true,
+          loginStatus: true,
+          twoFactorEnabled: true,
+          createdOn: true,
+          updatedDate: true,
+          createdBy: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).lastLogin ||
+        (errors as any).lastActivity ||
+        (errors as any).loginStatus ||
+        (errors as any).twoFactorEnabled ||
+        (errors as any).createdOn ||
+        (errors as any).updatedDate ||
+        (errors as any).createdBy;
+
+      if (!hasError) setStep(6);
+    }
+  };
 
   return (
     <Box
@@ -187,50 +369,24 @@ export default function EditUserForm({ user }: Props) {
                   title="2. Role & Access"
                   description="Update user role, department, status, password, permissions, and access level."
                 >
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Role *"
-                      name="role"
-                      value={formik.values.role}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.role && Boolean(formik.errors.role)}
-                      helperText={formik.touched.role && formik.errors.role}
-                    >
-                      <MenuItem value="Administrator">Administrator</MenuItem>
-                      <MenuItem value="Manager">Manager</MenuItem>
-                      <MenuItem value="Sales">Sales</MenuItem>
-                      <MenuItem value="Support">Support</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Role *", "role", [
+                    "Administrator",
+                    "Manager",
+                    "Sales",
+                    "Support",
+                  ])}
 
                   {textField("Department *", "department")}
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status && Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                      <MenuItem value="Suspended">Suspended</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Status *", "status", [
+                    "Active",
+                    "Inactive",
+                    "Suspended",
+                  ])}
 
                   {textField("Password *", "password", "password")}
-                  {textField("Profile Image URL", "profileImage")}
-                  {textField("Permissions", "permissions")}
+                  {textField("Profile Image URL *", "profileImage")}
+                  {textField("Permissions *", "permissions")}
                   {textField("Access Level *", "accessLevel")}
                 </FormSection>
               )}
@@ -240,10 +396,10 @@ export default function EditUserForm({ user }: Props) {
                   title="3. Address Information"
                   description="Update user address, city, state, and country details."
                 >
-                  {textField("Address", "address")}
-                  {textField("City", "city")}
-                  {textField("State", "state")}
-                  {textField("Country", "country")}
+                  {textField("Address *", "address")}
+                  {textField("City *", "city")}
+                  {textField("State *", "state")}
+                  {textField("Country *", "country")}
                 </FormSection>
               )}
 
@@ -252,8 +408,17 @@ export default function EditUserForm({ user }: Props) {
                   title="4. Work Statistics"
                   description="Update total orders managed and assigned customer count."
                 >
-                  {textField("Total Orders Managed", "totalOrdersManaged", "number")}
-                  {textField("Assigned Customers", "assignedCustomers", "number")}
+                  {textField(
+                    "Total Orders Managed *",
+                    "totalOrdersManaged",
+                    "number"
+                  )}
+
+                  {textField(
+                    "Assigned Customers *",
+                    "assignedCustomers",
+                    "number"
+                  )}
                 </FormSection>
               )}
 
@@ -262,46 +427,28 @@ export default function EditUserForm({ user }: Props) {
                   title="5. Activity & Security"
                   description="Update login activity, login status, two factor status, and system details."
                 >
-                  {textField("Last Login", "lastLogin", "datetime-local")}
-                  {textField("Last Activity", "lastActivity", "datetime-local")}
+                  {textField("Last Login *", "lastLogin", "datetime-local")}
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Login Status"
-                      name="loginStatus"
-                      value={formik.values.loginStatus}
-                      onChange={formik.handleChange}
-                    >
-                      <MenuItem value="Online">Online</MenuItem>
-                      <MenuItem value="Offline">Offline</MenuItem>
-                      <MenuItem value="Away">Away</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {textField(
+                    "Last Activity *",
+                    "lastActivity",
+                    "datetime-local"
+                  )}
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Two Factor Enabled"
-                      name="twoFactorEnabled"
-                      value={String(formik.values.twoFactorEnabled)}
-                      onChange={(event) =>
-                        formik.setFieldValue(
-                          "twoFactorEnabled",
-                          event.target.value === "true"
-                        )
-                      }
-                    >
-                      <MenuItem value="true">Yes</MenuItem>
-                      <MenuItem value="false">No</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Login Status *", "loginStatus", [
+                    "Online",
+                    "Offline",
+                    "Away",
+                  ])}
 
-                  {textField("Created On", "createdOn", "date")}
-                  {textField("Updated Date", "updatedDate", "date")}
-                  {textField("Created By", "createdBy")}
+                  {selectField("Two Factor Enabled *", "twoFactorEnabled", [
+                    "true",
+                    "false",
+                  ])}
+
+                  {textField("Created On *", "createdOn", "date")}
+                  {textField("Updated Date *", "updatedDate", "date")}
+                  {textField("Created By *", "createdBy")}
                 </FormSection>
               )}
 
@@ -310,17 +457,7 @@ export default function EditUserForm({ user }: Props) {
                   title="6. Additional Information"
                   description="Update internal notes for this user."
                 >
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
+                  {multilineField("Notes *", "notes")}
                 </FormSection>
               )}
 
@@ -361,7 +498,7 @@ export default function EditUserForm({ user }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -370,7 +507,7 @@ export default function EditUserForm({ user }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -381,7 +518,7 @@ export default function EditUserForm({ user }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/users")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

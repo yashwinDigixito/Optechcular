@@ -53,58 +53,78 @@ export default function BackButton({
 
 // Form Button Styles
 
- export const buttonBaseSx =
-    {
-      height: 52,
+ export const buttonBaseSx = {
+  minWidth: 140,
+  height: 42,
 
-      borderRadius:
-        themeConfig.borderRadius.medium,
+  borderRadius: "8px",
 
-      px: 4,
+  px: 3,
 
-      fontWeight:
-        FONT_WEIGHT.BOLD,
+  fontWeight: FONT_WEIGHT.BOLD,
 
-      fontFamily:
-        FONT_FAMILY.BUTTON,
+  fontFamily: FONT_FAMILY.BUTTON,
 
-      fontSize:
-        FONT_SIZE.BUTTON,
+  fontSize: "13px",
 
-      textTransform:
-        "none",
-    };
+  textTransform: "none",
 
-  export const primaryButtonSx =
-    {
-      ...buttonBaseSx,
+  boxShadow: "none",
+};
 
-      background:
-        themeConfig.colors.primary,
+export const primaryButtonSx = {
+  ...buttonBaseSx,
 
-      color:
-        themeConfig.colors.white,
+  backgroundColor: "#2563EB",
 
-      border: `1px solid ${themeConfig.colors.primary}`,
+  color: "#FFFFFF",
 
-      boxShadow:
-        "none",
+  border: "1px solid #2563EB",
 
-      "&:hover": {
-        background:
-          themeConfig.colors.primaryDark,
+  "&:hover": {
+    backgroundColor: "#1D4ED8",
 
-        border: `1px solid ${themeConfig.colors.primaryDark}`,
+    border: "1px solid #1D4ED8",
 
-        color:
-          themeConfig.colors.white,
+    boxShadow: "none",
+  },
+};
 
-        boxShadow:
-          "none",
-      },
-    };
+export const secondaryButtonSx = {
+  ...buttonBaseSx,
 
+  backgroundColor: "#FFFFFF",
 
+  color: "#475569",
+
+  border: "1px solid #CBD5E1",
+
+  "&:hover": {
+    backgroundColor: "#F8FAFC",
+
+    border: "1px solid #CBD5E1",
+
+    boxShadow: "none",
+  },
+};
+
+export const successButtonSx = {
+  ...buttonBaseSx,
+
+  backgroundColor: "#16A34A",
+
+  color: "#FFFFFF",
+
+  border: "1px solid #16A34A",
+
+  "&:hover": {
+    backgroundColor: "#15803D",
+
+    border: "1px solid #15803D",
+
+    boxShadow: "none",
+  },
+};
 
 
 

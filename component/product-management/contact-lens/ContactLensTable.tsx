@@ -3,7 +3,6 @@
 import { ContactLens } from "@/assets/types";
 import CommonTable from "@/component/common/table/CommonTable";
 import CommonPagination from "@/component/common/table/Pagination";
-import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
 
 import {
@@ -31,7 +30,6 @@ interface Props {
 
 export default function ContactLensTable({
   contactLenses,
-  setContactLensData,
 }: Props) {
   const router = useRouter();
 
@@ -45,8 +43,8 @@ export default function ContactLensTable({
 
   const columns = [
     {
-      key: "product",
-      label: "Product",
+      key: "productName",
+      label: "Product Name",
     },
     {
       key: "brand",
@@ -61,20 +59,21 @@ export default function ContactLensTable({
       label: "Modality",
     },
     {
-      key: "stock",
-      label: "Stock",
+      key: "productType",
+      label: "Product Type",
       align: "center" as const,
     },
     {
-      key: "price",
-      label: "Price",
+      key: "mrp",
+      label: "MRP",
       align: "center" as const,
     },
     {
-      key: "status",
-      label: "Status",
+      key: "sellingPriceAll",
+      label: "Selling Price",
       align: "center" as const,
     },
+   
     {
       key: "created",
       label: "Created",
@@ -86,25 +85,6 @@ export default function ContactLensTable({
       align: "center" as const,
     },
   ];
-
-  const handleStatusChange = (
-    id: string,
-    value: string
-  ) => {
-    setContactLensData((prev) =>
-      prev.map((lens) =>
-        lens.id === id
-          ? {
-              ...lens,
-              status: value as
-                | "Active"
-                | "Inactive"
-                | "Out of Stock",
-            }
-          : lens
-      )
-    );
-  };
 
   const handleChangePage = (
     event: React.MouseEvent<HTMLButtonElement> | null,
@@ -120,6 +100,11 @@ export default function ContactLensTable({
     setPage(0);
   };
 
+  const formatPrice = (value: number | "" | undefined) => {
+    if (value === "" || value === undefined || value === null) return "-";
+    return `₹${Number(value).toLocaleString()}`;
+  };
+
   return (
     <Box>
       <CommonTable
@@ -127,7 +112,7 @@ export default function ContactLensTable({
         rows={paginatedContactLenses}
         renderCell={(lens, key) => {
           switch (key) {
-            case "product":
+            case "productName":
               return (
                 <Box>
                   <Typography
@@ -138,7 +123,20 @@ export default function ContactLensTable({
                       fontFamily: FONT_FAMILY.TABLE_BODY,
                     }}
                   >
-                    {lens.lensName}
+                    {lens.productName}
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: "#64748B",
+                      fontWeight: FONT_WEIGHT.MEDIUM,
+                      fontSize: "12px",
+                      fontFamily: FONT_FAMILY.TABLE_BODY,
+                      mt: 0.5,
+                    }}
+                  >
+                    BC: {lens.baseCurve || "-"} | DIA:{" "}
+                    {lens.diameter || "-"}
                   </Typography>
                 </Box>
               );
@@ -160,7 +158,7 @@ export default function ContactLensTable({
             case "powerType":
               return (
                 <Chip
-                  label={lens.powerType}
+                  label={lens.powerType || "-"}
                   sx={{
                     background: "#EFF6FF",
                     color: "#2563EB",
@@ -181,28 +179,39 @@ export default function ContactLensTable({
                     fontFamily: FONT_FAMILY.TABLE_BODY,
                   }}
                 >
-                  {lens.modality}
+                  {lens.modality || "-"}
                 </Typography>
               );
 
-            case "stock":
+            case "productType":
+              return (
+                <Chip
+                  label={lens.productType || "-"}
+                  sx={{
+                    background: "#F0FDF4",
+                    color: "#16A34A",
+                    fontWeight: FONT_WEIGHT.SEMI_BOLD,
+                    borderRadius: "8px",
+                    fontFamily: FONT_FAMILY.BODY,
+                  }}
+                />
+              );
+
+            case "mrp":
               return (
                 <Typography
                   sx={{
                     fontWeight: FONT_WEIGHT.BOLD,
-                    color:
-                      Number(lens.stock) <= 5
-                        ? "#EA580C"
-                        : "#16A34A",
+                    color: "#0F172A",
                     fontSize: FONT_SIZE.TABLE_BODY,
                     fontFamily: FONT_FAMILY.TABLE_BODY,
                   }}
                 >
-                  {lens.stock}
+                  {formatPrice(lens.mrp)}
                 </Typography>
               );
 
-            case "price":
+            case "sellingPriceAll":
               return (
                 <Typography
                   sx={{
@@ -212,24 +221,11 @@ export default function ContactLensTable({
                     fontFamily: FONT_FAMILY.TABLE_BODY,
                   }}
                 >
-                  ₹{lens.sellingPrice.toLocaleString()}
+                  {formatPrice(lens.sellingPriceAll)}
                 </Typography>
               );
 
-            case "status":
-              return (
-                <StatusSelect
-                  value={lens.status}
-                  options={[
-                    "Active",
-                    "Inactive",
-                    "Out of Stock",
-                  ]}
-                  onChange={(value) =>
-                    handleStatusChange(lens.id || "", value)
-                  }
-                />
-              );
+           
 
             case "created":
               return (

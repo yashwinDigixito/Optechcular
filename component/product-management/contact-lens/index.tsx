@@ -15,33 +15,44 @@ import ContactLensFilters from "./ContactLensFilters";
 import ContactLensTable from "./ContactLensTable";
 
 export default function ContactLensManagementPage() {
-
   const router = useRouter();
+
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("");
   const [date, setDate] = useState("");
+
+  
   const [status, setStatus] = useState("");
-  const [contactLensData, setContactLensData] = useState<ContactLens[]>(contactLenses);
+
+  const [contactLensData, setContactLensData] =
+    useState<ContactLens[]>(contactLenses);
 
   const contactLensCount = {
     all: contactLensData.length,
-    active: contactLensData.filter((lens) => lens.status === "Active").length,
-    inactive: contactLensData.filter((lens) => lens.status === "Inactive").length,
-    outOfStock: contactLensData.filter((lens) => lens.status === "Out of Stock").length,
+    active: contactLensData.filter(
+      (lens) => lens.powerType === "Spherical"
+    ).length,
+    inactive: contactLensData.filter(
+      (lens) => lens.powerType === "Astigmatism"
+    ).length,
+    outOfStock: contactLensData.filter(
+      (lens) => lens.powerType === "Progressive"
+    ).length,
   };
 
   const filteredLenses = contactLensData.filter((lens) => {
-    const matchesSearch = !search || lens.lensName.toLowerCase().includes(search.toLowerCase());
-    const matchesBrand = !brand || lens.brand === brand;
-    const matchesDate = !date || lens.createdOn === date;
-    const matchesStatus = status ? lens.status === status : true;
+    const matchesSearch =
+      !search ||
+      lens.productName.toLowerCase().includes(search.toLowerCase());
 
-    return (
-      matchesSearch &&
-      matchesBrand &&
-      matchesDate &&
-      matchesStatus
-    );
+    const matchesBrand = !brand || lens.brand === brand;
+
+    const matchesDate = !date || lens.createdOn === date;
+
+   
+    const matchesPowerType = !status || lens.powerType === status;
+
+    return matchesSearch && matchesBrand && matchesDate && matchesPowerType;
   });
 
   return (
@@ -84,9 +95,7 @@ export default function ContactLensManagementPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() =>
-              router.push("/products/contact-lens/add")
-            }
+            onClick={() => router.push("/products/contact-lens/add")}
             sx={{
               height: "50px",
               borderRadius: "14px",

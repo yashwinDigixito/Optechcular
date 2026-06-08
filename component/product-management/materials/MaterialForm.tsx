@@ -6,7 +6,10 @@ import {
   FONT_WEIGHT,
   themeConfig,
 } from "@/assets/constants";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
 import { materialSchema } from "@/component/common/FormSection/validations";
 import {
@@ -18,9 +21,9 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 export default function MaterialForm() {
   const router = useRouter();
@@ -52,7 +55,7 @@ export default function MaterialForm() {
       createdBy: "Admin",
       lastModifiedBy: "",
     },
-    validationSchema:materialSchema,
+    validationSchema: materialSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -66,7 +69,140 @@ export default function MaterialForm() {
     },
   });
 
-  
+ 
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          materialId: true,
+          materialCode: true,
+          materialName: true,
+          applicableFor: true,
+          categoryName: true,
+          brandGroup: true,
+          linkedBrands: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).materialId ||
+        (errors as any).materialCode ||
+        (errors as any).materialName ||
+        (errors as any).applicableFor ||
+        (errors as any).categoryName ||
+        (errors as any).brandGroup ||
+        (errors as any).linkedBrands ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          purchasePrice: true,
+          sellingPrice: true,
+          tax: true,
+          hsnCode: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).purchasePrice ||
+        (errors as any).sellingPrice ||
+        (errors as any).tax ||
+        (errors as any).hsnCode;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          stockQuantity: true,
+          minimumStockLevel: true,
+          warehouseLocation: true,
+          supplierName: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).stockQuantity ||
+        (errors as any).minimumStockLevel ||
+        (errors as any).warehouseLocation ||
+        (errors as any).supplierName;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+  };
 
   return (
     <Box
@@ -107,8 +243,8 @@ export default function MaterialForm() {
             fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Step {step} of 4 - Add material details linked with brand, brand group,
-          category, pricing, and stock information.
+          Step {step} of 4 - Add material details linked with brand, brand
+          group, category, pricing, and stock information.
         </Typography>
 
         <FormikProvider value={formik}>
@@ -120,33 +256,32 @@ export default function MaterialForm() {
                   description="Add material identity, category, brand group, and applicable product type."
                 >
                   {[
-                    ["Material ID", "materialId", "e.g. MAT-1001"],
-                    ["Material Code *", "materialCode", "e.g. METAL-001"],
-                    ["Material Name *", "materialName", "e.g. Metal"],
-                    ["Applicable For *", "applicableFor", "e.g. Frame"],
-                    ["Category Name *", "categoryName", "e.g. Frame"],
-                    ["Brand Group *", "brandGroup", "e.g. Premium Brands"],
-                    ["Linked Brands", "linkedBrands", "e.g. RayBan, Police"],
-                    ["Status *", "status", "e.g. Active"],
-                  ].map(([label, name, placeholder]) => (
+                    ["Material ID *", "materialId", "text", "e.g. MAT-1001"],
+                    [
+                      "Material Code *",
+                      "materialCode",
+                      "text",
+                      "e.g. METAL-001",
+                    ],
+                    ["Material Name *", "materialName", "text", "e.g. Metal"],
+                    ["Applicable For *", "applicableFor", "text", "e.g. Frame"],
+                    ["Category Name *", "categoryName", "text", "e.g. Frame"],
+                    [
+                      "Brand Group *",
+                      "brandGroup",
+                      "text",
+                      "e.g. Premium Brands",
+                    ],
+                    [
+                      "Linked Brands *",
+                      "linkedBrands",
+                      "text",
+                      "e.g. RayBan, Police",
+                    ],
+                    ["Status *", "status", "text", "e.g. Active"],
+                  ].map(([label, name, type, placeholder]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                        placeholder={placeholder}
-                      />
+                      {textField(label, name, type, placeholder)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -158,20 +293,13 @@ export default function MaterialForm() {
                   description="Add purchase, selling price, tax, and HSN code."
                 >
                   {[
-                    ["Purchase Price", "purchasePrice"],
-                    ["Selling Price", "sellingPrice"],
-                    ["Tax %", "tax"],
-                    ["HSN Code", "hsnCode"],
-                  ].map(([label, name]) => (
+                    ["Purchase Price *", "purchasePrice", "number"],
+                    ["Selling Price *", "sellingPrice", "number"],
+                    ["Tax % *", "tax", "number"],
+                    ["HSN Code *", "hsnCode", "text"],
+                  ].map(([label, name, type]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={name === "hsnCode" ? "text" : "number"}
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                      />
+                      {textField(label, name, type)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -183,34 +311,21 @@ export default function MaterialForm() {
                   description="Manage stock quantity, minimum level, warehouse, and supplier."
                 >
                   {[
-                    ["Stock Quantity", "stockQuantity"],
-                    ["Minimum Stock Level", "minimumStockLevel"],
-                    ["Warehouse Location *", "warehouseLocation"],
-                    ["Supplier Name *", "supplierName"],
-                  ].map(([label, name]) => (
+                    ["Stock Quantity *", "stockQuantity", "number"],
+                    [
+                      "Minimum Stock Level *",
+                      "minimumStockLevel",
+                      "number",
+                    ],
+                    [
+                      "Warehouse Location *",
+                      "warehouseLocation",
+                      "text",
+                    ],
+                    ["Supplier Name *", "supplierName", "text"],
+                  ].map(([label, name, type]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={
-                          name === "stockQuantity" ||
-                          name === "minimumStockLevel"
-                            ? "number"
-                            : "text"
-                        }
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                      />
+                      {textField(label, name, type)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -222,38 +337,32 @@ export default function MaterialForm() {
                   description="Add description, notes, and modification information."
                 >
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={formik.values.description}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Description *", "description")}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Last Modified By"
-                      name="lastModifiedBy"
-                      value={formik.values.lastModifiedBy}
-                      onChange={formik.handleChange}
-                      placeholder="e.g. Manager"
-                    />
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By *", "createdBy")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Last Modified By *",
+                      "lastModifiedBy",
+                      "text",
+                      "e.g. Manager"
+                    )}
                   </Grid>
                 </FormSection>
               )}
@@ -291,18 +400,20 @@ export default function MaterialForm() {
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 4 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -310,9 +421,10 @@ export default function MaterialForm() {
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/materials")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

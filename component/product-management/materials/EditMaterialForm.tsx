@@ -7,7 +7,10 @@ import {
   themeConfig,
 } from "@/assets/constants";
 import { materials } from "@/assets/genericdata";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
 import { materialSchema } from "@/component/common/FormSection/validations";
 import {
@@ -19,18 +22,14 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-
-
-
 
 export default function EditMaterialPage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
   const { colors, borderRadius } = themeConfig;
@@ -47,34 +46,28 @@ export default function EditMaterialPage({
       materialId: material?.materialId || "",
       materialCode: material?.materialCode || "",
       materialName: material?.materialName || "",
-
       applicableFor: material?.applicableFor || "",
       categoryName: material?.categoryName || "",
       brandGroup: material?.brandGroup || "",
       linkedBrands: material?.linkedBrands?.join(", ") || "",
-
       purchasePrice: material?.purchasePrice || 0,
       sellingPrice: material?.sellingPrice || 0,
       tax: material?.tax || 0,
       hsnCode: material?.hsnCode || "",
-
       stockQuantity: material?.stockQuantity || 0,
       minimumStockLevel: material?.minimumStockLevel || 0,
       warehouseLocation: material?.warehouseLocation || "",
-
       supplierName: material?.supplierName || "",
       status: material?.status || "",
-
       description: material?.description || "",
       notes: material?.notes || "",
-
       createdOn: material?.createdOn || "",
       updatedDate: new Date().toISOString().split("T")[0],
       createdBy: material?.createdBy || "",
       lastModifiedBy: material?.lastModifiedBy || "",
     },
     enableReinitialize: true,
-    validationSchema:materialSchema,
+    validationSchema: materialSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -88,16 +81,142 @@ export default function EditMaterialPage({
     },
   });
 
- 
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          materialId: true,
+          materialCode: true,
+          materialName: true,
+          applicableFor: true,
+          categoryName: true,
+          brandGroup: true,
+          linkedBrands: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).materialId ||
+        (errors as any).materialCode ||
+        (errors as any).materialName ||
+        (errors as any).applicableFor ||
+        (errors as any).categoryName ||
+        (errors as any).brandGroup ||
+        (errors as any).linkedBrands ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          purchasePrice: true,
+          sellingPrice: true,
+          tax: true,
+          hsnCode: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).purchasePrice ||
+        (errors as any).sellingPrice ||
+        (errors as any).tax ||
+        (errors as any).hsnCode;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          stockQuantity: true,
+          minimumStockLevel: true,
+          warehouseLocation: true,
+          supplierName: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).stockQuantity ||
+        (errors as any).minimumStockLevel ||
+        (errors as any).warehouseLocation ||
+        (errors as any).supplierName;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+  };
 
   return (
-    <Box
-      sx={{
-        px: 3,
-        background: colors.bgLight,
-        minHeight: "100vh",
-      }}
-    >
+    <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
       <BackButton href="/products/materials" />
 
       <Card
@@ -142,33 +261,17 @@ export default function EditMaterialPage({
                   description="Update material identity, category, brand group, and applicable product type."
                 >
                   {[
-                    ["Material ID", "materialId", "e.g. MAT-1001"],
-                    ["Material Code *", "materialCode", "e.g. METAL-001"],
-                    ["Material Name *", "materialName", "e.g. Metal"],
-                    ["Applicable For *", "applicableFor", "e.g. Frame"],
-                    ["Category Name *", "categoryName", "e.g. Frame"],
-                    ["Brand Group *", "brandGroup", "e.g. Premium Brands"],
-                    ["Linked Brands", "linkedBrands", "e.g. RayBan, Police"],
-                    ["Status *", "status", "e.g. Active"],
-                  ].map(([label, name, placeholder]) => (
+                    ["Material ID *", "materialId", "text", "e.g. MAT-1001"],
+                    ["Material Code *", "materialCode", "text", "e.g. METAL-001"],
+                    ["Material Name *", "materialName", "text", "e.g. Metal"],
+                    ["Applicable For *", "applicableFor", "text", "e.g. Frame"],
+                    ["Category Name *", "categoryName", "text", "e.g. Frame"],
+                    ["Brand Group *", "brandGroup", "text", "e.g. Premium Brands"],
+                    ["Linked Brands *", "linkedBrands", "text", "e.g. RayBan, Police"],
+                    ["Status *", "status", "text", "e.g. Active"],
+                  ].map(([label, name, type, placeholder]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                        placeholder={placeholder}
-                      />
+                      {textField(label, name, type, placeholder)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -180,20 +283,13 @@ export default function EditMaterialPage({
                   description="Update purchase, selling price, tax, and HSN code."
                 >
                   {[
-                    ["Purchase Price", "purchasePrice"],
-                    ["Selling Price", "sellingPrice"],
-                    ["Tax %", "tax"],
-                    ["HSN Code", "hsnCode"],
-                  ].map(([label, name]) => (
+                    ["Purchase Price *", "purchasePrice", "number"],
+                    ["Selling Price *", "sellingPrice", "number"],
+                    ["Tax % *", "tax", "number"],
+                    ["HSN Code *", "hsnCode", "text"],
+                  ].map(([label, name, type]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={name === "hsnCode" ? "text" : "number"}
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                      />
+                      {textField(label, name, type)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -205,34 +301,13 @@ export default function EditMaterialPage({
                   description="Update stock quantity, minimum level, warehouse, and supplier."
                 >
                   {[
-                    ["Stock Quantity", "stockQuantity"],
-                    ["Minimum Stock Level", "minimumStockLevel"],
-                    ["Warehouse Location *", "warehouseLocation"],
-                    ["Supplier Name *", "supplierName"],
-                  ].map(([label, name]) => (
+                    ["Stock Quantity *", "stockQuantity", "number"],
+                    ["Minimum Stock Level *", "minimumStockLevel", "number"],
+                    ["Warehouse Location *", "warehouseLocation", "text"],
+                    ["Supplier Name *", "supplierName", "text"],
+                  ].map(([label, name, type]) => (
                     <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type={
-                          name === "stockQuantity" ||
-                          name === "minimumStockLevel"
-                            ? "number"
-                            : "text"
-                        }
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                      />
+                      {textField(label, name, type)}
                     </Grid>
                   ))}
                 </FormSection>
@@ -244,64 +319,34 @@ export default function EditMaterialPage({
                   description="Update description, notes, and modification information."
                 >
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={formik.values.description}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Description *", "description")}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Last Modified By"
-                      name="lastModifiedBy"
-                      value={formik.values.lastModifiedBy}
-                      onChange={formik.handleChange}
-                      placeholder="e.g. Manager"
-                    />
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By *", "createdBy")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Last Modified By *",
+                      "lastModifiedBy",
+                      "text",
+                      "e.g. Manager"
+                    )}
                   </Grid>
                 </FormSection>
-              )}
-
-              {formik.submitCount > 0 && !formik.isValid && (
-                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
-                  <Box
-                    sx={{
-                      p: 2,
-                      borderRadius: borderRadius.medium,
-                      bgcolor: colors.errorBg,
-                      border: `1px solid ${colors.errorLight}`,
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        color: colors.error,
-                        fontWeight: FONT_WEIGHT.BOLD,
-                        fontSize: FONT_SIZE.BODY,
-                        fontFamily: FONT_FAMILY.BODY,
-                      }}
-                    >
-                      Please review the highlighted red sections above.
-                    </Typography>
-                  </Box>
-                </Grid>
               )}
 
               <Grid size={{ xs: 12 }}>
@@ -313,18 +358,20 @@ export default function EditMaterialPage({
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 4 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -332,9 +379,10 @@ export default function EditMaterialPage({
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/materials")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

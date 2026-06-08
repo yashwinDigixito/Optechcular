@@ -18,14 +18,16 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { storeSchema } from "../common/FormSection/validations";
 
 interface Props {
@@ -60,14 +62,15 @@ export default function EditStoreForm({ store }: Props) {
       capacityLimit: store.capacityLimit || 0,
     },
     enableReinitialize: true,
-    validationSchema:storeSchema ,
+    validationSchema: storeSchema,
     onSubmit: (values) => {
       console.log("Updated Store:", values);
       router.push("/stores");
     },
   });
 
- 
+
+
   const textField = (
     label: string,
     name: string,
@@ -85,6 +88,7 @@ export default function EditStoreForm({ store }: Props) {
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         placeholder={placeholder}
+        sx={fieldSx}
         slotProps={
           type === "date"
             ? {
@@ -94,16 +98,124 @@ export default function EditStoreForm({ store }: Props) {
               }
             : undefined
         }
-        error={
-          (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
-        }
-        helperText={
+        error={Boolean(
           (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
         }
       />
     </Grid>
   );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <Grid size={{ xs: 12, md: 6 }}>
+      <TextField
+        select
+        fullWidth
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      >
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+  );
+
+  const multilineField = (
+    label: string,
+    name: string,
+    placeholder?: string
+  ) => (
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={3}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        placeholder={placeholder}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          id: true,
+          storeName: true,
+          storeCode: true,
+          storeType: true,
+          status: true,
+          createdOn: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).id ||
+        (errors as any).storeName ||
+        (errors as any).storeCode ||
+        (errors as any).storeType ||
+        (errors as any).status ||
+        (errors as any).createdOn;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          manager: true,
+          operatingHours: true,
+          phone: true,
+          email: true,
+          location: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).manager ||
+        (errors as any).operatingHours ||
+        (errors as any).phone ||
+        (errors as any).email ||
+        (errors as any).location;
+
+      if (!hasError) setStep(3);
+    }
+  };
 
   return (
     <Box
@@ -156,13 +268,15 @@ export default function EditStoreForm({ store }: Props) {
                   title="1. Branch Profiling"
                   description="Update store ID, name, code, type, status, and created date."
                 >
-                  {textField("ID", "id", "text", "e.g. 1")}
+                  {textField("ID *", "id", "text", "e.g. 1")}
+
                   {textField(
                     "Store Name *",
                     "storeName",
                     "text",
                     "e.g. Mumbai Flagship Store"
                   )}
+
                   {textField(
                     "Store Code *",
                     "storeCode",
@@ -170,52 +284,19 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. STR-MUM-01"
                   )}
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Store Type *"
-                      name="storeType"
-                      value={formik.values.storeType}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.storeType &&
-                        Boolean(formik.errors.storeType)
-                      }
-                      helperText={
-                        formik.touched.storeType && formik.errors.storeType
-                      }
-                    >
-                      <MenuItem value="Retail Outlet">Retail Outlet</MenuItem>
-                      <MenuItem value="Mega Showroom">Mega Showroom</MenuItem>
-                      <MenuItem value="Warehouse Hub">Warehouse Hub</MenuItem>
-                      <MenuItem value="Distribution Center">
-                        Distribution Center
-                      </MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Store Type *", "storeType", [
+                    "Retail Outlet",
+                    "Mega Showroom",
+                    "Warehouse Hub",
+                    "Distribution Center",
+                  ])}
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status && Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Status *", "status", [
+                    "Active",
+                    "Inactive",
+                  ])}
 
-                  {textField("Created On", "createdOn", "date")}
+                  {textField("Created On *", "createdOn", "date")}
                 </FormSection>
               )}
 
@@ -230,18 +311,21 @@ export default function EditStoreForm({ store }: Props) {
                     "text",
                     "e.g. Amit Sharma"
                   )}
+
                   {textField(
                     "Operating Hours *",
                     "operatingHours",
                     "text",
                     "e.g. 10:00 AM - 09:30 PM"
                   )}
+
                   {textField(
                     "Contact Phone *",
                     "phone",
                     "text",
                     "e.g. +91 9876543211"
                   )}
+
                   {textField(
                     "Contact Email *",
                     "email",
@@ -249,26 +333,11 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. mumbai01@optechcular.com"
                   )}
 
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Store Address *"
-                      name="location"
-                      value={formik.values.location}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      placeholder="MG Road, Bandra West, Mumbai, Maharashtra 400050"
-                      error={
-                        formik.touched.location &&
-                        Boolean(formik.errors.location)
-                      }
-                      helperText={
-                        formik.touched.location && formik.errors.location
-                      }
-                    />
-                  </Grid>
+                  {multilineField(
+                    "Store Address *",
+                    "location",
+                    "MG Road, Bandra West, Mumbai, Maharashtra 400050"
+                  )}
                 </FormSection>
               )}
 
@@ -284,6 +353,7 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. 27AAAAA1111A1Z1",
                     4
                   )}
+
                   {textField(
                     "Monthly Sales Target (₹) *",
                     "monthlyTarget",
@@ -291,6 +361,7 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. 3000000",
                     4
                   )}
+
                   {textField(
                     "Current Month Revenue (₹) *",
                     "monthlyRevenue",
@@ -298,8 +369,23 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. 2650000",
                     4
                   )}
-                  {textField("Total Staff *", "totalStaff", "number", "e.g. 14", 4)}
-                  {textField("Total SKUs *", "totalSKUs", "number", "e.g. 1420", 4)}
+
+                  {textField(
+                    "Total Staff *",
+                    "totalStaff",
+                    "number",
+                    "e.g. 14",
+                    4
+                  )}
+
+                  {textField(
+                    "Total SKUs *",
+                    "totalSKUs",
+                    "number",
+                    "e.g. 1420",
+                    4
+                  )}
+
                   {textField(
                     "Inventory Value (₹) *",
                     "inventoryValue",
@@ -307,6 +393,7 @@ export default function EditStoreForm({ store }: Props) {
                     "e.g. 5850000",
                     4
                   )}
+
                   {textField(
                     "Capacity Limit *",
                     "capacityLimit",
@@ -354,7 +441,7 @@ export default function EditStoreForm({ store }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -363,7 +450,7 @@ export default function EditStoreForm({ store }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -374,7 +461,7 @@ export default function EditStoreForm({ store }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/stores")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

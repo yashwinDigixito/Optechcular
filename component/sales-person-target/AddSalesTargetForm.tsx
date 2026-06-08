@@ -20,13 +20,29 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
-import { salePersonSchema } from "../common/FormSection/validations";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
+import { salesTargetSchema } from "../common/FormSection/validations";
 
-
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export default function AddSalesTargetForm() {
   const router = useRouter();
@@ -50,7 +66,7 @@ export default function AddSalesTargetForm() {
       updatedDate: "",
       createdBy: "Admin",
     },
-    validationSchema:salePersonSchema,
+    validationSchema: salesTargetSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -67,7 +83,7 @@ export default function AddSalesTargetForm() {
     Number(formik.values.targetAmount) -
     Number(formik.values.achievedAmount);
 
- 
+  
 
   const textField = (
     label: string,
@@ -83,6 +99,7 @@ export default function AddSalesTargetForm() {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
+        sx={fieldSx}
         slotProps={
           type === "date"
             ? {
@@ -92,16 +109,130 @@ export default function AddSalesTargetForm() {
               }
             : undefined
         }
-        error={
-          (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
-        }
-        helperText={
+        error={Boolean(
           (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
         }
       />
     </Grid>
   );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <Grid size={{ xs: 12, md: 6 }} key={name}>
+      <TextField
+        select
+        fullWidth
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      >
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={3}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          targetId: true,
+          salesPersonId: true,
+          salesPersonName: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).targetId ||
+        (errors as any).salesPersonId ||
+        (errors as any).salesPersonName;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          targetAmount: true,
+          achievedAmount: true,
+          dueDate: true,
+          month: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).targetAmount ||
+        (errors as any).achievedAmount ||
+        (errors as any).dueDate ||
+        (errors as any).month;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          status: true,
+          createdOn: true,
+          createdBy: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).status ||
+        (errors as any).createdOn ||
+        (errors as any).createdBy;
+
+      if (!hasError) setStep(4);
+    }
+  };
 
   return (
     <Box
@@ -175,6 +306,7 @@ export default function AddSalesTargetForm() {
                       label="Remaining Amount"
                       name="remainingAmount"
                       value={remainingAmount}
+                      sx={fieldSx}
                       slotProps={{
                         input: {
                           readOnly: true,
@@ -183,41 +315,7 @@ export default function AddSalesTargetForm() {
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Month *"
-                      name="month"
-                      value={formik.values.month}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.month &&
-                        Boolean(formik.errors.month)
-                      }
-                      helperText={formik.touched.month && formik.errors.month}
-                    >
-                      {[
-                        "January",
-                        "February",
-                        "March",
-                        "April",
-                        "May",
-                        "June",
-                        "July",
-                        "August",
-                        "September",
-                        "October",
-                        "November",
-                        "December",
-                      ].map((month) => (
-                        <MenuItem key={month} value={month}>
-                          {month}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </Grid>
+                  {selectField("Month *", "month", months)}
 
                   {textField("Due Date *", "dueDate", "date")}
                 </FormSection>
@@ -228,30 +326,15 @@ export default function AddSalesTargetForm() {
                   title="3. Status Information"
                   description="Add current target status and system details."
                 >
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status &&
-                        Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Completed">Completed</MenuItem>
-                      <MenuItem value="In Progress">In Progress</MenuItem>
-                      <MenuItem value="Pending">Pending</MenuItem>
-                    </TextField>
-                  </Grid>
+                  {selectField("Status *", "status", [
+                    "Completed",
+                    "In Progress",
+                    "Pending",
+                  ])}
 
-                  {textField("Created On", "createdOn", "date")}
+                  {textField("Created On *", "createdOn", "date")}
                   {textField("Updated Date", "updatedDate", "date")}
-                  {textField("Created By", "createdBy")}
+                  {textField("Created By *", "createdBy")}
                 </FormSection>
               )}
 
@@ -260,17 +343,7 @@ export default function AddSalesTargetForm() {
                   title="4. Additional Information"
                   description="Add internal notes for this sales target."
                 >
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
+                  {multilineField("Notes *", "notes")}
                 </FormSection>
               )}
 
@@ -311,7 +384,7 @@ export default function AddSalesTargetForm() {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -320,7 +393,7 @@ export default function AddSalesTargetForm() {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -331,7 +404,7 @@ export default function AddSalesTargetForm() {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/sales-target")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

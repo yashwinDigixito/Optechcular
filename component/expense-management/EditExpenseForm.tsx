@@ -24,8 +24,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx } from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { expenseSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   expense: Expense;
@@ -34,7 +38,6 @@ interface Props {
 export default function EditExpenseForm({ expense }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-
   const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
@@ -59,6 +62,131 @@ export default function EditExpenseForm({ expense }: Props) {
       router.push("/expenses");
     },
   });
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text"
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <TextField
+      select
+      fullWidth
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          expenseName: true,
+          ledger: true,
+          amount: true,
+          expenseDate: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).expenseName ||
+        (errors as any).ledger ||
+        (errors as any).amount ||
+        (errors as any).expenseDate;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          paymentMethod: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).paymentMethod || (errors as any).status;
+
+      if (!hasError) setStep(3);
+    }
+  };
 
   return (
     <Box
@@ -112,85 +240,23 @@ export default function EditExpenseForm({ expense }: Props) {
                   description="Update expense name, ledger, amount, and expense date."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Expense Name *"
-                      name="expenseName"
-                      value={formik.values.expenseName}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.expenseName &&
-                        Boolean(formik.errors.expenseName)
-                      }
-                      helperText={
-                        formik.touched.expenseName &&
-                        formik.errors.expenseName
-                      }
-                    />
+                    {textField("Expense Name *", "expenseName")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Ledger *"
-                      name="ledger"
-                      value={formik.values.ledger}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.ledger && Boolean(formik.errors.ledger)
-                      }
-                      helperText={formik.touched.ledger && formik.errors.ledger}
-                    >
-                      <MenuItem value="Administrative Expense">
-                        Administrative Expense
-                      </MenuItem>
-                      <MenuItem value="Utility Expense">Utility Expense</MenuItem>
-                      <MenuItem value="Payroll">Payroll</MenuItem>
-                    </TextField>
+                    {selectField("Ledger *", "ledger", [
+                      "Administrative Expense",
+                      "Utility Expense",
+                      "Payroll",
+                    ])}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      type="number"
-                      label="Amount *"
-                      name="amount"
-                      value={formik.values.amount}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.amount && Boolean(formik.errors.amount)
-                      }
-                      helperText={formik.touched.amount && formik.errors.amount}
-                    />
+                    {textField("Amount *", "amount", "number")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      type="date"
-                      label="Expense Date *"
-                      name="expenseDate"
-                      value={formik.values.expenseDate}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.expenseDate &&
-                        Boolean(formik.errors.expenseDate)
-                      }
-                      helperText={
-                        formik.touched.expenseDate &&
-                        formik.errors.expenseDate
-                      }
-                      slotProps={{
-                        inputLabel: {
-                          shrink: true,
-                        },
-                      }}
-                    />
+                    {textField("Expense Date *", "expenseDate", "date")}
                   </Grid>
                 </FormSection>
               )}
@@ -201,46 +267,15 @@ export default function EditExpenseForm({ expense }: Props) {
                   description="Update payment method and current payment status."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Payment Method *"
-                      name="paymentMethod"
-                      value={formik.values.paymentMethod}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.paymentMethod &&
-                        Boolean(formik.errors.paymentMethod)
-                      }
-                      helperText={
-                        formik.touched.paymentMethod &&
-                        formik.errors.paymentMethod
-                      }
-                    >
-                      <MenuItem value="Bank Transfer">Bank Transfer</MenuItem>
-                      <MenuItem value="UPI">UPI</MenuItem>
-                      <MenuItem value="Cash">Cash</MenuItem>
-                    </TextField>
+                    {selectField("Payment Method *", "paymentMethod", [
+                      "Bank Transfer",
+                      "UPI",
+                      "Cash",
+                    ])}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status && Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Paid">Paid</MenuItem>
-                      <MenuItem value="Pending">Pending</MenuItem>
-                    </TextField>
+                    {selectField("Status *", "status", ["Paid", "Pending"])}
                   </Grid>
                 </FormSection>
               )}
@@ -251,20 +286,7 @@ export default function EditExpenseForm({ expense }: Props) {
                   description="Update internal expense notes if required."
                 >
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.notes && Boolean(formik.errors.notes)
-                      }
-                      helperText={formik.touched.notes && formik.errors.notes}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
@@ -306,7 +328,7 @@ export default function EditExpenseForm({ expense }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -315,7 +337,7 @@ export default function EditExpenseForm({ expense }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -326,7 +348,7 @@ export default function EditExpenseForm({ expense }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/expenses")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

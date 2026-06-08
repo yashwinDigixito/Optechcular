@@ -15,33 +15,40 @@ import FrameFilters from "./FrameFilters";
 import FrameTable from "./FrameTable";
 
 export default function FrameManagementPage() {
-
   const router = useRouter();
+
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("");
   const [date, setDate] = useState("");
+
+ 
   const [status, setStatus] = useState("");
+
   const [frameData, setFrameData] = useState<Frame[]>(frames);
 
   const frameCount = {
     all: frameData.length,
-    active: frameData.filter((frame) => frame.status === "Active").length,
-    inactive: frameData.filter((frame) => frame.status === "Inactive").length,
-    outOfStock: frameData.filter((frame) => frame.status === "Out of Stock").length,
+    active: frameData.filter((frame) => frame.category === "Optical Frame")
+      .length,
+    inactive: frameData.filter((frame) => frame.category === "Sunglasses")
+      .length,
+    outOfStock: frameData.filter((frame) => frame.category === "Rx-able")
+      .length,
   };
 
   const filteredFrames = frameData.filter((frame) => {
-    const matchesSearch = !search || frame.frameName.toLowerCase().includes(search.toLowerCase());
-    const matchesBrand = !brand || frame.brand === brand;
-    const matchesDate = !date || frame.createdOn === date;
-    const matchesStatus = status ? frame.status === status : true;
+    const matchesSearch =
+      !search ||
+      frame.modelNumber.toLowerCase().includes(search.toLowerCase());
 
-    return (
-      matchesSearch &&
-      matchesBrand &&
-      matchesDate &&
-      matchesStatus
-    );
+    const matchesBrand = !brand || frame.brand === brand;
+
+    const matchesDate = !date || frame.createdOn === date;
+
+    // status is now category value from tabs
+    const matchesCategory = !status || frame.category === status;
+
+    return matchesSearch && matchesBrand && matchesDate && matchesCategory;
   });
 
   return (
@@ -83,9 +90,7 @@ export default function FrameManagementPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() =>
-              router.push("/products/frames/add")
-            }
+            onClick={() => router.push("/products/frames/add")}
             sx={{
               height: "50px",
               borderRadius: "14px",
@@ -134,10 +139,7 @@ export default function FrameManagementPage() {
               </Typography>
             )}
 
-            <FrameTable
-              frames={filteredFrames}
-              setFrameData={setFrameData}
-            />
+            <FrameTable frames={filteredFrames} setFrameData={setFrameData} />
           </Box>
         </Box>
       </Box>

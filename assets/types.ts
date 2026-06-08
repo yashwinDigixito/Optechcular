@@ -272,75 +272,44 @@ export interface DashboardStat {
   growth:string
 }
 export interface ContactLens {
-
   id?: string;
-
   lensId?: string;
-
-  // BASIC
-  productCode: string;
-
-  lensName: string;
-
-  brand: string;
-
-  productType: string;
-
   powerType: string;
-
+  brand: string;
   modality: string;
-
-  material: string;
-
-  // SPECS
+  productName: string;
   baseCurve: number | "";
-
   diameter: number | "";
-
-  // FINANCIAL
+  material: string;
+  productType: string;
   hsnCode: string;
-
-  tax: number | "";
-
+  taxPercentage: number | "";
   mrp: number | "";
-
-  sellingPrice: number | "";
-
-  discountPrice?: number | "";
-
-  // INVENTORY
-  stock: number | "";
-
-  minStockLevel?: number | "";
-
-  warehouseLocation?: string;
-
-  // STATUS
-  status:
-    | "Active"
-    | "Inactive"
-    | "Out of Stock";
-
-  // VARIANTS
-  variants?: ContactLensVariant[];
-
-  // MEDIA
+  buyingPriceAll: number | "";
+  sellingPriceAll: number | "";
+  locationPricing: {
+    location: string;
+    buyingPrice: number | "";
+    sellingPrice: number | "";
+  }[];
+  contactLensDetails: {
+    skuCode: string;
+    barcode: string;
+    sphericalPower: string;
+    cylindricalPower: string;
+    axis: string;
+    additional: string;
+    colour: string;
+  }[];
   thumbnailImage?: string;
-
   galleryImages?: string[];
-
-  // EXTRA
   description?: string;
-
   notes?: string;
-
-  // SYSTEM
   createdOn?: string;
-
   updatedDate?: string;
-
   createdBy?: string;
 }
+
 
 export interface ReportChartData {
   day: string;
@@ -832,79 +801,6 @@ export interface Store {
 
 
 
-
-
-
-
-
-
-
-
-export interface Frame {
-  id: string;
-  frameId: string;
-  frameName: string;
-  skuCode: string;
-  barcode: string;
-  tax: number;
-  categoryId: string;
-  category: string;
-  brand: string;
-  modelNumber: string;
-  rimType: string;
-  rimShape: string;
-  gender: string;
-  ageGroup: string;
-  frameSize: string;
-  lensWidth: number;
-  bridgeWidth: number;
-  templeLength: number;
-  dbl: number;
-  templeMaterial: string;
-  frameWidth: number;
-  lensHeight: number;
-  colorCode: string;
-  frameFrontColor: string;
-  lensColor: string;
-  hsnCode: string;
-  frameType: string;
-  frameMaterial: string;
-  frameColor: string;
-  templeColor: string;
-  weight: number;
-  lensTypeSupported?: string[];
-  stockQuantity: number;
-  lowStockLimit: number;
-  warehouseLocation?: string;
-  purchasePrice: number;
-  sellingPrice: number;
-  discountPrice?: number;
-  gstPercentage?: number;
-  status: string;
-  featuredProduct?: boolean;
-  trendingProduct?: boolean;
-  thumbnailImage: string;
-  galleryImages?: string[];
-  description: string;
-  features?: string[];
-  metaTitle?: string;
-  metaDescription?: string;
-  slug?: string;
-  warrantyPeriod?: string;
-  supplierName?: string;
-  countryOfOrigin?: string;
-  createdOn: string;
-  updatedDate?: string;
-  createdBy?: string;
-  variations: FrameVariation[];
-  manufacturer?: string 
-  material?: string
-  shelfLocation?: string
-  minStockLevel?: number
-  costPrice?: number
-  
-}
-
 export interface BranchPrice {
   branchId: string;
   branchName: string;
@@ -927,18 +823,12 @@ export interface VariationImage {
 export interface FrameVariation {
   colorCode: string;
   size: string;
-  dbl: number | "";
-  sku: string;
-  sellingPrice: number | "";
-  templeLength: number | "";
-  launchSeason: string;
-  lensColor: string;
   frameFrontColor: string;
-  templeColor: string;
+  sku: string;
   barcode: string;
-  price: string;
-  branchPricing: BranchPrice[];
-  images: VariationImage[];
+  price: number | "";
+  buyingPrice: number | "";
+  sellingPrice: number | "";
 }
 
 
@@ -1050,7 +940,33 @@ export interface GRN {
 
 
 
+export interface Frame {
+  id: string;
+  frameId?: string;
 
+  brand: string;
+  modelNumber: string;
+
+  rimType: string;
+  rimShape: string;
+
+  templeMaterial: string;
+  frontMaterial: string;
+
+  category: string;
+  gender: string;
+
+  hsnCode: string;
+  tax: number | "";
+
+  captureSerialNo: "Yes" | "No";
+
+  createdOn: string;
+  updatedDate?: string;
+  createdBy?: string;
+
+  variations: FrameVariation[];
+}
 
 
 
@@ -1074,48 +990,25 @@ export interface GRN {
 
 
 export interface FrameFormValues {
-
   brand: string;
-
   modelNo: string;
 
-  manufacturer: string;
-
-  gender: string;
-
   rimType: string;
-
   rimShape: string;
 
-  lensWidth: number | "";
-
-  lensHeight: number | "";
-
-  bridgeWidth: number | "";
-
   templeMaterial: string;
+  frontMaterial: string;
 
   category: string;
-
-  material: string;
-
-  weight: number | "";
-
-  shelfLocation: string;
+  gender: string;
 
   hsn: string;
-
   tax: number | "";
 
-  costPrice: number | "";
-
-  minStockLevel: number | "";
+  captureSerialNo: "Yes" | "No";
 
   variations: FrameVariation[];
-
-  images: File[];
 }
-
 export interface ContactLensVariant {
 
   sku: string;

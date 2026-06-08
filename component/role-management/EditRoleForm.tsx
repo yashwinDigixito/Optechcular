@@ -23,10 +23,13 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { roleSchema } from "../common/FormSection/validations";
 
 const permissionGroups = [
@@ -58,8 +61,6 @@ interface Props {
   };
 }
 
-
-
 export default function EditRoleForm({ role }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -74,7 +75,7 @@ export default function EditRoleForm({ role }: Props) {
       permissions: role.permissions || [],
     },
     enableReinitialize: true,
-   validationSchema:roleSchema,
+    validationSchema: roleSchema,
     onSubmit: (values) => {
       console.log("Updated Role:", values);
       router.push("/roles");
@@ -92,9 +93,32 @@ export default function EditRoleForm({ role }: Props) {
     } else {
       formik.setFieldValue("permissions", [...permissions, permission]);
     }
+
+    formik.setFieldTouched("permissions", true, false);
   };
 
- 
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    formik.setTouched(
+      {
+        roleName: true,
+        status: true,
+        description: true,
+      },
+      true
+    );
+
+    const hasError =
+      (errors as any).roleName ||
+      (errors as any).status ||
+      (errors as any).description;
+
+    if (!hasError) {
+      setStep(2);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -154,12 +178,12 @@ export default function EditRoleForm({ role }: Props) {
                       value={formik.values.roleName}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.roleName &&
-                        Boolean(formik.errors.roleName)
-                      }
-                      helperText={
+                      sx={fieldSx}
+                      error={Boolean(
                         formik.touched.roleName && formik.errors.roleName
+                      )}
+                      helperText={
+                        formik.touched.roleName ? formik.errors.roleName : ""
                       }
                     />
                   </Grid>
@@ -173,11 +197,13 @@ export default function EditRoleForm({ role }: Props) {
                       value={formik.values.status}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status &&
-                        Boolean(formik.errors.status)
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.status && formik.errors.status
+                      )}
+                      helperText={
+                        formik.touched.status ? formik.errors.status : ""
                       }
-                      helperText={formik.touched.status && formik.errors.status}
                     >
                       <MenuItem value="Active">Active</MenuItem>
                       <MenuItem value="Inactive">Inactive</MenuItem>
@@ -189,10 +215,20 @@ export default function EditRoleForm({ role }: Props) {
                       fullWidth
                       multiline
                       minRows={3}
-                      label="Description"
+                      label="Description *"
                       name="description"
                       value={formik.values.description}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.description && formik.errors.description
+                      )}
+                      helperText={
+                        formik.touched.description
+                          ? formik.errors.description
+                          : ""
+                      }
                     />
                   </Grid>
                 </FormSection>
@@ -218,7 +254,12 @@ export default function EditRoleForm({ role }: Props) {
                         <Box
                           key={group.title}
                           sx={{
-                            border: `1px solid ${colors.border}`,
+                            border: `1px solid ${
+                              formik.touched.permissions &&
+                              formik.errors.permissions
+                                ? colors.error
+                                : colors.border
+                            }`,
                             borderRadius: borderRadius.medium,
                             p: 3,
                             background: colors.bgLight,
@@ -266,18 +307,20 @@ export default function EditRoleForm({ role }: Props) {
                       ))}
                     </Box>
 
-                    {formik.submitCount > 0 && formik.errors.permissions && (
-                      <Typography
-                        sx={{
-                          color: colors.error,
-                          mt: 2,
-                          fontSize: "13px",
-                          fontFamily: FONT_FAMILY.BODY,
-                        }}
-                      >
-                        {formik.errors.permissions as string}
-                      </Typography>
-                    )}
+                    {formik.touched.permissions &&
+                      formik.errors.permissions && (
+                        <Typography
+                          sx={{
+                            color: colors.error,
+                            mt: 2,
+                            fontSize: "13px",
+                            fontWeight: FONT_WEIGHT.SEMI_BOLD,
+                            fontFamily: FONT_FAMILY.BODY,
+                          }}
+                        >
+                          {formik.errors.permissions as string}
+                        </Typography>
+                      )}
                   </Grid>
                 </FormSection>
               )}
@@ -319,7 +362,7 @@ export default function EditRoleForm({ role }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -328,7 +371,7 @@ export default function EditRoleForm({ role }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -339,7 +382,7 @@ export default function EditRoleForm({ role }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/roles")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

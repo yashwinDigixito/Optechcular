@@ -3,7 +3,6 @@
 import { Frame } from "@/assets/types";
 import CommonTable from "@/component/common/table/CommonTable";
 import CommonPagination from "@/component/common/table/Pagination";
-import StatusSelect from "@/component/common/table/StatusSelect";
 import TableActions from "@/component/common/table/TableActions";
 
 import {
@@ -12,11 +11,7 @@ import {
   FONT_WEIGHT,
 } from "@/assets/constants";
 
-import {
-  Box,
-  Chip,
-  Typography,
-} from "@mui/material";
+import { Box, Chip, Typography } from "@mui/material";
 
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/assets/utils";
@@ -24,15 +19,10 @@ import { useState } from "react";
 
 interface Props {
   frames: Frame[];
-  setFrameData: React.Dispatch<
-    React.SetStateAction<Frame[]>
-  >;
+  setFrameData: React.Dispatch<React.SetStateAction<Frame[]>>;
 }
 
-export default function FrameTable({
-  frames,
-  setFrameData,
-}: Props) {
+export default function FrameTable({ frames }: Props) {
   const router = useRouter();
 
   const [page, setPage] = useState(0);
@@ -61,18 +51,18 @@ export default function FrameTable({
       label: "Gender",
     },
     {
-      key: "stock",
-      label: "Stock",
+      key: "rimType",
+      label: "Rim Type",
+      align: "center" as const,
+    },
+    {
+      key: "tax",
+      label: "Tax",
       align: "center" as const,
     },
     {
       key: "price",
       label: "Price",
-      align: "center" as const,
-    },
-    {
-      key: "status",
-      label: "Status",
       align: "center" as const,
     },
     {
@@ -87,25 +77,6 @@ export default function FrameTable({
     },
   ];
 
-  const handleStatusChange = (
-    id: string,
-    value: string
-  ) => {
-    setFrameData((prev) =>
-      prev.map((frame) =>
-        frame.id === id
-          ? {
-              ...frame,
-              status: value as
-                | "Active"
-                | "Inactive"
-                | "Out of Stock",
-            }
-          : frame
-      )
-    );
-  };
-
   const handleChangePage = (
     event: React.MouseEvent<HTMLButtonElement> | null,
     newPage: number
@@ -118,6 +89,14 @@ export default function FrameTable({
   ) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0);
+  };
+
+  const firstVariationPrice = (frame: Frame) => {
+    const price = frame.variations?.[0]?.sellingPrice || frame.variations?.[0]?.price;
+
+    if (price === "" || price === undefined || price === null) return "-";
+
+    return `₹${Number(price).toLocaleString()}`;
   };
 
   return (
@@ -138,7 +117,7 @@ export default function FrameTable({
                       fontFamily: FONT_FAMILY.TABLE_BODY,
                     }}
                   >
-                    {frame.frameName}
+                    {frame.modelNumber}
                   </Typography>
 
                   <Typography
@@ -148,7 +127,7 @@ export default function FrameTable({
                       fontFamily: FONT_FAMILY.TABLE_BODY,
                     }}
                   >
-                    {frame.frameId}
+                    {frame.frameId || "-"}
                   </Typography>
                 </Box>
               );
@@ -191,26 +170,37 @@ export default function FrameTable({
                     fontFamily: FONT_FAMILY.TABLE_BODY,
                   }}
                 >
-                  {frame.gender}
+                  {frame.gender || "-"}
                 </Typography>
               );
 
-            case "stock":
+            case "rimType":
+              return (
+                <Chip
+                  label={frame.rimType || "-"}
+                  sx={{
+                    background: "#F0FDF4",
+                    color: "#16A34A",
+                    fontWeight: FONT_WEIGHT.SEMI_BOLD,
+                    borderRadius: "8px",
+                    fontFamily: FONT_FAMILY.BODY,
+                  }}
+                />
+              );
+
+            case "tax":
               return (
                 <Typography
                   sx={{
                     fontWeight: FONT_WEIGHT.BOLD,
                     fontSize: FONT_SIZE.TABLE_BODY,
                     fontFamily: FONT_FAMILY.TABLE_BODY,
-                    color:
-                      frame.stockQuantity &&
-                      frame.stockQuantity <=
-                        (frame.lowStockLimit || 0)
-                        ? "#EA580C"
-                        : "#16A34A",
+                    color: "#0F172A",
                   }}
                 >
-                  {frame.stockQuantity || 0}
+                  {frame.tax !== "" && frame.tax !== undefined
+                    ? `${frame.tax}%`
+                    : "-"}
                 </Typography>
               );
 
@@ -224,23 +214,8 @@ export default function FrameTable({
                     fontFamily: FONT_FAMILY.TABLE_BODY,
                   }}
                 >
-                  ₹{frame.sellingPrice.toLocaleString()}
+                  {firstVariationPrice(frame)}
                 </Typography>
-              );
-
-            case "status":
-              return (
-                <StatusSelect
-                  value={frame.status}
-                  options={[
-                    "Active",
-                    "Inactive",
-                    "Out of Stock",
-                  ]}
-                  onChange={(value) =>
-                    handleStatusChange(frame.id, value)
-                  }
-                />
               );
 
             case "created":
@@ -260,12 +235,8 @@ export default function FrameTable({
             case "actions":
               return (
                 <TableActions
-                  onView={() =>
-                    router.push(`/products/frames/view/${frame.id}`)
-                  }
-                  onEdit={() =>
-                    router.push(`/products/frames/edit/${frame.id}`)
-                  }
+                  onView={() => router.push(`/products/frames/view/${frame.id}`)}
+                  onEdit={() => router.push(`/products/frames/edit/${frame.id}`)}
                 />
               );
 

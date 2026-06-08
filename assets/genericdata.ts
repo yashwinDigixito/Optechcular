@@ -2,7 +2,10 @@ import {
   ContactLens,
   DashboardStat,
   Expense,
+
   Frame,
+
+  FrameFormValues,
   GRN,
   GRNItem,
   Inventory,
@@ -1552,657 +1555,364 @@ export const frames: Frame[] = [
   {
     id: "1",
     frameId: "FRM-1001",
-    frameName: "RayBan Aviator Classic",
-    skuCode: "RB-SG-1001",
-    barcode: "8901452365478",
-    tax: 18,
-    categoryId: "CAT-1001",
-    category: "Sunglasses",
-    brand: "RayBan",
+
+    brand: "Ray-Ban",
     modelNumber: "RB-3025",
+
     rimType: "Full Rim",
     rimShape: "Aviator",
-    gender: "Unisex",
-    ageGroup: "Adult",
-    frameSize: "58",
-    lensWidth: 58,
-    bridgeWidth: 14,
-    templeLength: 135,
-    dbl: 14,
+
     templeMaterial: "Metal",
-    frameWidth: 142,
-    lensHeight: 48,
-    colorCode: "GLD-BLK",
-    frameFrontColor: "Gold",
-    lensColor: "Green",
-    hsnCode: "90041000",
-    frameType: "Sunglasses",
-    frameMaterial: "Metal",
-    frameColor: "Gold",
-    templeColor: "Black",
-    weight: 24,
-    lensTypeSupported: ["Single Vision", "Progressive", "Blue Cut"],
-    stockQuantity: 15,
-    lowStockLimit: 5,
-    warehouseLocation: "Delhi Warehouse",
-    purchasePrice: 4500,
-    sellingPrice: 7999,
-    discountPrice: 7499,
-    gstPercentage: 18,
-    status: "Active",
-    featuredProduct: true,
-    trendingProduct: true,
-    thumbnailImage: "https://images.unsplash.com/photo-1567473810954-507d59716c25?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fHN1biUyMGdsYXNzZXMlMjBpbWFnZXxlbnwwfHwwfHx8MA%3D%3D",
-    galleryImages: ["/images/frames/rayban-1.png", "/images/frames/rayban-2.png"],
-    description: "Premium lightweight aviator sunglasses.",
-    features: ["UV Protection", "Lightweight", "Scratch Resistant"],
-    metaTitle: "RayBan Aviator Classic Sunglasses",
-    metaDescription: "Premium RayBan aviator sunglasses.",
-    slug: "rayban-aviator-classic",
-    warrantyPeriod: "1 Year",
-    supplierName: "RayBan India",
-    countryOfOrigin: "Italy",
-    createdOn: "11/05/2026",
-    updatedDate: "12/05/2026",
-    createdBy: "Admin",
-    variations: [
-      {
-        colorCode: "GLD-BLK",
-        size: "58",
-        dbl: 14,
-        sku: "RB-SG-1001",
-        sellingPrice: 7999,
-        templeLength: 135,
-        launchSeason: "Summer 2026",
-        lensColor: "Green",
-        frameFrontColor: "Gold",
-        templeColor: "Black",
-        barcode: "8901452365478",
-        price: "7999",
-        branchPricing: [
-          { branchId: "BR-MUM-01", branchName: "Mumbai Flagship Store", price: 7999 },
-          { branchId: "BR-DEL-02", branchName: "Delhi CP Store", price: 7999 },
-          { branchId: "BR-BLR-03", branchName: "Bangalore Warehouse Hub", price: 7799 }
-        ],
-        images: [
-          {url: "https://images.unsplash.com/photo-1567473810954-507d59716c25?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fHN1biUyMGdsYXNzZXMlMjBpbWFnZXxlbnwwfHwwfHx8MA%3D%3D", status: "done" },
-          
-        ]
-      }
-    ]
-  },
-  {
-    id: "2",
-    frameId: "FRM-1002",
-    frameName: "Oakley Urban Flex",
-    skuCode: "OK-OF-1002",
-    barcode: "8901452365490",
-    categoryId: "CAT-1002",
-    category: "Optical Frame",
-    brand: "Oakley",
-    modelNumber: "OK-1102",
-    rimType: "Half Rim",
-    rimShape: "Rectangle",
+    frontMaterial: "Metal",
+
+    category: "Rx-able",
     gender: "Men",
-    ageGroup: "Adult",
-    frameSize: "54",
-    lensWidth: 54,
-    bridgeWidth: 17,
-    templeLength: 140,
-    dbl: 17,
-    templeMaterial: "Titanium",
-    frameWidth: 138,
-    lensHeight: 39,
-    colorCode: "BLK-BLU",
-    frameFrontColor: "Black",
-    lensColor: "Transparent",
+
     hsnCode: "90031100",
-    frameType: "Optical",
-    frameMaterial: "Titanium",
-    frameColor: "Blue",
-    templeColor: "Black",
     tax: 18,
-    weight: 20,
-    lensTypeSupported: ["Single Vision", "Blue Cut"],
-    stockQuantity: 4,
-    lowStockLimit: 5,
-    warehouseLocation: "Mumbai Warehouse",
-    purchasePrice: 3500,
-    sellingPrice: 6499,
-    discountPrice: 5999,
-    gstPercentage: 18,
-    status: "Active",
-    featuredProduct: false,
-    trendingProduct: true,
-    thumbnailImage: "/images/frames/oakley-main.png",
-    galleryImages: ["/images/frames/oakley-1.png", "/images/frames/oakley-2.png"],
-    description: "Durable and lightweight titanium frame.",
-    features: ["Flexible Hinges", "Lightweight", "Premium Finish"],
-    metaTitle: "Oakley Urban Flex Optical Frame",
-    metaDescription: "Modern titanium optical frame by Oakley.",
-    slug: "oakley-urban-flex",
-    warrantyPeriod: "2 Years",
-    supplierName: "Oakley India",
-    countryOfOrigin: "USA",
-    createdOn: "13/05/2026",
-    updatedDate: "12/05/2026",
+
+    captureSerialNo: "Yes",
+
+    createdOn: "2026-05-11",
+    updatedDate: "2026-05-12",
     createdBy: "Admin",
+
     variations: [
       {
-        colorCode: "BLK-BLU",
-        size: "54",
-        dbl: 17,
-        sku: "OK-OF-1002",
-        sellingPrice: 6499,
-        templeLength: 140,
-        launchSeason: "Regular",
-        lensColor: "Transparent",
+        colorCode: "BLK",
+        size: "54-18-145",
         frameFrontColor: "Black",
-        templeColor: "Black",
-        barcode: "8901452365490",
-        price: "6499",
-        branchPricing: [
-          { branchId: "BR-MUM-01", branchName: "Mumbai Flagship Store", price: 6499 },
-          { branchId: "BR-DEL-02", branchName: "Delhi CP Store", price: 6599 },
-          { branchId: "BR-BLR-03", branchName: "Bangalore Warehouse Hub", price: 6399 }
-        ],
-        images: [
-          { uid: "img-2a", name: "oakley-front.png", url: "/images/frames/v2/oakley-front.png", status: "done" }
-        ]
-      }
-    ]
-  },
-  {
-    id: "5",
-    frameId: "FRM-1005",
-    frameName: "Prada Elite Vision",
-    skuCode: "PR-OF-2001",
-    barcode: "8901452365600",
-    categoryId: "CAT-1002",
-    category: "Optical Frame",
-    brand: "Prada",
-    modelNumber: "PR-980",
-    rimType: "Full Rim",
-    rimShape: "Oval",
-    gender: "Women",
-    ageGroup: "Adult",
-    frameSize: "52",
-    lensWidth: 52,
-    bridgeWidth: 16,
-    templeLength: 138,
-    dbl: 16,
-    templeMaterial: "Acetate",
-    frameWidth: 136,
-    lensHeight: 41,
-    colorCode: "PRD-BRN",
-    frameFrontColor: "Brown",
-    lensColor: "Transparent",
-    hsnCode: "90031100",
-    frameType: "Optical",
-    frameMaterial: "Acetate",
-    frameColor: "Brown",
-    templeColor: "Gold",
-    weight: 19,
-    stockQuantity: 10,
-    lowStockLimit: 4,
-    warehouseLocation: "Hyderabad Warehouse",
-    purchasePrice: 4200,
-    sellingPrice: 7599,
-    discountPrice: 7099,
-    gstPercentage: 18,
-    status: "Active",
-    featuredProduct: true,
-    trendingProduct: false,
-    thumbnailImage: "/images/frames/prada-main.png",
-    description: "Elegant premium oval optical frame.",
-    features: ["Luxury Finish", "Premium Hinges"],
-    tax: 18,
-    countryOfOrigin: "Italy",
-    createdOn: "14/05/2026",
-    updatedDate: "12/05/2026",
-    variations: [
-      {
-        colorCode: "PRD-BRN",
-        size: "52",
-        dbl: 16,
-        sku: "PR-OF-2001",
-        sellingPrice: 7599,
-        templeLength: 138,
-        launchSeason: "Spring 2026",
-        lensColor: "Transparent",
-        frameFrontColor: "Brown",
-        templeColor: "Gold",
-        barcode: "8901452365600",
-        price: "7599",
-        branchPricing: [
-          { branchId: "BR-MUM-01", branchName: "Mumbai Flagship Store", price: 7699 },
-          { branchId: "BR-DEL-02", branchName: "Delhi CP Store", price: 7599 },
-          { branchId: "BR-BLR-03", branchName: "Bangalore Warehouse Hub", price: 7499 }
-        ],
-        images: [
-          { uid: "img-5a", name: "prada-angle.png", url: "/images/frames/v5/prada-angle.png", status: "done" }
-        ]
-      }
-    ]
-  },
-  {
-    id: "6",
-    frameId: "FRM-1006",
-    frameName: "Carrera Street Pro",
-    skuCode: "CR-SG-2002",
-    barcode: "8901452365601",
-    categoryId: "CAT-1001",
-    category: "Sunglasses",
-    brand: "Carrera",
-    modelNumber: "CR-778",
-    rimType: "Full Rim",
-    rimShape: "Wayfarer",
-    gender: "Men",
-    ageGroup: "Adult",
-    frameSize: "57",
-    lensWidth: 57,
-    bridgeWidth: 15,
-    templeLength: 140,
-    dbl: 15,
-    templeMaterial: "TR90",
-    frameWidth: 145,
-    lensHeight: 45,
-    colorCode: "MAT-BLK",
-    frameFrontColor: "Matte Black",
-    lensColor: "Grey",
-    hsnCode: "90041000",
-    frameType: "Sunglasses",
-    frameMaterial: "TR90",
-    frameColor: "Black",
-    templeColor: "Black",
-    weight: 26,
-    stockQuantity: 7,
-    lowStockLimit: 3,
-    purchasePrice: 3800,
-    sellingPrice: 6999,
-    gstPercentage: 18,
-    status: "Active",
-    thumbnailImage: "/images/frames/carrera-main.png",
-    description: "Stylish sporty sunglasses.",
-    tax: 18,
-    createdOn: "15/05/2026",
-    updatedDate: "12/05/2026",
-    variations: [
-      {
-        colorCode: "MAT-BLK",
-        size: "57",
-        dbl: 15,
-        sku: "CR-SG-2002",
-        sellingPrice: 6999,
-        templeLength: 140,
-        launchSeason: "Regular",
-        lensColor: "Grey",
-        frameFrontColor: "Matte Black",
-        templeColor: "Black",
-        barcode: "8901452365601",
-        price: "6999",
-        branchPricing: [
-          { branchId: "BR-MUM-01", branchName: "Mumbai Flagship Store", price: 6999 },
-          { branchId: "BR-DEL-02", branchName: "Delhi CP Store", price: 6999 },
-          { branchId: "BR-BLR-03", branchName: "Bangalore Warehouse Hub", price: 6799 }
-        ],
-        images: [
-          { uid: "img-6a", name: "carrera-primary.png", url: "/images/frames/v6/carrera-primary.png", status: "done" }
-        ]
-      }
-    ]
-  }
-];
-
-
-export const contactLenses: ContactLens[] = [
-
-  {
-    id: "1",
-
-    lensId: "LENS-1001",
-
-    lensName: "Acuvue Oasys",
-
-    productCode: "CL-1001",
-
-    brand: "Johnson & Johnson",
-
-    productType: "Rx",
-
-    powerType: "Spherical",
-
-    modality: "Monthly",
-
-    material: "Silicone Hydrogel",
-
-    baseCurve: 8.4,
-
-    diameter: 14.2,
-
-    hsnCode: "90013000",
-
-    tax: 18,
-
-    mrp: 2999,
-
-    sellingPrice: 2499,
-
-    discountPrice: 2299,
-
-    stock: 120,
-
-    warehouseLocation: "Delhi Warehouse",
-
-    thumbnailImage:
-      "/images/contactlens/lens1.jpg",
-
-    status: "Active",
-
-    description:
-      "Premium silicone hydrogel contact lens with superior comfort and moisture retention for extended daily wear.",
-
-    notes:
-      "Best selling monthly disposable contact lens.",
-
-    createdOn: "11/05/2026",
-
-    updatedDate: "12/05/2026",
-
-    createdBy: "Admin",
-
-    variants: [
-      {
-        sku: "SKU-CL-1001",
-
-        barcode: "8901452367001",
-
-        sphericalPower: "-2.50",
-
-        cylindricalPower: "-0.75",
-
-        axis: "180",
-
-        additional: "+1.50",
-
-        color: "Transparent",
-
-        branchPricing: [
-          {
-            location: "Delhi Store",
-
-            price: 2499,
-          },
-
-          {
-            location: "Mumbai Store",
-
-            price: 2549,
-          },
-        ],
+        sku: "RB3025-BLK",
+        barcode: "8901234567001",
+        price: 5999,
+        buyingPrice: 4200,
+        sellingPrice: 5999,
       },
     ],
   },
 
   {
     id: "2",
+    frameId: "FRM-1002",
 
-    lensId: "LENS-1002",
+    brand: "Oakley",
+    modelNumber: "OK-5512",
 
-    lensName: "Bausch Lomb Ultra",
+    rimType: "Half Rim",
+    rimShape: "Rectangle",
 
-    productCode: "CL-1002",
+    templeMaterial: "TR90",
+    frontMaterial: "Acetate",
 
-    brand: "Bausch & Lomb",
+    category: "Optical Frame",
+    gender: "Unisex",
 
-    productType: "Rx",
-
-    powerType: "Astigmatism",
-
-    modality: "Daily",
-
-    material: "Hydrogel",
-
-    baseCurve: 8.6,
-
-    diameter: 14.0,
-
-    hsnCode: "90013000",
-
+    hsnCode: "90031100",
     tax: 18,
 
-    mrp: 3699,
+    captureSerialNo: "No",
 
-    sellingPrice: 3299,
-
-    discountPrice: 3099,
-
-    stock: 60,
-
-    warehouseLocation: "Mumbai Warehouse",
-
-    thumbnailImage:
-      "/images/contactlens/lens2.jpg",
-
-    status: "Active",
-
-    description:
-      "Daily disposable toric contact lens designed for sharp and stable vision correction.",
-
-    notes:
-      "Recommended for dry eye users.",
-
-    createdOn: "10/05/2026",
-
-    updatedDate: "11/05/2026",
-
+    createdOn: "2026-05-10",
+    updatedDate: "2026-05-11",
     createdBy: "Admin",
 
-    variants: [
+    variations: [
       {
-        sku: "SKU-CL-1002",
-
-        barcode: "8901452367002",
-
-        sphericalPower: "-1.75",
-
-        cylindricalPower: "-1.25",
-
-        axis: "170",
-
-        additional: "+2.00",
-
-        color: "Light Blue",
-
-        branchPricing: [
-          {
-            location: "Mumbai Store",
-
-            price: 3299,
-          },
-
-          {
-            location: "Pune Store",
-
-            price: 3349,
-          },
-        ],
+        colorCode: "NVY",
+        size: "52-17-140",
+        frameFrontColor: "Navy Blue",
+        sku: "OK5512-NVY",
+        barcode: "8901234567002",
+        price: 4499,
+        buyingPrice: 3200,
+        sellingPrice: 4499,
       },
     ],
   },
 
   {
     id: "3",
+    frameId: "FRM-1003",
 
-    lensId: "LENS-1003",
+    brand: "Titan Eye+",
+    modelNumber: "TE-8801",
 
-    lensName: "FreshLook Color",
+    rimType: "Rimless",
+    rimShape: "Round",
 
-    productCode: "CL-1003",
+    templeMaterial: "Metal",
+    frontMaterial: "Metal",
 
-    brand: "Alcon",
+    category: "Clip-on",
+    gender: "Women",
 
-    productType: "Cosmetic",
-
-    powerType: "Progressive",
-
-    modality: "Quarterly",
-
-    material: "Hydrogel",
-
-    baseCurve: 8.5,
-
-    diameter: 14.1,
-
-    hsnCode: "90013000",
-
+    hsnCode: "90031100",
     tax: 12,
 
-    mrp: 2199,
+    captureSerialNo: "Yes",
 
-    sellingPrice: 1899,
-
-    discountPrice: 1699,
-
-    stock: 0,
-
-    warehouseLocation: "Bangalore Warehouse",
-
-    thumbnailImage:
-      "/images/contactlens/lens3.jpg",
-
-    status: "Out of Stock",
-
-    description:
-      "Colored cosmetic contact lens that enhances natural eye appearance with comfortable wear.",
-
-    notes:
-      "Currently out of stock.",
-
-    createdOn: "09/05/2026",
-
-    updatedDate: "10/05/2026",
-
+    createdOn: "2026-05-09",
+    updatedDate: "2026-05-10",
     createdBy: "Admin",
 
-    variants: [
+    variations: [
       {
-        sku: "SKU-CL-1003",
-
-        barcode: "8901452367003",
-
-        sphericalPower: "-3.00",
-
-        cylindricalPower: "-0.50",
-
-        axis: "160",
-
-        additional: "+1.25",
-
-        color: "Hazel",
-
-        branchPricing: [
-          {
-            location: "Bangalore Store",
-
-            price: 1899,
-          },
-
-          {
-            location: "Chennai Store",
-
-            price: 1949,
-          },
-        ],
+        colorCode: "GLD",
+        size: "50-18-140",
+        frameFrontColor: "Gold",
+        sku: "TE8801-GLD",
+        barcode: "8901234567003",
+        price: 3999,
+        buyingPrice: 2700,
+        sellingPrice: 3999,
       },
     ],
   },
 
   {
     id: "4",
+    frameId: "FRM-1004",
 
-    lensId: "LENS-1004",
+    brand: "Vogue",
+    modelNumber: "VG-2211",
 
-    lensName: "Air Optix Aqua",
+    rimType: "Full Rim",
+    rimShape: "Cat Eye",
 
-    productCode: "CL-1004",
+    templeMaterial: "Acetate",
+    frontMaterial: "Acetate",
 
-    brand: "Alcon",
+    category: "Sunglasses",
+    gender: "Women",
 
-    productType: "Rx",
-
-    powerType: "Spherical",
-
-    modality: "BiWeekly",
-
-    material: "Silicone Hydrogel",
-
-    baseCurve: 8.6,
-
-    diameter: 14.2,
-
-    hsnCode: "90013000",
-
+    hsnCode: "90031100",
     tax: 18,
 
-    mrp: 2899,
+    captureSerialNo: "No",
 
-    sellingPrice: 2599,
-
-    discountPrice: 2399,
-
-    stock: 85,
-
-    warehouseLocation: "Hyderabad Warehouse",
-
-    thumbnailImage:
-      "/images/contactlens/lens4.jpg",
-
-    status: "Active",
-
-    description:
-      "Breathable silicone hydrogel lens designed for exceptional all-day comfort and clarity.",
-
-    notes:
-      "Popular bi-weekly replacement lens.",
-
-    createdOn: "08/05/2026",
-
-    updatedDate: "09/05/2026",
-
+    createdOn: "2026-05-08",
+    updatedDate: "2026-05-09",
     createdBy: "Admin",
 
-    variants: [
+    variations: [
       {
-        sku: "SKU-CL-1004",
-
-        barcode: "8901452367004",
-
-        sphericalPower: "-2.00",
-
-        cylindricalPower: "-0.25",
-
-        axis: "175",
-
-        additional: "+1.00",
-
-        color: "Transparent",
-
-        branchPricing: [
-          {
-            location: "Hyderabad Store",
-
-            price: 2599,
-          },
-
-          {
-            location: "Delhi Store",
-
-            price: 2649,
-          },
-        ],
+        colorCode: "RED",
+        size: "53-17-145",
+        frameFrontColor: "Red",
+        sku: "VG2211-RED",
+        barcode: "8901234567004",
+        price: 5499,
+        buyingPrice: 3800,
+        sellingPrice: 5499,
       },
     ],
+  },
+];
+
+
+export const contactLenses: ContactLens[] = [
+  {
+    id: "1",
+    lensId: "LENS-1001",
+
+    powerType: "Spherical",
+    brand: "Johnson & Johnson",
+    modality: "Monthly",
+    productName: "Acuvue Oasys",
+
+    baseCurve: 8.4,
+    diameter: 14.2,
+    material: "Silicone Hydrogel",
+    productType: "Rx",
+
+    hsnCode: "90013000",
+    taxPercentage: 18,
+    mrp: 2999,
+
+    buyingPriceAll: 2200,
+    sellingPriceAll: 2499,
+
+    locationPricing: [
+      {
+        location: "Delhi Store",
+        buyingPrice: 2200,
+        sellingPrice: 2499,
+      },
+      {
+        location: "Mumbai Store",
+        buyingPrice: 2250,
+        sellingPrice: 2549,
+      },
+    ],
+
+    contactLensDetails: [
+      {
+        skuCode: "SKU-CL-1001",
+        barcode: "8901452367001",
+        sphericalPower: "-2.50",
+        cylindricalPower: "-0.75",
+        axis: "180",
+        additional: "+1.50",
+        colour: "Transparent",
+      },
+    ],
+
+    createdOn: "11/05/2026",
+    updatedDate: "12/05/2026",
+    createdBy: "Admin",
+  },
+
+  {
+    id: "2",
+    lensId: "LENS-1002",
+
+    powerType: "Astigmatism",
+    brand: "Bausch & Lomb",
+    modality: "Daily",
+    productName: "Bausch Lomb Ultra",
+
+    baseCurve: 8.6,
+    diameter: 14.0,
+    material: "Hydrogel",
+    productType: "Rx",
+
+    hsnCode: "90013000",
+    taxPercentage: 18,
+    mrp: 3699,
+
+    buyingPriceAll: 3000,
+    sellingPriceAll: 3299,
+
+    locationPricing: [
+      {
+        location: "Mumbai Store",
+        buyingPrice: 3000,
+        sellingPrice: 3299,
+      },
+      {
+        location: "Pune Store",
+        buyingPrice: 3050,
+        sellingPrice: 3349,
+      },
+    ],
+
+    contactLensDetails: [
+      {
+        skuCode: "SKU-CL-1002",
+        barcode: "8901452367002",
+        sphericalPower: "-1.75",
+        cylindricalPower: "-1.25",
+        axis: "170",
+        additional: "+2.00",
+        colour: "Light Blue",
+      },
+    ],
+
+    createdOn: "10/05/2026",
+    updatedDate: "11/05/2026",
+    createdBy: "Admin",
+  },
+
+  {
+    id: "3",
+    lensId: "LENS-1003",
+
+    powerType: "Progressive",
+    brand: "Alcon",
+    modality: "Quarterly",
+    productName: "FreshLook Color",
+
+    baseCurve: 8.5,
+    diameter: 14.1,
+    material: "Hydrogel",
+    productType: "Cosmetic",
+
+    hsnCode: "90013000",
+    taxPercentage: 12,
+    mrp: 2199,
+
+    buyingPriceAll: 1600,
+    sellingPriceAll: 1899,
+
+    locationPricing: [
+      {
+        location: "Bangalore Store",
+        buyingPrice: 1600,
+        sellingPrice: 1899,
+      },
+      {
+        location: "Chennai Store",
+        buyingPrice: 1650,
+        sellingPrice: 1949,
+      },
+    ],
+
+    contactLensDetails: [
+      {
+        skuCode: "SKU-CL-1003",
+        barcode: "8901452367003",
+        sphericalPower: "-3.00",
+        cylindricalPower: "-0.50",
+        axis: "160",
+        additional: "+1.25",
+        colour: "Hazel",
+      },
+    ],
+
+    createdOn: "09/05/2026",
+    updatedDate: "10/05/2026",
+    createdBy: "Admin",
+  },
+
+  {
+    id: "4",
+    lensId: "LENS-1004",
+
+    powerType: "Spherical",
+    brand: "Alcon",
+    modality: "BiWeekly",
+    productName: "Air Optix Aqua",
+
+    baseCurve: 8.6,
+    diameter: 14.2,
+    material: "Silicone Hydrogel",
+    productType: "Rx",
+
+    hsnCode: "90013000",
+    taxPercentage: 18,
+    mrp: 2899,
+
+    buyingPriceAll: 2300,
+    sellingPriceAll: 2599,
+
+    locationPricing: [
+      {
+        location: "Hyderabad Store",
+        buyingPrice: 2300,
+        sellingPrice: 2599,
+      },
+      {
+        location: "Delhi Store",
+        buyingPrice: 2350,
+        sellingPrice: 2649,
+      },
+    ],
+
+    contactLensDetails: [
+      {
+        skuCode: "SKU-CL-1004",
+        barcode: "8901452367004",
+        sphericalPower: "-2.00",
+        cylindricalPower: "-0.25",
+        axis: "175",
+        additional: "+1.00",
+        colour: "Transparent",
+      },
+    ],
+
+    createdOn: "08/05/2026",
+    updatedDate: "09/05/2026",
+    createdBy: "Admin",
   },
 ];
 export const frameVariants = [

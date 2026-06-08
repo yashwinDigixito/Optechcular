@@ -8,19 +8,24 @@ import {
 } from "@/assets/constants";
 import { frames } from "@/assets/genericdata";
 import { FrameFormValues } from "@/assets/types";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import FormSection from "@/component/common/FormSection";
-import BasicInfo from "@/component/common/FormSection/BasicInfo";
 import FrameVariationForm from "@/component/common/FormSection/FrameVariationForm";
-import ProductSpecs from "@/component/common/FormSection/ProductSpecs";
-import RimDetails from "@/component/common/FormSection/RimDetails";
-import TaxSection from "@/component/common/FormSection/TaxSection";
 import { frameValidation } from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
   Card,
+  Checkbox,
+  FormControlLabel,
   Grid,
+  MenuItem,
+  Radio,
+  TextField,
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
@@ -30,13 +35,11 @@ import * as React from "react";
 export default function EditFramePage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { colors, borderRadius } = themeConfig;
   const [step, setStep] = React.useState(1);
+  const { colors, borderRadius } = themeConfig;
 
   const { id } = React.use(params);
 
@@ -48,25 +51,17 @@ export default function EditFramePage({
     initialValues: {
       brand: frame?.brand || "",
       modelNo: frame?.modelNumber || "",
-      manufacturer: frame?.manufacturer || "",
-      gender: frame?.gender || "Unisex",
-      rimType: frame?.rimType || "Full Rim",
+      rimType: frame?.rimType || "",
       rimShape: frame?.rimShape || "",
-      lensWidth: frame?.lensWidth ?? "",
-      lensHeight: frame?.lensHeight ?? "",
-      bridgeWidth: frame?.bridgeWidth ?? "",
       templeMaterial: frame?.templeMaterial || "",
-      category: frame?.category || "Optical Frame",
-      material: frame?.material || frame?.frameMaterial || "Acetate",
-      weight: frame?.weight ?? "",
-      shelfLocation: frame?.shelfLocation || frame?.warehouseLocation || "",
+      frontMaterial: frame?.frontMaterial || "",
+      category: frame?.category || "Rx-able",
+      gender: frame?.gender || "",
       hsn: frame?.hsnCode || "",
-      tax: frame?.tax ?? "",
-      costPrice: frame?.costPrice || frame?.purchasePrice || "",
-      minStockLevel: frame?.minStockLevel || frame?.lowStockLimit || "",
+      tax: frame?.tax || "",
+      captureSerialNo: frame?.captureSerialNo || "No",
       variations: frame?.variations || [],
-      images: [],
-    },
+    } as FrameFormValues,
     enableReinitialize: true,
     validationSchema: frameValidation,
     onSubmit: (values) => {
@@ -75,7 +70,115 @@ export default function EditFramePage({
     },
   });
 
- 
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[],
+    md: number = 6
+  ) => (
+    <Grid size={{ xs: 12, md }} key={name}>
+      <TextField
+        select
+        fullWidth
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      >
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+  );
+
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    md: number = 6
+  ) => (
+    <Grid size={{ xs: 12, md }} key={name}>
+      <TextField
+        fullWidth
+        type={type}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          brand: true,
+          modelNo: true,
+          rimType: true,
+          rimShape: true,
+          templeMaterial: true,
+          frontMaterial: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).brand ||
+        (errors as any).modelNo ||
+        (errors as any).rimType ||
+        (errors as any).rimShape ||
+        (errors as any).templeMaterial ||
+        (errors as any).frontMaterial;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          category: true,
+          gender: true,
+          hsn: true,
+          tax: true,
+          captureSerialNo: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).category ||
+        (errors as any).gender ||
+        (errors as any).hsn ||
+        (errors as any).tax ||
+        (errors as any).captureSerialNo;
+
+      if (!hasError) setStep(3);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -104,7 +207,7 @@ export default function EditFramePage({
             mb: 1,
           }}
         >
-          Edit Eyewear Frame
+          Edit Frame
         </Typography>
 
         <Typography
@@ -115,8 +218,8 @@ export default function EditFramePage({
             fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Step {step} of 5 - Modify frame brand attributes, technical lab
-          dimensions, material compositions, cost margins, and variations.
+          Step {step} of 3 - Update frame master details, category information,
+          tax details, and variations.
         </Typography>
 
         <FormikProvider value={formik}>
@@ -124,46 +227,182 @@ export default function EditFramePage({
             <Grid container spacing={1}>
               {step === 1 && (
                 <FormSection
-                  title="1. Eyewear Brand Details"
-                  description="General brand attributes, manufacturer registries, and demographic target audience."
+                  title="1. Frame Details"
+                  description="Update brand, model, rim type, rim shape, and material information."
                 >
-                  <BasicInfo formik={formik} />
+                  {selectField("Brand *", "brand", [
+                    "Ray-Ban",
+                    "Oakley",
+                    "Titan",
+                  ])}
+
+                  {textField("Model No *", "modelNo")}
+
+                  {selectField("Rim Type *", "rimType", [
+                    "Full Rim",
+                    "Half Rim",
+                    "Rimless",
+                  ])}
+
+                  {selectField("Rim Shape *", "rimShape", [
+                    "Round",
+                    "Rectangle",
+                    "Square",
+                    "Aviator",
+                  ])}
+
+                  {selectField("Temple Material *", "templeMaterial", [
+                    "Metal",
+                    "Acetate",
+                    "TR90",
+                  ])}
+
+                  {selectField("Front Material *", "frontMaterial", [
+                    "Metal",
+                    "Acetate",
+                    "TR90",
+                  ])}
                 </FormSection>
               )}
 
               {step === 2 && (
                 <FormSection
-                  title="2. Optical & Rim Specifications"
-                  description="Dimensions, sizes, and shape configurations required by custom lens laboratory cutters."
+                  title="2. Category & Tax Details"
+                  description="Update category, gender, HSN code, tax, and serial number preference."
                 >
-                  <RimDetails formik={formik} />
+                  <Grid size={{ xs: 12 }}>
+                    <Typography
+                      sx={{
+                        fontSize: "13px",
+                        mb: 0.5,
+                        fontWeight: FONT_WEIGHT.SEMI_BOLD,
+                        fontFamily: FONT_FAMILY.BODY,
+                        color:
+                          formik.touched.category && formik.errors.category
+                            ? colors.error
+                            : colors.textMain,
+                      }}
+                    >
+                      Category *
+                    </Typography>
+
+                    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                      {["Optical Frame", "Sunglasses"].map((item) => (
+                        <FormControlLabel
+                          key={item}
+                          control={
+                            <Radio
+                              checked={formik.values.category === item}
+                              onChange={() =>
+                                formik.setFieldValue("category", item)
+                              }
+                              size="small"
+                            />
+                          }
+                          label={item}
+                        />
+                      ))}
+
+                      {["Rx-able", "Clip-on"].map((item) => (
+                        <FormControlLabel
+                          key={item}
+                          control={
+                            <Checkbox
+                              checked={formik.values.category === item}
+                              onChange={() =>
+                                formik.setFieldValue("category", item)
+                              }
+                              size="small"
+                            />
+                          }
+                          label={item}
+                        />
+                      ))}
+                    </Box>
+
+                    {formik.touched.category && formik.errors.category && (
+                      <Typography
+                        sx={{
+                          color: colors.error,
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          mt: 0.5,
+                        }}
+                      >
+                        {formik.errors.category}
+                      </Typography>
+                    )}
+                  </Grid>
+
+                  {selectField("Gender *", "gender", [
+                    "Men",
+                    "Women",
+                    "Unisex",
+                    "Kids",
+                  ], 3)}
+
+                  {textField("HSN Code *", "hsn", "text", 3)}
+
+                  {selectField("Tax % *", "tax", ["5", "12", "18"], 3)}
+
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        height: "100%",
+                        flexWrap: "wrap",
+                        gap: 1,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: "13px",
+                          fontWeight: FONT_WEIGHT.SEMI_BOLD,
+                          fontFamily: FONT_FAMILY.BODY,
+                        }}
+                      >
+                        Capture Serial No *
+                      </Typography>
+
+                      {["Yes", "No"].map((item) => (
+                        <FormControlLabel
+                          key={item}
+                          control={
+                            <Radio
+                              checked={formik.values.captureSerialNo === item}
+                              onChange={() =>
+                                formik.setFieldValue("captureSerialNo", item)
+                              }
+                              size="small"
+                            />
+                          }
+                          label={item}
+                        />
+                      ))}
+                    </Box>
+
+                    {formik.touched.captureSerialNo &&
+                      formik.errors.captureSerialNo && (
+                        <Typography
+                          sx={{
+                            color: colors.error,
+                            fontSize: "11px",
+                            fontWeight: 600,
+                            mt: 0.5,
+                          }}
+                        >
+                          {formik.errors.captureSerialNo}
+                        </Typography>
+                      )}
+                  </Grid>
                 </FormSection>
               )}
 
               {step === 3 && (
-                <FormSection
-                  title="3. Weight & Material Composition"
-                  description="Physical specifications, frame compounds, and stock shelf storage locator tags."
-                >
-                  <ProductSpecs formik={formik} />
-                </FormSection>
-              )}
-
-              {step === 4 && (
-                <FormSection
-                  title="4. Tax & Financial Audit Specs"
-                  description="Compliance HSN tracking codes, VAT/tax zones, purchasing cost lines, and safety stock reorder triggers."
-                >
-                  <TaxSection formik={formik} />
-                </FormSection>
-              )}
-
-              {step === 5 && (
-               
-                  <Grid size={{ xs: 12 }}>
-                    <FrameVariationForm formik={formik} />
-                  </Grid>
-               
+                <Grid size={{ xs: 12 }}>
+                  <FrameVariationForm formik={formik} />
+                </Grid>
               )}
 
               {formik.submitCount > 0 && !formik.isValid && (
@@ -199,18 +438,20 @@ export default function EditFramePage({
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
-                  {step < 5 ? (
+                  {step < 3 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -218,9 +459,10 @@ export default function EditFramePage({
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/frames")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>
@@ -230,7 +472,7 @@ export default function EditFramePage({
                         variant="contained"
                         sx={primaryButtonSx}
                       >
-                        Update Frame Record
+                        Update Frame Master
                       </Button>
                     </Box>
                   )}

@@ -1,21 +1,27 @@
 import {
-    Avatar,
-    Box,
-    Button,
-    Card,
-    Container,
-    Stack,
-    Typography
+  Avatar,
+  Box,
+  Card,
+  Container,
+  Stack,
+  Typography,
 } from "@mui/material";
-import Link from "next/link";
 
-import { FONT_FAMILY, FONT_SIZE, FONT_WEIGHT, themeConfig } from "@/assets/constants";
+import {
+  FONT_FAMILY,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  themeConfig,
+} from "@/assets/constants";
 import { contactLenses } from "@/assets/genericdata";
-import StatusChip from "@/component/common/StatusChip";
-import { DataNotFound, getFadeInStyle, IconLine, InfoLine, SideCard } from "@/component/common/ViewPage";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  DataNotFound,
+  getFadeInStyle,
+  IconLine,
+  InfoLine,
+  SideCard,
+} from "@/component/common/ViewPage";
 import ColorLensOutlinedIcon from "@mui/icons-material/ColorLensOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import RemoveRedEyeOutlinedIcon from "@mui/icons-material/RemoveRedEyeOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -24,206 +30,258 @@ import { formatDate } from "@/assets/utils";
 import BackButton from "@/component/common/BackButton";
 
 export default async function ContactLensViewPage({
-    params,
+  params,
 }: {
-    params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>;
 }) {
-    const { id } = await params;
-    const lens = contactLenses.find((item) => item.id === id);
+  const { id } = await params;
+  const lens = contactLenses.find((item) => item.id === id);
 
-    const { colors, borderRadius } = themeConfig;
+  const { colors, borderRadius } = themeConfig;
 
-    if (!lens) {
-        return (
-            <DataNotFound message="Contact lens record not found" />
-        );
-    }
+  if (!lens) {
+    return <DataNotFound message="Contact lens record not found" />;
+  }
 
-    return (
-        <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
-            {/* Navigation Header */}
-            <BackButton
-                       href="/products/contact-lens"
-                       fadeInStyle={getFadeInStyle(0.1)}
-                     />
+  const firstContactLensDetail = lens.contactLensDetails?.[0];
+  const firstLocationPricing = lens.locationPricing?.[0];
 
-            <Container maxWidth="xl" sx={{ py: 1 }}>
-                {/* Header Section */}
-                <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
-                    <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                        <Typography
-                            sx={{
-                                fontSize: FONT_SIZE.PAGE_HEADING,
-                                fontWeight: FONT_WEIGHT.BOLD,
-                                fontFamily: FONT_FAMILY.HEADING,
-                                color: colors.primary,
-                            }}
-                        >
-                            Contact Lens: {lens.lensName}
-                        </Typography>
+  return (
+    <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
+      <BackButton
+        href="/products/contact-lens"
+        fadeInStyle={getFadeInStyle(0.1)}
+      />
 
-                        <StatusChip status={lens.status} />
-                    </Stack>
-                    <Typography 
-                        sx={{ 
-                            mt: 1, 
-                            color: colors.textSecondary, 
-                         fontSize: FONT_SIZE.BODY,
-                            fontFamily: FONT_FAMILY.SUB_HEADING,
-                            fontWeight: FONT_WEIGHT.BOLD
-                        }}
-                    >
-                        Created On: {(formatDate(lens.createdOn))}
-                    </Typography>
-                </Box>
+      <Container maxWidth="xl" sx={{ py: 1 }}>
+        <Box sx={{ mb: 4, ...getFadeInStyle(0.2) }}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: "center", flexWrap: "wrap" }}
+          >
+            <Typography
+              sx={{
+                fontSize: FONT_SIZE.PAGE_HEADING,
+                fontWeight: FONT_WEIGHT.BOLD,
+                fontFamily: FONT_FAMILY.HEADING,
+                color: colors.primary,
+              }}
+            >
+              Contact Lens: {lens.productName}
+            </Typography>
+          </Stack>
 
-                {/* Main Content Layout */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        gap: 3,
-                        alignItems: "flex-start",
-                        flexDirection: { xs: "column", lg: "row" },
-                    }}
-                >
-                    {/* Left Section - Main Details */}
-                    <Box sx={{ width: { xs: "100%", lg: "60%" }, ...getFadeInStyle(0.3) }}>
-                        <Stack spacing={3}>
-                            <SideCard title="Product Information">
-                                <InfoLine label="Lens ID" value={lens.lensId} />
-                                <InfoLine label="Product Code" value={lens.productCode} />
-                                <InfoLine label="Brand Name" value={lens.brand} />
-                                <InfoLine label="Product Type" value={lens.productType} />
-                                <InfoLine label="Modality" value={lens.modality} />
-                                <InfoLine label="Material" value={lens.material} />
-                            </SideCard>
-
-                            <SideCard title="Technical Specifications">
-                                <InfoLine label="Power Type" value={lens.powerType} />
-                                <InfoLine label="Base Curve" value={lens.baseCurve} />
-                                <InfoLine label="Diameter" value={lens.diameter} />
-                               
-                                <InfoLine label="Spherical Power" value={lens.variants?.[0]?.sphericalPower} />
-                                <InfoLine label="Cylindrical Power" value={lens.variants?.[0]?.cylindricalPower} />
-                                <InfoLine label="Axis" value={lens.variants?.[0]?.axis} />
-                                <InfoLine label="Additional Power" value={lens.variants?.[0]?.additional} />
-                            </SideCard>
-
-                            <SideCard title="Pricing & Tax Details">
-                                <InfoLine label="MRP" value={`₹${lens.mrp}`} />
-                                <InfoLine label="Selling Price" value={`₹${lens.sellingPrice}`} />
-                                <InfoLine label="Discount Price" value={`₹${lens.discountPrice}`} />
-                              
-                                <InfoLine label="Applicable Tax" value={`${lens.tax}%`} />
-                                <InfoLine label="HSN Code" value={lens.hsnCode} />
-                            </SideCard>
-
-                            <SideCard title="Description">
-                                <Typography 
-                                    sx={{ 
-                                        color: colors.textMain, 
-                                        fontSize: FONT_SIZE.BODY, 
-                                        fontFamily: FONT_FAMILY.BODY,
-                                        lineHeight: 1.7 
-                                    }}
-                                >
-                                    {lens.description || "No detailed description available for this contact lens."}
-                                </Typography>
-                            </SideCard>
-                        </Stack>
-                    </Box>
-
-                    {/* Right Section - Sticky Sidebar */}
-                    <Box 
-                        sx={{ 
-                            width: { xs: "100%", lg: "40%" },
-                            position: { lg: "sticky" },
-                            top: 24,
-                            alignSelf: "flex-start",
-                            ...getFadeInStyle(0.4)
-                        }}
-                    >
-                        <Stack spacing={3}>
-                            {/* Visual Profile Card */}
-                            <Card
-                                sx={{
-                                    p: 3,
-                                    borderRadius: borderRadius.large,
-                                    boxShadow: "none",
-                                    border: `1px solid ${colors.border}`,
-                                    bgcolor: colors.white,
-                                    textAlign: "center",
-                                    transition: "transform 0.3s ease",
-                                    "&:hover": { transform: "scale(1.02)" }
-                                }}
-                            >
-                                <Avatar
-                                    src={lens.thumbnailImage}
-                                    variant="rounded"
-                                    sx={{
-                                        width: 100,
-                                        height: 100,
-                                        mx: "auto",
-                                        mb: 2,
-                                        borderRadius: borderRadius.large,
-                                        bgcolor: colors.bgLight,
-                                        border: `1px solid ${colors.border}`,
-                                    }}
-                                />
-                                <Typography 
-                                    sx={{ 
-                                        fontSize: FONT_SIZE.SECTION_HEADING, 
-                                        fontWeight: FONT_WEIGHT.BOLD, 
-                                        fontFamily: FONT_FAMILY.HEADING,
-                                        color: colors.textMain 
-                                    }}
-                                >
-                                    {lens.brand}
-                                </Typography>
-                                <Typography 
-                                    sx={{ 
-                                        color: colors.textSecondary, 
-                                        fontSize: FONT_SIZE.SMALL, 
-                                        fontFamily: FONT_FAMILY.BODY,
-                                        mt: 0.5 
-                                    }}
-                                >
-                                    {lens.lensName} • {lens.modality}
-                                </Typography>
-                            </Card>
-
-                            <SideCard title="Quick Summary">
-                                <IconLine icon={<VisibilityOutlinedIcon sx={{ color: colors.primary }} />} text={`Power: ${lens.powerType}`} />
-                                <IconLine icon={<RemoveRedEyeOutlinedIcon sx={{ color: colors.primary }} />} text={`Base Curve: ${lens.baseCurve}`} />
-                                <IconLine icon={<ColorLensOutlinedIcon sx={{ color: colors.primary }} />} text={`Lens Color: ${lens.variants?.[0]?.color}`} />
-                                <IconLine icon={<Inventory2OutlinedIcon sx={{ color: colors.primary }} />} text={`Stock: ${lens.stock} units`} />
-                                <IconLine icon={<PaymentsOutlinedIcon sx={{ color: colors.primary }} />} text={`Current Price: ₹${lens.sellingPrice}`} />
-                            </SideCard>
-
-                            <SideCard title="Warehouse & Logistics">
-                                <IconLine icon={<WarehouseOutlinedIcon sx={{ color: colors.primary }} />} text={`Location: ${lens.warehouseLocation}`} />
-                                <InfoLine label="SKU Code" value={lens.variants?.[0]?.sku} />
-                                <InfoLine label="Barcode" value={lens.variants?.[0]?.barcode} />
-                            </SideCard>
-
-                           {lens.notes && lens.notes.trim() !== "" && (
-                                <SideCard title="Special Notes">
-                                    <Typography 
-                                        sx={{ 
-                                            color: colors.textSecondary, 
-                                            fontSize: FONT_SIZE.SMALL, 
-                                            fontFamily: FONT_FAMILY.BODY,
-                                            lineHeight: 1.6 
-                                        }}
-                                    >
-                                        {lens.notes}
-                                    </Typography>
-                                </SideCard>
-                            )}
-                        </Stack>
-                    </Box>
-                </Box>
-            </Container>
+          <Typography
+            sx={{
+              mt: 1,
+              color: colors.textSecondary,
+              fontSize: FONT_SIZE.BODY,
+              fontFamily: FONT_FAMILY.SUB_HEADING,
+              fontWeight: FONT_WEIGHT.BOLD,
+            }}
+          >
+            Created On: {formatDate(lens.createdOn)}
+          </Typography>
         </Box>
-    );
+
+        <Box
+          sx={{
+            display: "flex",
+            gap: 3,
+            alignItems: "flex-start",
+            flexDirection: { xs: "column", lg: "row" },
+          }}
+        >
+          <Box sx={{ width: { xs: "100%", lg: "60%" }, ...getFadeInStyle(0.3) }}>
+            <Stack spacing={3}>
+              <SideCard title="Product Information">
+                <InfoLine label="Lens ID" value={lens.lensId} />
+                <InfoLine label="Product Name" value={lens.productName} />
+                <InfoLine label="Brand Name" value={lens.brand} />
+                <InfoLine label="Product Type" value={lens.productType} />
+                <InfoLine label="Power Type" value={lens.powerType} />
+                <InfoLine label="Modality" value={lens.modality} />
+                <InfoLine label="Material" value={lens.material} />
+              </SideCard>
+
+              <SideCard title="Technical Specifications">
+                <InfoLine label="Base Curve" value={lens.baseCurve} />
+                <InfoLine label="Diameter" value={lens.diameter} />
+                <InfoLine
+                  label="Spherical Power"
+                  value={firstContactLensDetail?.sphericalPower}
+                />
+                <InfoLine
+                  label="Cylindrical Power"
+                  value={firstContactLensDetail?.cylindricalPower}
+                />
+                <InfoLine label="Axis" value={firstContactLensDetail?.axis} />
+                <InfoLine
+                  label="Additional Power"
+                  value={firstContactLensDetail?.additional}
+                />
+                <InfoLine label="Colour" value={firstContactLensDetail?.colour} />
+              </SideCard>
+
+              <SideCard title="Pricing & Tax Details">
+                <InfoLine label="MRP" value={`₹${lens.mrp || 0}`} />
+                <InfoLine
+                  label="Buying Price"
+                  value={`₹${lens.buyingPriceAll || 0}`}
+                />
+                <InfoLine
+                  label="Selling Price"
+                  value={`₹${lens.sellingPriceAll || 0}`}
+                />
+                <InfoLine
+                  label="Applicable Tax"
+                  value={`${lens.taxPercentage || 0}%`}
+                />
+                <InfoLine label="HSN Code" value={lens.hsnCode} />
+              </SideCard>
+
+              <SideCard title="Location Based Pricing">
+                <InfoLine
+                  label="Location"
+                  value={firstLocationPricing?.location}
+                />
+                <InfoLine
+                  label="Buying Price"
+                  value={`₹${firstLocationPricing?.buyingPrice || 0}`}
+                />
+                <InfoLine
+                  label="Selling Price"
+                  value={`₹${firstLocationPricing?.sellingPrice || 0}`}
+                />
+              </SideCard>
+            </Stack>
+          </Box>
+
+          <Box
+            sx={{
+              width: { xs: "100%", lg: "40%" },
+              position: { lg: "sticky" },
+              top: 24,
+              alignSelf: "flex-start",
+              ...getFadeInStyle(0.4),
+            }}
+          >
+            <Stack spacing={3}>
+              <Card
+                sx={{
+                  p: 3,
+                  borderRadius: borderRadius.large,
+                  boxShadow: "none",
+                  border: `1px solid ${colors.border}`,
+                  bgcolor: colors.white,
+                  textAlign: "center",
+                  transition: "transform 0.3s ease",
+                  "&:hover": { transform: "scale(1.02)" },
+                }}
+              >
+                <Avatar
+                  variant="rounded"
+                  sx={{
+                    width: 100,
+                    height: 100,
+                    mx: "auto",
+                    mb: 2,
+                    borderRadius: borderRadius.large,
+                    bgcolor: colors.bgLight,
+                    border: `1px solid ${colors.border}`,
+                  }}
+                />
+
+                <Typography
+                  sx={{
+                    fontSize: FONT_SIZE.SECTION_HEADING,
+                    fontWeight: FONT_WEIGHT.BOLD,
+                    fontFamily: FONT_FAMILY.HEADING,
+                    color: colors.textMain,
+                  }}
+                >
+                  {lens.brand}
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: colors.textSecondary,
+                    fontSize: FONT_SIZE.SMALL,
+                    fontFamily: FONT_FAMILY.BODY,
+                    mt: 0.5,
+                  }}
+                >
+                  {lens.productName} • {lens.modality}
+                </Typography>
+              </Card>
+
+              <SideCard title="Quick Summary">
+                <IconLine
+                  icon={<VisibilityOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`Power Type: ${lens.powerType || "-"}`}
+                />
+                <IconLine
+                  icon={<RemoveRedEyeOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`Base Curve: ${lens.baseCurve || "-"}`}
+                />
+                <IconLine
+                  icon={<ColorLensOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`Lens Colour: ${firstContactLensDetail?.colour || "-"}`}
+                />
+                <IconLine
+                  icon={<PaymentsOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`MRP: ₹${lens.mrp || 0}`}
+                />
+                <IconLine
+                  icon={<PaymentsOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`Selling Price: ₹${lens.sellingPriceAll || 0}`}
+                />
+              </SideCard>
+
+              <SideCard title="Contact Lens Details">
+                <InfoLine
+                  label="SKU Code"
+                  value={firstContactLensDetail?.skuCode}
+                />
+                <InfoLine
+                  label="Barcode"
+                  value={firstContactLensDetail?.barcode}
+                />
+                <InfoLine
+                  label="Spherical Power"
+                  value={firstContactLensDetail?.sphericalPower}
+                />
+                <InfoLine
+                  label="Cylindrical Power"
+                  value={firstContactLensDetail?.cylindricalPower}
+                />
+                <InfoLine label="Axis" value={firstContactLensDetail?.axis} />
+                <InfoLine
+                  label="Additional"
+                  value={firstContactLensDetail?.additional}
+                />
+                <InfoLine label="Colour" value={firstContactLensDetail?.colour} />
+              </SideCard>
+
+              <SideCard title="Location & Pricing">
+                <IconLine
+                  icon={<WarehouseOutlinedIcon sx={{ color: colors.primary }} />}
+                  text={`Location: ${firstLocationPricing?.location || "-"}`}
+                />
+                <InfoLine
+                  label="Buying Price"
+                  value={`₹${firstLocationPricing?.buyingPrice || 0}`}
+                />
+                <InfoLine
+                  label="Selling Price"
+                  value={`₹${firstLocationPricing?.sellingPrice || 0}`}
+                />
+              </SideCard>
+            </Stack>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
+  );
 }

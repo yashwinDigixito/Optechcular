@@ -19,11 +19,14 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { orderSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   order: {
@@ -70,7 +73,6 @@ interface Props {
 export default function EditOrderForm({ order }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-
   const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
@@ -113,14 +115,14 @@ export default function EditOrderForm({ order }: Props) {
       notes: order.notes || "",
     },
     enableReinitialize: true,
-      validationSchema:orderSchema,
+    validationSchema: orderSchema,
     onSubmit: (values) => {
       console.log("Updated Order:", values);
       router.push("/orders");
     },
   });
 
-  
+
   const textField = (
     label: string,
     name: string,
@@ -136,6 +138,7 @@ export default function EditOrderForm({ order }: Props) {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
+        sx={fieldSx}
         slotProps={
           type === "date"
             ? {
@@ -145,16 +148,169 @@ export default function EditOrderForm({ order }: Props) {
               }
             : undefined
         }
-        error={
-          (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
-        }
-        helperText={
+        error={Boolean(
           (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
         }
       />
     </Grid>
   );
+
+  const multilineField = (label: string, name: string) => (
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={3}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        slotProps={{
+          inputLabel: {
+            shrink: true,
+          },
+        }}
+        error={Boolean(
+          (formik.touched as any)[name] && (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          orderNo: true,
+          customerName: true,
+          email: true,
+          phone: true,
+          salesPerson: true,
+          orderSource: true,
+          orderDate: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).orderNo ||
+        (errors as any).customerName ||
+        (errors as any).email ||
+        (errors as any).phone ||
+        (errors as any).salesPerson ||
+        (errors as any).orderSource ||
+        (errors as any).orderDate;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          productType: true,
+          category: true,
+          brand: true,
+          brandGroup: true,
+          material: true,
+          rimShape: true,
+          productName: true,
+          productSku: true,
+          productVariant: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).productType ||
+        (errors as any).category ||
+        (errors as any).brand ||
+        (errors as any).brandGroup ||
+        (errors as any).material ||
+        (errors as any).rimShape ||
+        (errors as any).productName ||
+        (errors as any).productSku ||
+        (errors as any).productVariant;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          quantity: true,
+          productPrice: true,
+          subtotal: true,
+          discount: true,
+          tax: true,
+          shippingCharge: true,
+          totalAmount: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).quantity ||
+        (errors as any).productPrice ||
+        (errors as any).subtotal ||
+        (errors as any).discount ||
+        (errors as any).tax ||
+        (errors as any).shippingCharge ||
+        (errors as any).totalAmount;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          paymentStatus: true,
+          paymentMethod: true,
+          transactionId: true,
+          paidAmount: true,
+          paymentDue: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).paymentStatus ||
+        (errors as any).paymentMethod ||
+        (errors as any).transactionId ||
+        (errors as any).paidAmount ||
+        (errors as any).paymentDue;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          status: true,
+          deliveryStatus: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).status || (errors as any).deliveryStatus;
+
+      if (!hasError) setStep(6);
+    }
+  };
 
   return (
     <Box
@@ -211,9 +367,9 @@ export default function EditOrderForm({ order }: Props) {
                   {textField("Customer Name *", "customerName")}
                   {textField("Email *", "email", "email")}
                   {textField("Phone *", "phone")}
-                  {textField("Sales Person", "salesPerson")}
-                  {textField("Order Source", "orderSource")}
-                  {textField("Order Date", "orderDate", "date")}
+                  {textField("Sales Person *", "salesPerson")}
+                  {textField("Order Source *", "orderSource")}
+                  {textField("Order Date *", "orderDate", "date")}
                 </FormSection>
               )}
 
@@ -230,7 +386,7 @@ export default function EditOrderForm({ order }: Props) {
                   {textField("Rim Shape *", "rimShape")}
                   {textField("Product Name *", "productName")}
                   {textField("Product SKU *", "productSku")}
-                  {textField("Product Variant", "productVariant")}
+                  {textField("Product Variant *", "productVariant")}
                 </FormSection>
               )}
 
@@ -241,11 +397,16 @@ export default function EditOrderForm({ order }: Props) {
                 >
                   {textField("Quantity *", "quantity", "number", 4)}
                   {textField("Product Price *", "productPrice", "number", 4)}
-                  {textField("Subtotal", "subtotal", "number", 4)}
-                  {textField("Discount", "discount", "number", 4)}
-                  {textField("Tax", "tax", "number", 4)}
-                  {textField("Shipping Charge", "shippingCharge", "number", 4)}
-                  {textField("Total Amount", "totalAmount", "number", 4)}
+                  {textField("Subtotal *", "subtotal", "number", 4)}
+                  {textField("Discount *", "discount", "number", 4)}
+                  {textField("Tax *", "tax", "number", 4)}
+                  {textField(
+                    "Shipping Charge *",
+                    "shippingCharge",
+                    "number",
+                    4
+                  )}
+                  {textField("Total Amount *", "totalAmount", "number", 4)}
                 </FormSection>
               )}
 
@@ -255,10 +416,10 @@ export default function EditOrderForm({ order }: Props) {
                   description="Update payment status, method, transaction ID, paid amount, and payment due."
                 >
                   {textField("Payment Status *", "paymentStatus")}
-                  {textField("Payment Method", "paymentMethod")}
-                  {textField("Transaction ID", "transactionId")}
-                  {textField("Paid Amount", "paidAmount", "number")}
-                  {textField("Payment Due", "paymentDue", "number")}
+                  {textField("Payment Method *", "paymentMethod")}
+                  {textField("Transaction ID *", "transactionId")}
+                  {textField("Paid Amount *", "paidAmount", "number")}
+                  {textField("Payment Due *", "paymentDue", "number")}
                 </FormSection>
               )}
 
@@ -277,49 +438,17 @@ export default function EditOrderForm({ order }: Props) {
                   title="6. Shipping Details"
                   description="Update shipping partner, tracking number, delivery date, and addresses."
                 >
-                  {textField("Shipping Partner", "shippingPartner")}
-                  {textField("Tracking No", "trackingNo")}
+                  {textField("Shipping Partner *", "shippingPartner")}
+                  {textField("Tracking No *", "trackingNo")}
                   {textField(
-                    "Estimated Delivery Date",
+                    "Estimated Delivery Date *",
                     "estimatedDeliveryDate",
                     "date"
                   )}
 
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Shipping Address"
-                      name="shippingAddress"
-                      value={formik.values.shippingAddress}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Billing Address"
-                      name="billingAddress"
-                      value={formik.values.billingAddress}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
+                  {multilineField("Shipping Address *", "shippingAddress")}
+                  {multilineField("Billing Address *", "billingAddress")}
+                  {multilineField("Notes *", "notes")}
                 </FormSection>
               )}
 
@@ -360,7 +489,7 @@ export default function EditOrderForm({ order }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -369,7 +498,7 @@ export default function EditOrderForm({ order }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -380,7 +509,7 @@ export default function EditOrderForm({ order }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/orders")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

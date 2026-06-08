@@ -139,6 +139,14 @@ export default function GRNTable({
     setPage(0);
   };
 
+  const formatAmount = (value: number | string) => {
+  const numberValue = Number(value || 0);
+
+  return new Intl.NumberFormat("en-IN", {
+    maximumFractionDigits: 2,
+  }).format(numberValue);
+};
+
   return (
     <Box>
       <CommonTable
@@ -238,7 +246,7 @@ export default function GRNTable({
                     color: "#0F172A",
                   }}
                 >
-                  ₹ {total.toLocaleString()}
+                  ₹ {formatAmount(total)}
                 </Typography>
               );
 

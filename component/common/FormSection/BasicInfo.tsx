@@ -39,20 +39,6 @@ export default function BasicInfo({ formik }: Props) {
 
       <Grid size={{ xs: 12, md: 6 }}>
         <TextField
-          fullWidth
-          label="Manufacturer / Supplier"
-          name="manufacturer"
-          value={formik.values.manufacturer}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={formik.touched.manufacturer && Boolean(formik.errors.manufacturer)}
-          helperText={formik.touched.manufacturer && formik.errors.manufacturer}
-          placeholder="e.g. Luxottica India"
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, md: 6 }}>
-        <TextField
           select
           fullWidth
           label="Target Demographic"

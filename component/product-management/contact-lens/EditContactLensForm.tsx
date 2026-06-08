@@ -8,10 +8,14 @@ import {
 } from "@/assets/constants";
 import { contactLenses } from "@/assets/genericdata";
 import { ContactLens } from "@/assets/types";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
 import ContactLensVariants from "@/component/common/FormSection/ContactLensVariants";
 import { contactLensValidation } from "@/component/common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import {
   Box,
   Button,
@@ -21,45 +25,66 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { FormikProvider, useFormik } from "formik";
+import { FormikProvider, getIn, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 export default function EditContactLensPage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { colors, borderRadius } = themeConfig;
   const [step, setStep] = React.useState(1);
+  const { colors, borderRadius } = themeConfig;
 
   const { id } = React.use(params);
 
   const lens = React.useMemo(() => {
     return contactLenses.find((item) => item.id === id);
   }, [id]);
+  const handleDownloadTemplate = () => {
+  const link = document.createElement("a");
+  link.href = "/templates/contact-lens-template.xlsx";
+  link.download = "contact-lens-template.xlsx";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 
   const formik = useFormik<ContactLens>({
     initialValues: {
-      productCode: lens?.productCode || "",
-      lensName: lens?.lensName || "",
+      powerType: lens?.powerType || "",
       brand: lens?.brand || "",
-      productType: lens?.productType || "Rx",
-      powerType: lens?.powerType || "Spherical",
-      modality: lens?.modality || "Monthly",
-      material: lens?.material || "",
+      modality: lens?.modality || "",
+      productName: lens?.productName || "",
       baseCurve: lens?.baseCurve || "",
       diameter: lens?.diameter || "",
+      material: lens?.material || "",
+      productType: lens?.productType || "",
       hsnCode: lens?.hsnCode || "",
-      tax: lens?.tax || "",
+      taxPercentage: lens?.taxPercentage || "",
       mrp: lens?.mrp || "",
-      sellingPrice: lens?.sellingPrice || "",
-      stock: lens?.stock || "",
-      status: lens?.status || "Active",
-      variants: lens?.variants || [],
+      buyingPriceAll: lens?.buyingPriceAll || "",
+      sellingPriceAll: lens?.sellingPriceAll || "",
+      locationPricing: lens?.locationPricing || [
+        {
+          location: "Noida120",
+          buyingPrice: "",
+          sellingPrice: "",
+        },
+      ],
+      contactLensDetails: lens?.contactLensDetails || [
+        {
+          skuCode: "",
+          barcode: "",
+          sphericalPower: "",
+          cylindricalPower: "",
+          axis: "",
+          additional: "",
+          colour: "",
+        },
+      ],
     },
     enableReinitialize: true,
     validationSchema: contactLensValidation,
@@ -69,7 +94,74 @@ export default function EditContactLensPage({
     },
   });
 
-  
+  const errorText = (name: string) =>
+    (formik.touched as any)[name] ? (formik.errors as any)[name] : "";
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          powerType: true,
+          brand: true,
+          modality: true,
+          productName: true,
+          baseCurve: true,
+          diameter: true,
+          material: true,
+          productType: true,
+          hsnCode: true,
+          taxPercentage: true,
+          mrp: true,
+        },
+        true
+      );
+
+      const hasError =
+        errors.powerType ||
+        errors.brand ||
+        errors.modality ||
+        errors.productName ||
+        errors.baseCurve ||
+        errors.diameter ||
+        errors.material ||
+        errors.productType ||
+        errors.hsnCode ||
+        errors.taxPercentage ||
+        errors.mrp;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          buyingPriceAll: true,
+          sellingPriceAll: true,
+          locationPricing: formik.values.locationPricing.map(() => ({
+            location: true,
+            buyingPrice: true,
+            sellingPrice: true,
+          })),
+        },
+        true
+      );
+
+      const hasError =
+        errors.buyingPriceAll ||
+        errors.sellingPriceAll ||
+        errors.locationPricing;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      setStep(4);
+    }
+  };
 
   return (
     <Box
@@ -110,8 +202,8 @@ export default function EditContactLensPage({
             fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Step {step} of 4 - Modify contact lens specifications, technical fit
-          curves, pricing parameters, and variants.
+          Step {step} of 4 - Update contact lens details, pricing, import
+          details, and variants.
         </Typography>
 
         <FormikProvider value={formik}>
@@ -119,10 +211,10 @@ export default function EditContactLensPage({
             <Grid container spacing={1}>
               {step === 1 && (
                 <FormSection
-                  title="1. Contact Lens Brand & Modality Specs"
-                  description="Power configuration style, modality lifespan classifications, and unique manufacturer codes."
+                  title="1. Contact Lens Information"
+                  description="Update power type, brand, modality, product details, tax, and MRP."
                 >
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <TextField
                       select
                       fullWidth
@@ -131,13 +223,11 @@ export default function EditContactLensPage({
                       value={formik.values.powerType}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.powerType &&
-                        Boolean(formik.errors.powerType)
-                      }
-                      helperText={
+                      error={Boolean(
                         formik.touched.powerType && formik.errors.powerType
-                      }
+                      )}
+                      helperText={errorText("powerType")}
+                      sx={fieldSx}
                     >
                       <MenuItem value="Spherical">Spherical</MenuItem>
                       <MenuItem value="Astigmatism">Astigmatism</MenuItem>
@@ -145,35 +235,41 @@ export default function EditContactLensPage({
                     </TextField>
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <TextField
+                      select
                       fullWidth
-                      label="Select Brand *"
+                      label="Brand *"
                       name="brand"
                       value={formik.values.brand}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={formik.touched.brand && Boolean(formik.errors.brand)}
-                      helperText={formik.touched.brand && formik.errors.brand}
-                    />
+                      error={Boolean(formik.touched.brand && formik.errors.brand)}
+                      helperText={errorText("brand")}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="Johnson & Johnson">
+                        Johnson & Johnson
+                      </MenuItem>
+                      <MenuItem value="Bausch & Lomb">Bausch & Lomb</MenuItem>
+                      <MenuItem value="Alcon">Alcon</MenuItem>
+                    </TextField>
                   </Grid>
 
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <TextField
                       select
                       fullWidth
-                      label="Select Modality *"
+                      label="Modality *"
                       name="modality"
                       value={formik.values.modality}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.modality &&
-                        Boolean(formik.errors.modality)
-                      }
-                      helperText={
+                      error={Boolean(
                         formik.touched.modality && formik.errors.modality
-                      }
+                      )}
+                      helperText={errorText("modality")}
+                      sx={fieldSx}
                     >
                       <MenuItem value="Daily">Daily</MenuItem>
                       <MenuItem value="BiWeekly">BiWeekly</MenuItem>
@@ -186,36 +282,148 @@ export default function EditContactLensPage({
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      label="Product Code *"
-                      name="productCode"
-                      value={formik.values.productCode}
+                      label="Product Name *"
+                      name="productName"
+                      placeholder="Enter Product Name"
+                      value={formik.values.productName}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.productCode &&
-                        Boolean(formik.errors.productCode)
-                      }
-                      helperText={
-                        formik.touched.productCode && formik.errors.productCode
-                      }
+                      error={Boolean(
+                        formik.touched.productName && formik.errors.productName
+                      )}
+                      helperText={errorText("productName")}
+                      sx={fieldSx}
                     />
                   </Grid>
 
-                  <Grid size={{ xs: 12 }}>
+                  <Grid size={{ xs: 12, md: 3 }}>
                     <TextField
                       fullWidth
-                      label="Product Name *"
-                      name="lensName"
-                      value={formik.values.lensName}
+                      label="Base Curve *"
+                      name="baseCurve"
+                      placeholder="Enter Base Curve"
+                      value={formik.values.baseCurve}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.lensName &&
-                        Boolean(formik.errors.lensName)
-                      }
-                      helperText={
-                        formik.touched.lensName && formik.errors.lensName
-                      }
+                      error={Boolean(
+                        formik.touched.baseCurve && formik.errors.baseCurve
+                      )}
+                      helperText={errorText("baseCurve")}
+                      sx={fieldSx}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <TextField
+                      fullWidth
+                      label="Diameter *"
+                      name="diameter"
+                      placeholder="Enter Diameter"
+                      value={formik.values.diameter}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(
+                        formik.touched.diameter && formik.errors.diameter
+                      )}
+                      helperText={errorText("diameter")}
+                      sx={fieldSx}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Material *"
+                      name="material"
+                      value={formik.values.material}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(
+                        formik.touched.material && formik.errors.material
+                      )}
+                      helperText={errorText("material")}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="Hydrogel">Hydrogel</MenuItem>
+                      <MenuItem value="Silicone Hydrogel">
+                        Silicone Hydrogel
+                      </MenuItem>
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Product Type *"
+                      name="productType"
+                      value={formik.values.productType}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(
+                        formik.touched.productType && formik.errors.productType
+                      )}
+                      helperText={errorText("productType")}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="Rx">Rx</MenuItem>
+                      <MenuItem value="Stock">Stock</MenuItem>
+                      <MenuItem value="Cosmetic">Cosmetic</MenuItem>
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <TextField
+                      fullWidth
+                      label="HSN Code *"
+                      name="hsnCode"
+                      placeholder="Enter HSN Code"
+                      value={formik.values.hsnCode}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(
+                        formik.touched.hsnCode && formik.errors.hsnCode
+                      )}
+                      helperText={errorText("hsnCode")}
+                      sx={fieldSx}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Tax Percentage *"
+                      name="taxPercentage"
+                      value={formik.values.taxPercentage}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(
+                        formik.touched.taxPercentage &&
+                          formik.errors.taxPercentage
+                      )}
+                      helperText={errorText("taxPercentage")}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value={5}>5%</MenuItem>
+                      <MenuItem value={12}>12%</MenuItem>
+                      <MenuItem value={18}>18%</MenuItem>
+                    </TextField>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <TextField
+                      fullWidth
+                      label="MRP *"
+                      name="mrp"
+                      placeholder="Enter MRP"
+                      value={formik.values.mrp}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={Boolean(formik.touched.mrp && formik.errors.mrp)}
+                      helperText={errorText("mrp")}
+                      sx={fieldSx}
                     />
                   </Grid>
                 </FormSection>
@@ -223,166 +431,230 @@ export default function EditContactLensPage({
 
               {step === 2 && (
                 <FormSection
-                  title="2. Technical & Material Parameters"
-                  description="Technical dimensional attributes and polymer composition tags for laboratory fittings."
+                  title="2. Location-Based Pricing"
+                  description="Update buying and selling prices for all locations."
                 >
-                  <Grid size={{ xs: 12, md: 3 }}>
-                    <TextField
-                      fullWidth
-                      label="Base Curve (BC) *"
-                      name="baseCurve"
-                      value={formik.values.baseCurve}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.baseCurve &&
-                        Boolean(formik.errors.baseCurve)
-                      }
-                      helperText={
-                        formik.touched.baseCurve && formik.errors.baseCurve
-                      }
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, md: 3 }}>
-                    <TextField
-                      fullWidth
-                      label="Diameter (DIA) *"
-                      name="diameter"
-                      value={formik.values.diameter}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.diameter &&
-                        Boolean(formik.errors.diameter)
-                      }
-                      helperText={
-                        formik.touched.diameter && formik.errors.diameter
-                      }
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, md: 3 }}>
-                    <TextField
-                      fullWidth
-                      label="Select Material *"
-                      name="material"
-                      value={formik.values.material}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.material &&
-                        Boolean(formik.errors.material)
-                      }
-                      helperText={
-                        formik.touched.material && formik.errors.material
-                      }
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, md: 3 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Select Product Type *"
-                      name="productType"
-                      value={formik.values.productType}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.productType &&
-                        Boolean(formik.errors.productType)
-                      }
-                      helperText={
-                        formik.touched.productType && formik.errors.productType
-                      }
+                  <Grid size={{ xs: 12 }}>
+                    <Box
+                      sx={{
+                        p: 2,
+                        background: "#EEF6FF",
+                        borderRadius: "10px",
+                        mb: 2,
+                      }}
                     >
-                      <MenuItem value="Rx">Rx (Prescription)</MenuItem>
-                      <MenuItem value="Stock">Stock (Over Counter)</MenuItem>
-                    </TextField>
+                     <Grid container spacing={2} sx={{ alignItems: "center" }}>
+  <Grid size={{ xs: 12, md: 4 }}>
+    <TextField
+      fullWidth
+      label="₹ Apply Buying Price To All"
+      name="buyingPriceAll"
+      placeholder="0.00"
+      value={formik.values.buyingPriceAll}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      error={Boolean(
+        formik.touched.buyingPriceAll && formik.errors.buyingPriceAll
+      )}
+      helperText={errorText("buyingPriceAll")}
+      sx={fieldSx}
+    />
+  </Grid>
+
+  <Grid size={{ xs: 12, md: 2 }}>
+    <Button
+      variant="contained"
+      fullWidth
+      sx={{
+        ...primaryButtonSx,
+        minWidth: "130px",
+        height: "52px",
+      }}
+    >
+      Apply
+    </Button>
+  </Grid>
+
+  <Grid size={{ xs: 12, md: 4 }}>
+    <TextField
+      fullWidth
+      label="₹ Apply Selling Price To All"
+      name="sellingPriceAll"
+      placeholder="0.00"
+      value={formik.values.sellingPriceAll}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      error={Boolean(
+        formik.touched.sellingPriceAll && formik.errors.sellingPriceAll
+      )}
+      helperText={errorText("sellingPriceAll")}
+      sx={fieldSx}
+    />
+  </Grid>
+
+  <Grid size={{ xs: 12, md: 2 }}>
+    <Button
+      variant="contained"
+      fullWidth
+      sx={{
+        ...primaryButtonSx,
+        minWidth: "130px",
+        height: "52px",
+      }}
+    >
+      Apply
+    </Button>
+  </Grid>
+</Grid>
+                    </Box>
+
+                    <Box
+                      sx={{
+                        border: "1px solid #E5E7EB",
+                        borderRadius: "10px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <Grid
+                        container
+                        sx={{
+                          background: "#F8FAFC",
+                          p: 1.5,
+                          fontWeight: 700,
+                          fontSize: 12,
+                        }}
+                      >
+                        <Grid size={{ xs: 4 }}>LOCATION</Grid>
+                        <Grid size={{ xs: 4 }}>BUYING PRICE</Grid>
+                        <Grid size={{ xs: 4 }}>SELLING PRICE</Grid>
+                      </Grid>
+
+                      {formik.values.locationPricing.map((item, index) => (
+                        <Grid
+                          container
+                          spacing={2}
+                          key={index}
+                          sx={{ p: 1.5, alignItems: "center" }}
+                        >
+                          <Grid size={{ xs: 12, md: 4 }}>
+                            <Typography sx={{ fontWeight: 600 }}>
+                              {item.location || "Noida120"}
+                            </Typography>
+                          </Grid>
+
+                          <Grid size={{ xs: 12, md: 4 }}>
+                            <TextField
+                              fullWidth
+                              name={`locationPricing.${index}.buyingPrice`}
+                              value={item.buyingPrice}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                              placeholder="₹ 0.00"
+                              error={Boolean(
+                                getIn(
+                                  formik.touched,
+                                  `locationPricing.${index}.buyingPrice`
+                                ) &&
+                                  getIn(
+                                    formik.errors,
+                                    `locationPricing.${index}.buyingPrice`
+                                  )
+                              )}
+                              helperText={
+                                getIn(
+                                  formik.touched,
+                                  `locationPricing.${index}.buyingPrice`
+                                )
+                                  ? getIn(
+                                      formik.errors,
+                                      `locationPricing.${index}.buyingPrice`
+                                    )
+                                  : ""
+                              }
+                              sx={fieldSx}
+                            />
+                          </Grid>
+
+                          <Grid size={{ xs: 12, md: 4 }}>
+                            <TextField
+                              fullWidth
+                              name={`locationPricing.${index}.sellingPrice`}
+                              value={item.sellingPrice}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                              placeholder="₹ 0.00"
+                              error={Boolean(
+                                getIn(
+                                  formik.touched,
+                                  `locationPricing.${index}.sellingPrice`
+                                ) &&
+                                  getIn(
+                                    formik.errors,
+                                    `locationPricing.${index}.sellingPrice`
+                                  )
+                              )}
+                              helperText={
+                                getIn(
+                                  formik.touched,
+                                  `locationPricing.${index}.sellingPrice`
+                                )
+                                  ? getIn(
+                                      formik.errors,
+                                      `locationPricing.${index}.sellingPrice`
+                                    )
+                                  : ""
+                              }
+                              sx={fieldSx}
+                            />
+                          </Grid>
+                        </Grid>
+                      ))}
+                    </Box>
                   </Grid>
                 </FormSection>
               )}
 
               {step === 3 && (
                 <FormSection
-                  title="3. Financial Compliance & MRP Limits"
-                  description="Government audit HSN codes, tax percentages, and retail price guidelines."
+                  title="3. Import Details From Excel"
+                  description="Upload an Excel file to automatically fill the form data or add details manually below."
                 >
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="HSN Code *"
-                      name="hsnCode"
-                      value={formik.values.hsnCode}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.hsnCode &&
-                        Boolean(formik.errors.hsnCode)
-                      }
-                      helperText={
-                        formik.touched.hsnCode && formik.errors.hsnCode
-                      }
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="Tax Rate % *"
-                      name="tax"
-                      value={formik.values.tax}
-                      onChange={(e) => {
-                        const val = e.target.value;
-
-                        if (val === "") {
-                          formik.setFieldValue("tax", "");
-                          return;
-                        }
-
-                        if (!isNaN(Number(val))) {
-                          formik.setFieldValue("tax", Number(val));
-                        }
+                  <Grid size={{ xs: 12 }}>
+                    <Box
+                      sx={{
+                        p: 2,
+                        border: "1px solid #E5E7EB",
+                        borderRadius: "10px",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 2,
                       }}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.tax && Boolean(formik.errors.tax)}
-                      helperText={formik.touched.tax && formik.errors.tax}
-                    />
-                  </Grid>
+                    >
+                      <Box>
+                        <Typography sx={{ fontWeight: 700, fontSize: 13 }}>
+                          Need a template?
+                        </Typography>
 
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="Max Retail Price MRP (₹) *"
-                      name="mrp"
-                      value={formik.values.mrp}
-                      onChange={(e) => {
-                        const val = e.target.value;
+                        <Typography sx={{ color: "#64748B", fontSize: 12 }}>
+                          Download our Excel template to ensure proper
+                          formatting.
+                        </Typography>
+                      </Box>
 
-                        if (val === "") {
-                          formik.setFieldValue("mrp", "");
-                          return;
-                        }
-
-                        if (!isNaN(Number(val))) {
-                          formik.setFieldValue("mrp", Number(val));
-                        }
-                      }}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.mrp && Boolean(formik.errors.mrp)}
-                      helperText={formik.touched.mrp && formik.errors.mrp}
-                    />
+                      <Button onClick={handleDownloadTemplate} variant="outlined">
+                        Download Template
+                      </Button>
+                    </Box>
                   </Grid>
                 </FormSection>
               )}
 
               {step === 4 && (
-               
-                  <Grid size={{ xs: 12 }}>
-                    <ContactLensVariants formik={formik} />
-                  </Grid>
-              
+                <Grid size={{ xs: 12 }}>
+                  <ContactLensVariants formik={formik} />
+                </Grid>
               )}
 
               {formik.submitCount > 0 && !formik.isValid && (
@@ -403,9 +675,7 @@ export default function EditContactLensPage({
                         fontFamily: FONT_FAMILY.BODY,
                       }}
                     >
-                      Please review the highlighted red sections above. Make
-                      sure all variants have SPH powers, SKUs, and unique
-                      barcodes.
+                      Please review the highlighted red sections above.
                     </Typography>
                   </Box>
                 </Grid>
@@ -420,18 +690,20 @@ export default function EditContactLensPage({
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 4 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -439,9 +711,10 @@ export default function EditContactLensPage({
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/contact-lens")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

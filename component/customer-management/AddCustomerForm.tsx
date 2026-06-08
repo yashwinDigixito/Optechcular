@@ -17,13 +17,16 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import BackButton, { primaryButtonSx } from "../common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "../common/BackButton";
 import { CustomerSchema } from "../common/FormSection/validations";
-
-
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 export default function AddCustomerForm() {
   const router = useRouter();
@@ -64,7 +67,7 @@ export default function AddCustomerForm() {
       updatedDate: "",
       createdBy: "Admin",
     },
-    validationSchema:{CustomerSchema},
+    validationSchema: CustomerSchema,
     onSubmit: (values) => {
       const payload = {
         ...values,
@@ -80,8 +83,7 @@ export default function AddCustomerForm() {
     },
   });
 
- 
-
+  
   const textField = (
     label: string,
     name: string,
@@ -97,20 +99,145 @@ export default function AddCustomerForm() {
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
-      slotProps={type === "date" ? { inputLabel: { shrink: true } } : undefined}
-      error={(formik.touched as any)[name] && Boolean((formik.errors as any)[name])}
-      helperText={(formik.touched as any)[name] && (formik.errors as any)[name]}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
     />
   );
 
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          id: true,
+          customerId: true,
+          customerName: true,
+          fullName: true,
+          customerType: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).id ||
+        (errors as any).customerId ||
+        (errors as any).customerName ||
+        (errors as any).fullName ||
+        (errors as any).customerType ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          email: true,
+          phone: true,
+          alternatePhone: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).email ||
+        (errors as any).phone ||
+        (errors as any).alternatePhone;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          addressLine1: true,
+          addressLine2: true,
+          address: true,
+          city: true,
+          state: true,
+          country: true,
+          postalCode: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).addressLine1 ||
+        (errors as any).addressLine2 ||
+        (errors as any).address ||
+        (errors as any).city ||
+        (errors as any).state ||
+        (errors as any).country ||
+        (errors as any).postalCode;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          salesPerson: true,
+          customerGroup: true,
+          totalOrders: true,
+          totalRevenue: true,
+          lastOrderDate: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).salesPerson ||
+        (errors as any).customerGroup ||
+        (errors as any).totalOrders ||
+        (errors as any).totalRevenue ||
+        (errors as any).lastOrderDate;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          paymentMethod: true,
+          outstandingAmount: true,
+          creditLimit: true,
+          gstNumber: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).paymentMethod ||
+        (errors as any).outstandingAmount ||
+        (errors as any).creditLimit ||
+        (errors as any).gstNumber;
+
+      if (!hasError) setStep(6);
+    }
+  };
+
   return (
-    <Box
-      sx={{
-        px: 3,
-        background: colors.bgLight,
-        minHeight: "100vh",
-      }}
-    >
+    <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
       <BackButton href="/customers" />
 
       <Card
@@ -159,30 +286,15 @@ export default function AddCustomerForm() {
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField(
-                      "Customer ID *",
-                      "customerId",
-                      "text",
-                      "e.g. CUS-1001"
-                    )}
+                    {textField("Customer ID *", "customerId", "text", "e.g. CUS-1001")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField(
-                      "Customer Name *",
-                      "customerName",
-                      "text",
-                      "e.g. Rahul Sharma"
-                    )}
+                    {textField("Customer Name *", "customerName", "text", "e.g. Rahul Sharma")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField(
-                      "Full Name *",
-                      "fullName",
-                      "text",
-                      "e.g. Rahul Sharma"
-                    )}
+                    {textField("Full Name *", "fullName", "text", "e.g. Rahul Sharma")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
@@ -194,13 +306,15 @@ export default function AddCustomerForm() {
                       value={formik.values.customerType}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
+                      sx={fieldSx}
+                      error={Boolean(
                         formik.touched.customerType &&
-                        Boolean(formik.errors.customerType)
-                      }
+                          formik.errors.customerType
+                      )}
                       helperText={
-                        formik.touched.customerType &&
-                        formik.errors.customerType
+                        formik.touched.customerType
+                          ? formik.errors.customerType
+                          : ""
                       }
                     >
                       <MenuItem value="Individual">Individual</MenuItem>
@@ -218,10 +332,13 @@ export default function AddCustomerForm() {
                       value={formik.values.status}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status && Boolean(formik.errors.status)
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.status && formik.errors.status
+                      )}
+                      helperText={
+                        formik.touched.status ? formik.errors.status : ""
                       }
-                      helperText={formik.touched.status && formik.errors.status}
                     >
                       <MenuItem value="Active">Active</MenuItem>
                       <MenuItem value="Inactive">Inactive</MenuItem>
@@ -321,11 +438,7 @@ export default function AddCustomerForm() {
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    {textField(
-                      "Outstanding Amount",
-                      "outstandingAmount",
-                      "number"
-                    )}
+                    {textField("Outstanding Amount", "outstandingAmount", "number")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
@@ -372,6 +485,19 @@ export default function AddCustomerForm() {
                       name="notes"
                       value={formik.values.notes}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      slotProps={{
+                        inputLabel: {
+                          shrink: true,
+                        },
+                      }}
+                      error={Boolean(
+                        formik.touched.notes && formik.errors.notes
+                      )}
+                      helperText={
+                        formik.touched.notes ? formik.errors.notes : ""
+                      }
                     />
                   </Grid>
                 </FormSection>
@@ -410,18 +536,20 @@ export default function AddCustomerForm() {
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 6 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -429,9 +557,10 @@ export default function AddCustomerForm() {
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/customers")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

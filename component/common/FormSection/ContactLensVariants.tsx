@@ -1,23 +1,13 @@
 "use client";
 
-import {
-  FONT_FAMILY,
-  FONT_SIZE,
-  FONT_WEIGHT,
-  themeConfig,
-} from "@/assets/constants";
-
-import { ContactLens, ContactLensVariant } from "@/assets/types";
+import { ContactLens } from "@/assets/types";
 import AddIcon from "@mui/icons-material/Add";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import CloseIcon from "@mui/icons-material/Close";
 
-
 import {
   Box,
   Button,
-  Card,
-  Divider,
   Grid,
   IconButton,
   InputAdornment,
@@ -26,23 +16,47 @@ import {
   Typography,
 } from "@mui/material";
 
-import {
-  FieldArray,
-  FormikErrors,
-  FormikProps,
-  FormikTouched,
-} from "formik";
-
-import FormSection from "../FormSection";
-import { primaryButtonSx } from "../BackButton";
+import { FieldArray, FormikProps, getIn } from "formik";
 
 type Props = {
   formik: FormikProps<ContactLens>;
 };
 
-export default function ContactLensVariants({ formik }: Props) {
-  const { colors, borderRadius } = themeConfig;
+type ContactLensDetail = ContactLens["contactLensDetails"][number];
 
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    height: 42,
+    borderRadius: "8px",
+    backgroundColor: "#fff",
+    fontSize: "13px",
+
+    "& input": {
+      fontWeight: 600,
+      color: "#111827",
+    },
+  },
+
+  "& .MuiSelect-select": {
+    fontWeight: 600,
+    color: "#111827",
+  },
+
+  "& .MuiOutlinedInput-root.Mui-error fieldset": {
+    borderWidth: "1.5px",
+    borderColor: "#DC2626",
+  },
+
+  "& .MuiFormHelperText-root": {
+    marginLeft: 0,
+    marginTop: "4px",
+    fontSize: "11px",
+    fontWeight: 600,
+    color: "#DC2626",
+  },
+};
+
+export default function ContactLensVariants({ formik }: Props) {
   const generateEANBarcode = () => {
     let result = "890";
 
@@ -60,12 +74,6 @@ export default function ContactLensVariants({ formik }: Props) {
 
     return result + checkDigit;
   };
-
-  const defaultBranchPricing = [
-    { location: "Mumbai Flagship Store", price: "" as const },
-    { location: "Delhi CP Store", price: "" as const },
-    { location: "Bangalore Warehouse Hub", price: "" as const },
-  ];
 
   const sphericalPowers: string[] = [];
 
@@ -112,359 +120,308 @@ export default function ContactLensVariants({ formik }: Props) {
     "Amethyst Violet",
   ];
 
- 
+  const getFieldError = (index: number, field: string) => {
+    const touched = getIn(
+      formik.touched,
+      `contactLensDetails.${index}.${field}`
+    );
+
+    const error = getIn(
+      formik.errors,
+      `contactLensDetails.${index}.${field}`
+    );
+
+    return {
+      error: Boolean(touched && error),
+      helperText: touched && error ? error : "",
+    };
+  };
+
+  const textField = (
+    index: number,
+    item: ContactLensDetail,
+    field: keyof ContactLensDetail,
+    placeholder: string
+  ) => {
+    const fieldError = getFieldError(index, field as string);
+
+    return (
+      <TextField
+        fullWidth
+        name={`contactLensDetails.${index}.${field}`}
+        value={item[field] || ""}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        placeholder={placeholder}
+        error={fieldError.error}
+        helperText={fieldError.helperText}
+        sx={fieldSx}
+      />
+    );
+  };
+
+  const selectField = (
+    index: number,
+    item: ContactLensDetail,
+    field: keyof ContactLensDetail,
+    options: string[],
+    defaultValue: string
+  ) => {
+    const fieldError = getFieldError(index, field as string);
+
+    return (
+      <TextField
+        select
+        fullWidth
+        name={`contactLensDetails.${index}.${field}`}
+        value={item[field] || defaultValue}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        error={fieldError.error}
+        helperText={fieldError.helperText}
+        sx={fieldSx}
+      >
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    );
+  };
 
   return (
-    <FieldArray name="variants">
+    <FieldArray name="contactLensDetails">
       {({ push, remove }) => (
-        <FormSection
-          title="4. Contact Lens Power & Color Variations"
-          description="Manage lens power combinations, tint colors and outlet pricing variations."
-        >
-          {(formik.values.variants || []).map(
-            (v: ContactLensVariant, index) => {
-              const errorsArray = formik.errors.variants;
-              const touchedArray = formik.touched.variants;
+        <Box>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 2,
+              flexWrap: "wrap",
+              gap: 2,
+            }}
+          >
+            <Typography sx={{ fontSize: 18, fontWeight: 700 }}>
+              Contact Lens Details
+            </Typography>
 
-              const vErrors = Array.isArray(errorsArray)
-                ? (errorsArray[index] as FormikErrors<ContactLensVariant>)
-                : undefined;
-
-              const vTouched = Array.isArray(touchedArray)
-                ? (touchedArray[index] as FormikTouched<ContactLensVariant>)
-                : undefined;
-
-              return (
-                <Grid size={{ xs: 12 }} key={index}>
-                  <Card
-                    sx={{
-                      p: 3,
-                      border: `1px solid ${colors.border}`,
-                      borderRadius: borderRadius.large,
-                      background: colors.white,
-                      boxShadow: "none",
-                      mb: 3,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        mb: 3,
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontWeight: FONT_WEIGHT.BOLD,
-                          fontSize: FONT_SIZE.BODY,
-                          fontFamily: FONT_FAMILY.HEADING,
-                          color: colors.textMain,
-                        }}
-                      >
-                        Variant : {index + 1}
-                      </Typography>
-
-                      <IconButton
-                        type="button"
-                        onClick={() => remove(index)}
-                        sx={{
-                          color: colors.error,
-
-                          "&:hover": {
-                            bgcolor: colors.errorBg,
-                          },
-                        }}
-                      >
-                        <CloseIcon sx={{ fontSize: 18 }} />
-                      </IconButton>
-                    </Box>
-
-                    <Grid container spacing={2}>
-                      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                        <TextField
-                          fullWidth
-                          label="Barcoded SKU *"
-                          value={v.sku}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.sku`,
-                              e.target.value
-                            )
-                          }
-                          onBlur={formik.handleBlur}
-                          name={`variants.${index}.sku`}
-                          error={Boolean(vTouched?.sku && vErrors?.sku)}
-                          helperText={vTouched?.sku && vErrors?.sku}
-                          placeholder="e.g. CL-BAUSCH-PLN-01"
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                        <TextField
-                          fullWidth
-                          label="Barcode Identifier *"
-                          value={v.barcode}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.barcode`,
-                              e.target.value
-                            )
-                          }
-                          onBlur={formik.handleBlur}
-                          name={`variants.${index}.barcode`}
-                          error={Boolean(vTouched?.barcode && vErrors?.barcode)}
-                          helperText={vTouched?.barcode && vErrors?.barcode}
-                          placeholder="EAN-13"
-                          slotProps={{
-                            input: {
-                              endAdornment: (
-                                <InputAdornment position="end">
-                                  <Button
-                                    type="button"
-                                    variant="text"
-                                    onClick={() =>
-                                      formik.setFieldValue(
-                                        `variants.${index}.barcode`,
-                                        generateEANBarcode()
-                                      )
-                                    }
-                                    startIcon={<AutoFixHighIcon />}
-                                    size="small"
-                                    sx={{
-                                      textTransform: "none",
-                                      fontWeight: FONT_WEIGHT.BOLD,
-                                      fontFamily: FONT_FAMILY.BUTTON,
-                                      color: colors.primary,
-                                    }}
-                                  >
-                                    Generate
-                                  </Button>
-                                </InputAdornment>
-                              ),
-                            },
-                          }}
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          label="Spherical (SPH) *"
-                          value={v.sphericalPower}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.sphericalPower`,
-                              e.target.value
-                            )
-                          }
-                          onBlur={formik.handleBlur}
-                          name={`variants.${index}.sphericalPower`}
-                          error={Boolean(
-                            vTouched?.sphericalPower &&
-                              vErrors?.sphericalPower
-                          )}
-                          helperText={
-                            vTouched?.sphericalPower &&
-                            vErrors?.sphericalPower
-                          }
-                        >
-                          {sphericalPowers.map((pow) => (
-                            <MenuItem key={pow} value={pow}>
-                              {pow}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          label="Cylindrical (CYL)"
-                          value={v.cylindricalPower || "0.00"}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.cylindricalPower`,
-                              e.target.value
-                            )
-                          }
-                        >
-                          {cylindricalPowers.map((pow) => (
-                            <MenuItem key={pow} value={pow}>
-                              {pow}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          label="Axis (AX)"
-                          value={v.axis || "N/A"}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.axis`,
-                              e.target.value
-                            )
-                          }
-                        >
-                          {axisValues.map((ax) => (
-                            <MenuItem key={ax} value={ax}>
-                              {ax}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          label="ADD Power (Additional)"
-                          value={v.additional || "N/A"}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.additional`,
-                              e.target.value
-                            )
-                          }
-                        >
-                          {addPowers.map((add) => (
-                            <MenuItem key={add} value={add}>
-                              {add}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          label="Lens Color/Tint *"
-                          value={v.color || "Clear"}
-                          onChange={(e) =>
-                            formik.setFieldValue(
-                              `variants.${index}.color`,
-                              e.target.value
-                            )
-                          }
-                          onBlur={formik.handleBlur}
-                          name={`variants.${index}.color`}
-                          error={Boolean(vTouched?.color && vErrors?.color)}
-                          helperText={vTouched?.color && vErrors?.color}
-                        >
-                          {clColors.map((col) => (
-                            <MenuItem key={col} value={col}>
-                              {col}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </Grid>
-
-                      <Grid size={{ xs: 12, sm: 12, md: 4 }}>
-                        <TextField
-                          fullWidth
-                          label="Retail Price SRP (₹) *"
-                          value={formik.values.mrp}
-                          disabled
-                          placeholder="Defined at main product level"
-                          helperText="Controlled by the main MRP financial limit."
-                        />
-                      </Grid>
-
-                      <Grid size={{ xs: 12 }}>
-                        <Divider sx={{ my: 1.5 }} />
-
-                        <Typography
-                          sx={{
-                            fontWeight: FONT_WEIGHT.BOLD,
-                            fontSize: "13px",
-                            fontFamily: FONT_FAMILY.BODY,
-                            color: colors.textSecondary,
-                            mb: 2,
-                          }}
-                        >
-                          Location-Based Outlet Pricing Matrix (INR)
-                        </Typography>
-
-                        <Grid container spacing={2}>
-                          {(v.branchPricing || defaultBranchPricing).map(
-                            (
-                              bp: {
-                                location: string;
-                                price: number | "";
-                              },
-                              bpIdx: number
-                            ) => (
-                              <Grid size={{ xs: 12, sm: 4 }} key={bpIdx}>
-                                <TextField
-                                  fullWidth
-                                  label={`${bp.location} Price`}
-                                  value={bp.price || ""}
-                                  type="number"
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-
-                                    formik.setFieldValue(
-                                      `variants.${index}.branchPricing.${bpIdx}.price`,
-                                      val === "" ? "" : Number(val)
-                                    );
-                                  }}
-                                  placeholder={`MRP limit: ₹${
-                                    formik.values.mrp || "N/A"
-                                  }`}
-                                />
-                              </Grid>
-                            )
-                          )}
-                        </Grid>
-                      </Grid>
-                    </Grid>
-                  </Card>
-                </Grid>
-              );
-            }
-          )}
-
-          <Grid size={{ xs: 12 }}>
-            <Box
+            <Button
+              type="button"
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() =>
+                push({
+                  skuCode: "",
+                  barcode: "",
+                  sphericalPower: "Plano (0.00)",
+                  cylindricalPower: "0.00",
+                  axis: "N/A",
+                  additional: "N/A",
+                  colour: "Clear",
+                })
+              }
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 1,
+                height: 40,
+                borderRadius: "8px",
+                textTransform: "none",
+                fontWeight: 700,
               }}
             >
-              <Button
-                type="button"
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={() =>
-                  push({
-                    sku: "",
-                    barcode: "",
-                    sphericalPower: "Plano (0.00)",
-                    cylindricalPower: "0.00",
-                    axis: "N/A",
-                    additional: "N/A",
-                    color: "Clear",
-                    branchPricing: [...defaultBranchPricing],
-                  })
-                }
+              Add CL Details
+            </Button>
+          </Box>
+
+          <Box
+          
+  sx={{
+    border: "1px solid #E5E7EB",
+    borderRadius: "10px",
+    overflowX: "auto",
+    overflowY: "hidden",
+
+    "&::-webkit-scrollbar": {
+      height: "6px",
+    },
+
+    "&::-webkit-scrollbar-track": {
+      background: "#F1F5F9",
+      borderRadius: "999px",
+    },
+
+    "&::-webkit-scrollbar-thumb": {
+      background: "#CBD5E1",
+      borderRadius: "999px",
+    },
+
+    "&::-webkit-scrollbar-thumb:hover": {
+      background: "#94A3B8",
+    },
+  }}
+>
+    
+            <Box sx={{ minWidth: "1250px" }}>
+              <Grid
+                container
                 sx={{
-                  ...primaryButtonSx,
-                  minWidth: 220,
+                  background: "#EAF3FF",
+                  p: 1.5,
+                  fontWeight: 700,
+                  fontSize: 12,
+                  color: "#475569",
+                  textTransform: "uppercase",
                 }}
               >
-                Add Another Variant
-              </Button>
+                <Grid size={{ xs: 0.7 }} sx={{ textAlign: "center" }}>
+                  S.NO
+                </Grid>
+                <Grid size={{ xs: 1.5 }} sx={{ textAlign: "center" }}>
+                  SKU CODE
+                </Grid>
+                <Grid size={{ xs: 2 }} sx={{ textAlign: "center" }}>
+                  BARCODE
+                </Grid>
+                <Grid size={{ xs: 1.8 }} sx={{ textAlign: "center" }}>
+                  SPHERICAL POWER
+                </Grid>
+                <Grid size={{ xs: 1.8 }} sx={{ textAlign: "center" }}>
+                  CYLINDRICAL POWER
+                </Grid>
+                <Grid size={{ xs: 1 }} sx={{ textAlign: "center" }}>
+                  AXIS
+                </Grid>
+                <Grid size={{ xs: 1.2 }} sx={{ textAlign: "center" }}>
+                  ADDITIONAL
+                </Grid>
+                <Grid size={{ xs: 1.3 }} sx={{ textAlign: "center" }}>
+                  COLOUR
+                </Grid>
+                <Grid size={{ xs: 0.7 }} sx={{ textAlign: "center" }}>
+                  ACTION
+                </Grid>
+              </Grid>
+
+              {(formik.values.contactLensDetails || []).length === 0 && (
+                <Box
+                  sx={{
+                    textAlign: "center",
+                    py: 3,
+                    color: "#64748B",
+                    fontSize: 13,
+                    borderTop: "1px solid #E5E7EB",
+                  }}
+                >
+                  No contact lens details available
+                </Box>
+              )}
+
+              {(formik.values.contactLensDetails || []).map(
+                (item: ContactLensDetail, index) => (
+                  <Grid
+                    container
+                    spacing={1}
+                    key={index}
+                    sx={{
+                      p: 1.5,
+                      alignItems: "flex-start",
+                      borderTop: "1px solid #E5E7EB",
+                    }}
+                  >
+                    <Grid size={{ xs: 0.7 }}>
+                      <Typography sx={{ pt: 1.2, pl: 3, fontWeight: 600 }}>
+                        {index + 1}
+                      </Typography>
+                    </Grid>
+
+                    <Grid size={{ xs: 1.5 }}>
+                      {textField(index, item, "skuCode", "SKU Code")}
+                    </Grid>
+
+                    <Grid size={{ xs: 2 }}>
+                      <TextField
+                        fullWidth
+                        name={`contactLensDetails.${index}.barcode`}
+                        value={item.barcode || ""}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        placeholder="Barcode"
+                        error={getFieldError(index, "barcode").error}
+                        helperText={getFieldError(index, "barcode").helperText}
+                        sx={fieldSx}
+                        slotProps={{
+                          input: {
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                <IconButton
+                                  size="small"
+                                  onClick={() =>
+                                    formik.setFieldValue(
+                                      `contactLensDetails.${index}.barcode`,
+                                      generateEANBarcode()
+                                    )
+                                  }
+                                >
+                                  <AutoFixHighIcon sx={{ fontSize: 18 }} />
+                                </IconButton>
+                              </InputAdornment>
+                            ),
+                          },
+                        }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 1.8 }}>
+                      {selectField(
+                        index,
+                        item,
+                        "sphericalPower",
+                        sphericalPowers,
+                        "Plano (0.00)"
+                      )}
+                    </Grid>
+
+                    <Grid size={{ xs: 1.8 }}>
+                      {selectField(
+                        index,
+                        item,
+                        "cylindricalPower",
+                        cylindricalPowers,
+                        "0.00"
+                      )}
+                    </Grid>
+
+                    <Grid size={{ xs: 1 }}>
+                      {selectField(index, item, "axis", axisValues, "N/A")}
+                    </Grid>
+
+                    <Grid size={{ xs: 1.2 }}>
+                      {selectField(index, item, "additional", addPowers, "N/A")}
+                    </Grid>
+
+                    <Grid size={{ xs: 1.3 }}>
+                      {selectField(index, item, "colour", clColors, "Clear")}
+                    </Grid>
+
+                    <Grid size={{ xs: 0.7 }}>
+                      <IconButton
+                        onClick={() => remove(index)}
+                        disabled={formik.values.contactLensDetails.length === 1}
+                        sx={{
+                          mt: 0.5,
+                          color: "#DC2626",
+                        }}
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </Grid>
+                  </Grid>
+                )
+              )}
             </Box>
-          </Grid>
-        </FormSection>
+          </Box>
+        </Box>
       )}
     </FieldArray>
   );

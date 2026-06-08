@@ -40,35 +40,7 @@ export default function TaxSection({ formik }: Props) {
         />
       </Grid>
 
-      <Grid size={{ xs: 12, md: 6 }}>
-        <TextField
-          fullWidth
-          type="number"
-          label="Purchase Cost Price (₹)"
-          name="costPrice"
-          value={formik.values.costPrice}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={formik.touched.costPrice && Boolean(formik.errors.costPrice)}
-          helperText={formik.touched.costPrice && formik.errors.costPrice}
-          placeholder="e.g. 1200"
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, md: 6 }}>
-        <TextField
-          fullWidth
-          type="number"
-          label="Minimum Safety Stock (Low alert)"
-          name="minStockLevel"
-          value={formik.values.minStockLevel}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={formik.touched.minStockLevel && Boolean(formik.errors.minStockLevel)}
-          helperText={formik.touched.minStockLevel && formik.errors.minStockLevel}
-          placeholder="e.g. 5"
-        />
-      </Grid>
+      
     </>
   );
 }

@@ -6,16 +6,13 @@ import {
   FONT_WEIGHT,
   themeConfig,
 } from "@/assets/constants";
-
-import {
-  brandGroups,
-} from "@/assets/genericdata";
-
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
-
+import { brandGroups } from "@/assets/genericdata";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
 import { brandGroupSchema } from "@/component/common/FormSection/validations";
-
 import {
   Box,
   Button,
@@ -25,19 +22,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
-import {
-  FormikProvider,
-  useFormik,
-} from "formik";
-
-import {
-  useRouter,
-} from "next/navigation";
-
+import { FormikProvider, useFormik } from "formik";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
+import { useRouter } from "next/navigation";
 import * as React from "react";
-
-import * as yup from "yup";
 
 const groupTypes = [
   "Premium Brand Group",
@@ -52,194 +40,229 @@ const parentCategories = [
   "Accessories",
 ];
 
-const priorityLevels = [
-  "High",
-  "Medium",
-  "Low",
-];
-
-
+const priorityLevels = ["High", "Medium", "Low"];
 
 export default function EditBrandGroupPage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
+  const router = useRouter();
+  const { colors, borderRadius } = themeConfig;
+  const [step, setStep] = React.useState(1);
 
-  const router =
-    useRouter();
+  const { id } = React.use(params);
 
-  const {
-    colors,
-    borderRadius,
-  } = themeConfig;
+  const group = React.useMemo(() => {
+    return brandGroups.find((item) => item.id === id);
+  }, [id]);
 
-  const [step, setStep] =
-    React.useState(1);
+  const formik = useFormik({
+    initialValues: {
+      groupId: group?.groupId || "",
+      groupName: group?.groupName || "",
+      groupType: group?.groupType || "",
+      status: group?.status || "Active",
+      description: group?.description || "",
+      parentCategory: group?.parentCategory || "",
+      priorityLevel: group?.priorityLevel || "Medium",
+      displayOrder: group?.displayOrder || 1,
+      totalBrands: group?.totalBrands || 0,
+      activeBrands: group?.activeBrands || 0,
+      totalProducts: group?.totalProducts || 0,
+      revenueContribution: group?.revenueContribution || 0,
+      managerName: group?.managerName || "",
+      managerEmail: group?.managerEmail || "",
+      managerPhone: group?.managerPhone || "",
+      notes: group?.notes || "",
+      createdOn: group?.createdOn || "",
+      updatedDate: new Date().toISOString().split("T")[0],
+      createdBy: group?.createdBy || "",
+    },
+    enableReinitialize: true,
+    validationSchema: brandGroupSchema,
+    onSubmit: (values) => {
+      console.log("Updated Brand Group:", values);
+      router.push("/products/brand-groups");
+    },
+  });
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text"
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
 
-  const { id } =
-    React.use(params);
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
 
-  const group =
-    React.useMemo(
-      () => {
-        return brandGroups.find(
-          (item) =>
-            item.id === id
-        );
-      },
-      [id]
-    );
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <TextField
+      select
+      fullWidth
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
 
-  const formik =
-    useFormik({
-      initialValues: {
-        groupId:
-          group?.groupId ||
-          "",
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
 
-        groupName:
-          group?.groupName ||
-          "",
+    if (step === 1) {
+      formik.setTouched(
+        {
+          groupId: true,
+          groupName: true,
+          groupType: true,
+          parentCategory: true,
+          priorityLevel: true,
+          status: true,
+          description: true,
+        },
+        true
+      );
 
-        groupType:
-          group?.groupType ||
-          "",
+      const hasError =
+        (errors as any).groupId ||
+        (errors as any).groupName ||
+        (errors as any).groupType ||
+        (errors as any).parentCategory ||
+        (errors as any).priorityLevel ||
+        (errors as any).status ||
+        (errors as any).description;
 
-        status:
-          group?.status ||
-          "Active",
+      if (!hasError) setStep(2);
+      return;
+    }
 
-        description:
-          group?.description ||
-          "",
+    if (step === 2) {
+      formik.setTouched(
+        {
+          totalBrands: true,
+          activeBrands: true,
+          totalProducts: true,
+          revenueContribution: true,
+          displayOrder: true,
+        },
+        true
+      );
 
-        parentCategory:
-          group?.parentCategory ||
-          "",
+      const hasError =
+        (errors as any).totalBrands ||
+        (errors as any).activeBrands ||
+        (errors as any).totalProducts ||
+        (errors as any).revenueContribution ||
+        (errors as any).displayOrder;
 
-        priorityLevel:
-          group?.priorityLevel ||
-          "Medium",
+      if (!hasError) setStep(3);
+      return;
+    }
 
-        displayOrder:
-          group?.displayOrder ||
-          1,
+    if (step === 3) {
+      formik.setTouched(
+        {
+          managerName: true,
+          managerEmail: true,
+          managerPhone: true,
+        },
+        true
+      );
 
-        totalBrands:
-          group?.totalBrands ||
-          0,
+      const hasError =
+        (errors as any).managerName ||
+        (errors as any).managerEmail ||
+        (errors as any).managerPhone;
 
-        activeBrands:
-          group?.activeBrands ||
-          0,
-
-        totalProducts:
-          group?.totalProducts ||
-          0,
-
-        revenueContribution:
-          group?.revenueContribution ||
-          0,
-
-        managerName:
-          group?.managerName ||
-          "",
-
-        managerEmail:
-          group?.managerEmail ||
-          "",
-
-        managerPhone:
-          group?.managerPhone ||
-          "",
-
-        notes:
-          group?.notes ||
-          "",
-
-        createdOn:
-          group?.createdOn ||
-          "",
-
-        updatedDate:
-          new Date()
-            .toISOString()
-            .split("T")[0],
-
-        createdBy:
-          group?.createdBy ||
-          "",
-      },
-
-      enableReinitialize:
-        true,
-
-      validationSchema:{brandGroupSchema},
-
-      onSubmit: (
-        values
-      ) => {
-
-        console.log(
-          "Updated Brand Group:",
-          values
-        );
-
-        router.push(
-          "/products/brand-groups"
-        );
-      },
-    });
-
-  
+      if (!hasError) setStep(4);
+    }
+  };
 
   return (
-    <Box
-      sx={{
-        px: 3,
-
-        background:
-          colors.bgLight,
-
-        minHeight:
-          "100vh",
-      }}
-    >
+    <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
       <BackButton href="/products/brand-groups" />
 
       <Card
         sx={{
           p: 4,
-
-          borderRadius:
-            borderRadius.large,
-
+          borderRadius: borderRadius.large,
           border: `1px solid ${colors.border}`,
-
-          boxShadow:
-            "none",
-
-          background:
-            colors.white,
+          boxShadow: "none",
+          background: colors.white,
         }}
       >
         <Typography
           sx={{
-            fontSize:
-              FONT_SIZE.PAGE_HEADING,
-
-            fontWeight:
-              FONT_WEIGHT.BOLD,
-
-            fontFamily:
-              FONT_FAMILY.HEADING,
-
-            color:
-              colors.textMain,
-
+            fontSize: FONT_SIZE.PAGE_HEADING,
+            fontWeight: FONT_WEIGHT.BOLD,
+            fontFamily: FONT_FAMILY.HEADING,
+            color: colors.textMain,
             mb: 1,
           }}
         >
@@ -248,281 +271,61 @@ export default function EditBrandGroupPage({
 
         <Typography
           sx={{
-            color:
-              colors.textSecondary,
-
+            color: colors.textSecondary,
             mb: 4,
-
-            fontSize:
-              FONT_SIZE.BODY,
-
-            fontFamily:
-              FONT_FAMILY.BODY,
+            fontSize: FONT_SIZE.BODY,
+            fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Step {step} of 4 -
-          Update brand
-          group
-          classifications,
-          manager
-          details, and
-          performance
-          statistics.
+          Step {step} of 4 - Update brand group classifications, manager
+          details, and performance statistics.
         </Typography>
 
-        <FormikProvider
-          value={formik}
-        >
-          <form
-            onSubmit={
-              formik.handleSubmit
-            }
-          >
-            <Grid
-              container
-              spacing={1}
-            >
+        <FormikProvider value={formik}>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={1}>
               {step === 1 && (
                 <FormSection
                   title="1. Brand Group Information"
                   description="Update group identity and classification settings."
                 >
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      label="Group ID"
-                      name="groupId"
-                      value={
-                        formik
-                          .values
-                          .groupId
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Group ID *", "groupId")}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      label="Group Name *"
-                      name="groupName"
-                      value={
-                        formik
-                          .values
-                          .groupName
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                      onBlur={
-                        formik.handleBlur
-                      }
-                      error={
-                        formik
-                          .touched
-                          .groupName &&
-                        Boolean(
-                          formik
-                            .errors
-                            .groupName
-                        )
-                      }
-                      helperText={
-                        formik
-                          .touched
-                          .groupName &&
-                        formik
-                          .errors
-                          .groupName
-                      }
-                    />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Group Name *", "groupName")}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      select
-                      fullWidth
-                      label="Group Type *"
-                      name="groupType"
-                      value={
-                        formik
-                          .values
-                          .groupType
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    >
-                      {groupTypes.map(
-                        (
-                          type
-                        ) => (
-                          <MenuItem
-                            key={
-                              type
-                            }
-                            value={
-                              type
-                            }
-                          >
-                            {
-                              type
-                            }
-                          </MenuItem>
-                        )
-                      )}
-                    </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {selectField("Group Type *", "groupType", groupTypes)}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      select
-                      fullWidth
-                      label="Parent Category *"
-                      name="parentCategory"
-                      value={
-                        formik
-                          .values
-                          .parentCategory
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    >
-                      {parentCategories.map(
-                        (
-                          cat
-                        ) => (
-                          <MenuItem
-                            key={
-                              cat
-                            }
-                            value={
-                              cat
-                            }
-                          >
-                            {
-                              cat
-                            }
-                          </MenuItem>
-                        )
-                      )}
-                    </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {selectField(
+                      "Parent Category *",
+                      "parentCategory",
+                      parentCategories
+                    )}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      select
-                      fullWidth
-                      label="Priority Level *"
-                      name="priorityLevel"
-                      value={
-                        formik
-                          .values
-                          .priorityLevel
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    >
-                      {priorityLevels.map(
-                        (
-                          level
-                        ) => (
-                          <MenuItem
-                            key={
-                              level
-                            }
-                            value={
-                              level
-                            }
-                          >
-                            {
-                              level
-                            }
-                          </MenuItem>
-                        )
-                      )}
-                    </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {selectField(
+                      "Priority Level *",
+                      "priorityLevel",
+                      priorityLevels
+                    )}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                      md: 6,
-                    }}
-                  >
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={
-                        formik
-                          .values
-                          .status
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    >
-                      <MenuItem value="Active">
-                        Active
-                      </MenuItem>
-
-                      <MenuItem value="Inactive">
-                        Inactive
-                      </MenuItem>
-                    </TextField>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {selectField("Status *", "status", [
+                      "Active",
+                      "Inactive",
+                    ])}
                   </Grid>
 
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={
-                        formik
-                          .values
-                          .description
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12 }}>
+                    {multilineField("Description *", "description")}
                   </Grid>
                 </FormSection>
               )}
@@ -532,68 +335,29 @@ export default function EditBrandGroupPage({
                   title="2. Performance Statistics"
                   description="Update business performance and metrics."
                 >
-                  {[
-                    [
-                      "Total Brands",
-                      "totalBrands",
-                    ],
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Brands *", "totalBrands", "number")}
+                  </Grid>
 
-                    [
-                      "Active Brands",
-                      "activeBrands",
-                    ],
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Active Brands *", "activeBrands", "number")}
+                  </Grid>
 
-                    [
-                      "Total Products",
-                      "totalProducts",
-                    ],
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Products *", "totalProducts", "number")}
+                  </Grid>
 
-                    [
-                      "Revenue Contribution",
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField(
+                      "Revenue Contribution *",
                       "revenueContribution",
-                    ],
+                      "number"
+                    )}
+                  </Grid>
 
-                    [
-                      "Display Order",
-                      "displayOrder",
-                    ],
-                  ].map(
-                    ([
-                      label,
-                      name,
-                    ]) => (
-                      <Grid
-                        size={{
-                          xs: 12,
-                          md: 6,
-                        }}
-                        key={
-                          name
-                        }
-                      >
-                        <TextField
-                          fullWidth
-                          type="number"
-                          label={
-                            label
-                          }
-                          name={
-                            name
-                          }
-                          value={
-                            (
-                              formik.values as any
-                            )[
-                              name
-                            ]
-                          }
-                          onChange={
-                            formik.handleChange
-                          }
-                        />
-                      </Grid>
-                    )
-                  )}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Display Order *", "displayOrder", "number")}
+                  </Grid>
                 </FormSection>
               )}
 
@@ -602,57 +366,17 @@ export default function EditBrandGroupPage({
                   title="3. Manager Information"
                   description="Update manager and communication details."
                 >
-                  {[
-                    [
-                      "Manager Name *",
-                      "managerName",
-                    ],
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Manager Name *", "managerName")}
+                  </Grid>
 
-                    [
-                      "Manager Email *",
-                      "managerEmail",
-                    ],
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Manager Email *", "managerEmail", "email")}
+                  </Grid>
 
-                    [
-                      "Manager Phone *",
-                      "managerPhone",
-                    ],
-                  ].map(
-                    ([
-                      label,
-                      name,
-                    ]) => (
-                      <Grid
-                        size={{
-                          xs: 12,
-                          md: 6,
-                        }}
-                        key={
-                          name
-                        }
-                      >
-                        <TextField
-                          fullWidth
-                          label={
-                            label
-                          }
-                          name={
-                            name
-                          }
-                          value={
-                            (
-                              formik.values as any
-                            )[
-                              name
-                            ]
-                          }
-                          onChange={
-                            formik.handleChange
-                          }
-                        />
-                      </Grid>
-                    )
-                  )}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Manager Phone *", "managerPhone")}
+                  </Grid>
                 </FormSection>
               )}
 
@@ -661,155 +385,82 @@ export default function EditBrandGroupPage({
                   title="4. Additional Information"
                   description="Update notes and operational information."
                 >
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
-                  >
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={
-                        formik
-                          .values
-                          .notes
-                      }
-                      onChange={
-                        formik.handleChange
-                      }
-                    />
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Created By *", "createdBy")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12 }}>
+                    {multilineField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
 
-              {formik.submitCount >
-                0 &&
-                !formik.isValid && (
-                  <Grid
-                    size={{
-                      xs: 12,
-                    }}
+              {formik.submitCount > 0 && !formik.isValid && (
+                <Grid size={{ xs: 12 }} sx={{ mb: 2 }}>
+                  <Box
                     sx={{
-                      mb: 2,
+                      p: 2,
+                      borderRadius: borderRadius.medium,
+                      bgcolor: colors.errorBg,
+                      border: `1px solid ${colors.errorLight}`,
                     }}
                   >
-                    <Box
+                    <Typography
                       sx={{
-                        p: 2,
-
-                        borderRadius:
-                          borderRadius.medium,
-
-                        bgcolor:
-                          colors.errorBg,
-
-                        border: `1px solid ${colors.errorLight}`,
+                        color: colors.error,
+                        fontWeight: FONT_WEIGHT.BOLD,
+                        fontSize: FONT_SIZE.BODY,
+                        fontFamily: FONT_FAMILY.BODY,
                       }}
                     >
-                      <Typography
-                        sx={{
-                          color:
-                            colors.error,
+                      Please review the highlighted red sections above.
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
 
-                          fontWeight:
-                            FONT_WEIGHT.BOLD,
-
-                          fontSize:
-                            FONT_SIZE.BODY,
-
-                          fontFamily:
-                            FONT_FAMILY.BODY,
-                        }}
-                      >
-                        Please
-                        review
-                        the
-                        highlighted
-                        red
-                        sections
-                        above.
-                      </Typography>
-                    </Box>
-                  </Grid>
-                )}
-
-              <Grid
-                size={{
-                  xs: 12,
-                }}
-              >
+              <Grid size={{ xs: 12 }}>
                 <Box
                   sx={{
-                    display:
-                      "flex",
-
-                    justifyContent:
-                      "space-between",
-
+                    display: "flex",
+                    justifyContent: "space-between",
                     gap: 2,
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
-                    disabled={
-                      step === 1
-                    }
-                    onClick={() =>
-                      setStep(
-                        (
-                          prev
-                        ) =>
-                          prev -
-                          1
-                      )
-                    }
-                    sx={
-                      primaryButtonSx
-                    }
+                    disabled={step === 1}
+                    onClick={() => setStep((prev) => prev - 1)}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 4 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() =>
-                        setStep(
-                          (
-                            prev
-                          ) =>
-                            prev +
-                            1
-                        )
-                      }
-                      sx={
-                        primaryButtonSx
-                      }
+                      onClick={handleNext}
+                      sx={primaryButtonSx}
                     >
                       Save & Next
                     </Button>
                   ) : (
-                    <Box
-                      sx={{
-                        display:
-                          "flex",
-
-                        gap: 2,
-                      }}
-                    >
+                    <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
-                        onClick={() =>
-                          router.push(
-                            "/products/brand-groups"
-                          )
-                        }
-                        sx={
-                          primaryButtonSx
-                        }
+                        onClick={() => router.push("/products/brand-groups")}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>
@@ -817,9 +468,7 @@ export default function EditBrandGroupPage({
                       <Button
                         type="submit"
                         variant="contained"
-                        sx={
-                          primaryButtonSx
-                        }
+                        sx={primaryButtonSx}
                       >
                         Update Group
                       </Button>

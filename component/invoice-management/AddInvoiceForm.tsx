@@ -20,16 +20,18 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { invoiceSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 export default function AddInvoiceForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
-
   const { colors, borderRadius } = themeConfig;
 
   const formik = useFormik({
@@ -71,7 +73,7 @@ export default function AddInvoiceForm() {
       updatedDate: "",
       createdBy: "Admin",
     },
-    validationSchema:invoiceSchema,
+    validationSchema: invoiceSchema,
     onSubmit: (values) => {
       console.log("Invoice Data:", values);
       router.push("/invoices");
@@ -83,8 +85,6 @@ export default function AddInvoiceForm() {
     Number(formik.values.taxAmount) +
     Number(formik.values.shippingCharge) -
     Number(formik.values.discountAmount);
-
-  
 
   const textField = (
     label: string,
@@ -101,6 +101,7 @@ export default function AddInvoiceForm() {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
+        sx={fieldSx}
         slotProps={
           type === "date"
             ? {
@@ -110,16 +111,180 @@ export default function AddInvoiceForm() {
               }
             : undefined
         }
-        error={
+        error={Boolean(
           (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
-        }
+            (formik.errors as any)[name]
+        )}
         helperText={
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as any)[name]
+            ? (formik.errors as any)[name]
+            : ""
         }
       />
     </Grid>
   );
+
+  const multilineField = (label: string, name: string) => (
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={3}
+        label={label}
+        name={name}
+        value={(formik.values as any)[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        sx={fieldSx}
+        slotProps={{
+          inputLabel: {
+            shrink: true,
+          },
+        }}
+        error={Boolean(
+          (formik.touched as any)[name] &&
+            (formik.errors as any)[name]
+        )}
+        helperText={
+          (formik.touched as any)[name]
+            ? (formik.errors as any)[name]
+            : ""
+        }
+      />
+    </Grid>
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          invoiceId: true,
+          invoiceNo: true,
+          orderNo: true,
+          invoiceDate: true,
+          dueDate: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).invoiceId ||
+        (errors as any).invoiceNo ||
+        (errors as any).orderNo ||
+        (errors as any).invoiceDate ||
+        (errors as any).dueDate;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          customerName: true,
+          email: true,
+          phone: true,
+          billingAddress: true,
+          shippingAddress: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).customerName ||
+        (errors as any).email ||
+        (errors as any).phone ||
+        (errors as any).billingAddress ||
+        (errors as any).shippingAddress;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          productName: true,
+          productType: true,
+          category: true,
+          brand: true,
+          brandGroup: true,
+          material: true,
+          quantity: true,
+          unitPrice: true,
+          tax: true,
+          discount: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).productName ||
+        (errors as any).productType ||
+        (errors as any).category ||
+        (errors as any).brand ||
+        (errors as any).brandGroup ||
+        (errors as any).material ||
+        (errors as any).quantity ||
+        (errors as any).unitPrice ||
+        (errors as any).tax ||
+        (errors as any).discount;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          lineTotal: true,
+          subtotal: true,
+          taxAmount: true,
+          discountAmount: true,
+          shippingCharge: true,
+          paidAmount: true,
+          balanceDue: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).lineTotal ||
+        (errors as any).subtotal ||
+        (errors as any).taxAmount ||
+        (errors as any).discountAmount ||
+        (errors as any).shippingCharge ||
+        (errors as any).paidAmount ||
+        (errors as any).balanceDue;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          invoiceStatus: true,
+          paymentStatus: true,
+          paymentMethod: true,
+          transactionId: true,
+          notes: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).invoiceStatus ||
+        (errors as any).paymentStatus ||
+        (errors as any).paymentMethod ||
+        (errors as any).transactionId ||
+        (errors as any).notes;
+
+      if (!hasError) setStep(6);
+    }
+  };
 
   return (
     <Box
@@ -172,11 +337,11 @@ export default function AddInvoiceForm() {
                   title="1. Invoice Details"
                   description="Add invoice number, order number, invoice date, and due date."
                 >
-                  {textField("Invoice ID", "invoiceId")}
+                  {textField("Invoice ID *", "invoiceId")}
                   {textField("Invoice No *", "invoiceNo")}
                   {textField("Order No *", "orderNo")}
-                  {textField("Invoice Date", "invoiceDate", "date")}
-                  {textField("Due Date", "dueDate", "date")}
+                  {textField("Invoice Date *", "invoiceDate", "date")}
+                  {textField("Due Date *", "dueDate", "date")}
                 </FormSection>
               )}
 
@@ -188,30 +353,8 @@ export default function AddInvoiceForm() {
                   {textField("Customer Name *", "customerName")}
                   {textField("Email *", "email", "email")}
                   {textField("Phone *", "phone")}
-
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Billing Address"
-                      name="billingAddress"
-                      value={formik.values.billingAddress}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Shipping Address"
-                      name="shippingAddress"
-                      value={formik.values.shippingAddress}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
+                  {multilineField("Billing Address *", "billingAddress")}
+                  {multilineField("Shipping Address *", "shippingAddress")}
                 </FormSection>
               )}
 
@@ -221,15 +364,15 @@ export default function AddInvoiceForm() {
                   description="Add product, category, brand, material, quantity, and price details."
                 >
                   {textField("Product Name *", "productName")}
-                  {textField("Product Type", "productType")}
+                  {textField("Product Type *", "productType")}
                   {textField("Category *", "category")}
                   {textField("Brand *", "brand")}
-                  {textField("Brand Group", "brandGroup")}
+                  {textField("Brand Group *", "brandGroup")}
                   {textField("Material *", "material")}
                   {textField("Quantity *", "quantity", "number")}
                   {textField("Unit Price *", "unitPrice", "number")}
-                  {textField("Tax %", "tax", "number")}
-                  {textField("Discount", "discount", "number")}
+                  {textField("Tax % *", "tax", "number")}
+                  {textField("Discount *", "discount", "number")}
                 </FormSection>
               )}
 
@@ -238,13 +381,13 @@ export default function AddInvoiceForm() {
                   title="4. Amount Details"
                   description="Add subtotal, tax, discount, shipping, paid amount, and balance due."
                 >
-                  {textField("Line Total", "lineTotal", "number")}
-                  {textField("Subtotal", "subtotal", "number")}
-                  {textField("Tax Amount", "taxAmount", "number")}
-                  {textField("Discount Amount", "discountAmount", "number")}
-                  {textField("Shipping Charge", "shippingCharge", "number")}
-                  {textField("Paid Amount", "paidAmount", "number")}
-                  {textField("Balance Due", "balanceDue", "number")}
+                  {textField("Line Total *", "lineTotal", "number")}
+                  {textField("Subtotal *", "subtotal", "number")}
+                  {textField("Tax Amount *", "taxAmount", "number")}
+                  {textField("Discount Amount *", "discountAmount", "number")}
+                  {textField("Shipping Charge *", "shippingCharge", "number")}
+                  {textField("Paid Amount *", "paidAmount", "number")}
+                  {textField("Balance Due *", "balanceDue", "number")}
                 </FormSection>
               )}
 
@@ -255,20 +398,9 @@ export default function AddInvoiceForm() {
                 >
                   {textField("Invoice Status *", "invoiceStatus")}
                   {textField("Payment Status *", "paymentStatus")}
-                  {textField("Payment Method", "paymentMethod")}
-                  {textField("Transaction ID", "transactionId")}
-
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
-                  </Grid>
+                  {textField("Payment Method *", "paymentMethod")}
+                  {textField("Transaction ID *", "transactionId")}
+                  {multilineField("Notes *", "notes")}
                 </FormSection>
               )}
 
@@ -390,7 +522,7 @@ export default function AddInvoiceForm() {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -399,7 +531,7 @@ export default function AddInvoiceForm() {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -410,7 +542,7 @@ export default function AddInvoiceForm() {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/invoices")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

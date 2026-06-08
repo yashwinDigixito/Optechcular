@@ -7,7 +7,11 @@ import {
   themeConfig,
 } from "@/assets/constants";
 import { categories } from "@/assets/genericdata";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import FormSection from "@/component/common/FormSection";
 import { categorySchema } from "@/component/common/FormSection/validations";
 import {
@@ -22,7 +26,6 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-import * as yup from "yup";
 
 const categoryTypes = ["Product Category"];
 const parentCategories = ["Eyewear", "Vision Care"];
@@ -57,45 +60,180 @@ export default function EditCategoryPage({
       categoryCode: category?.categoryCode || "",
       categoryType: category?.categoryType || "Product Category",
       parentCategory: category?.parentCategory || "",
-
       status: category?.status || "Active",
       displayOrder: category?.displayOrder || 1,
       priorityLevel: category?.priorityLevel || "Medium",
-
       totalProducts: category?.totalProducts || 0,
       activeProducts: category?.activeProducts || 0,
       totalBrands: category?.totalBrands || 0,
       revenueContribution: category?.revenueContribution || 0,
-
       stockQuantity: category?.stockQuantity || 0,
       lowStockProducts: category?.lowStockProducts || 0,
       warehouseLocation: category?.warehouseLocation || "",
-
       description: category?.description || "",
       notes: category?.notes || "",
-
       createdOn: category?.createdOn || "",
       updatedDate: new Date().toISOString().split("T")[0],
       createdBy: category?.createdBy || "",
     },
     enableReinitialize: true,
-     validationSchema:{categorySchema},
+    validationSchema: categorySchema,
     onSubmit: (values) => {
       console.log("Updated Category Data Successfully:", values);
       router.push("/products/categories");
     },
   });
 
-  
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text",
+    placeholder?: string
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      placeholder={placeholder}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <TextField
+      select
+      fullWidth
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          categoryId: true,
+          categoryName: true,
+          categoryCode: true,
+          categoryType: true,
+          parentCategory: true,
+          priorityLevel: true,
+          status: true,
+          description: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).categoryId ||
+        (errors as any).categoryName ||
+        (errors as any).categoryCode ||
+        (errors as any).categoryType ||
+        (errors as any).parentCategory ||
+        (errors as any).priorityLevel ||
+        (errors as any).status ||
+        (errors as any).description;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          totalProducts: true,
+          activeProducts: true,
+          totalBrands: true,
+          revenueContribution: true,
+          stockQuantity: true,
+          lowStockProducts: true,
+          displayOrder: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).totalProducts ||
+        (errors as any).activeProducts ||
+        (errors as any).totalBrands ||
+        (errors as any).revenueContribution ||
+        (errors as any).stockQuantity ||
+        (errors as any).lowStockProducts ||
+        (errors as any).displayOrder;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+  };
 
   return (
-    <Box
-      sx={{
-        px: 3,
-        background: colors.bgLight,
-        minHeight: "100vh",
-      }}
-    >
+    <Box sx={{ px: 3, background: colors.bgLight, minHeight: "100vh" }}>
       <BackButton href="/products/categories" />
 
       <Card
@@ -140,128 +278,50 @@ export default function EditCategoryPage({
                   description="Update category identity, classification, and operational settings."
                 >
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="Category ID"
-                      name="categoryId"
-                      value={formik.values.categoryId}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("Category ID *", "categoryId")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="Category Name *"
-                      name="categoryName"
-                      value={formik.values.categoryName}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.categoryName &&
-                        Boolean(formik.errors.categoryName)
-                      }
-                      helperText={
-                        formik.touched.categoryName &&
-                        formik.errors.categoryName
-                      }
-                    />
+                    {textField("Category Name *", "categoryName")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      fullWidth
-                      label="Category Code *"
-                      name="categoryCode"
-                      value={formik.values.categoryCode}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.categoryCode &&
-                        Boolean(formik.errors.categoryCode)
-                      }
-                      helperText={
-                        formik.touched.categoryCode &&
-                        formik.errors.categoryCode
-                      }
-                    />
+                    {textField("Category Code *", "categoryCode")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Category Type *"
-                      name="categoryType"
-                      value={formik.values.categoryType}
-                      onChange={formik.handleChange}
-                    >
-                      {categoryTypes.map((type) => (
-                        <MenuItem key={type} value={type}>
-                          {type}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField(
+                      "Category Type *",
+                      "categoryType",
+                      categoryTypes
+                    )}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Parent Category *"
-                      name="parentCategory"
-                      value={formik.values.parentCategory}
-                      onChange={formik.handleChange}
-                    >
-                      {parentCategories.map((cat) => (
-                        <MenuItem key={cat} value={cat}>
-                          {cat}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField(
+                      "Parent Category *",
+                      "parentCategory",
+                      parentCategories
+                    )}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Priority Level *"
-                      name="priorityLevel"
-                      value={formik.values.priorityLevel}
-                      onChange={formik.handleChange}
-                    >
-                      {priorityLevels.map((level) => (
-                        <MenuItem key={level} value={level}>
-                          {level}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField(
+                      "Priority Level *",
+                      "priorityLevel",
+                      priorityLevels
+                    )}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 4 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                    >
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                    </TextField>
+                    {selectField("Status *", "status", [
+                      "Active",
+                      "Inactive",
+                    ])}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={formik.values.description}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Description *", "description")}
                   </Grid>
                 </FormSection>
               )}
@@ -272,23 +332,16 @@ export default function EditCategoryPage({
                   description="Update stock, products, brands, and revenue metrics."
                 >
                   {[
-                    ["Total Products", "totalProducts"],
-                    ["Active Products", "activeProducts"],
-                    ["Total Brands", "totalBrands"],
-                    ["Revenue Contribution", "revenueContribution"],
-                    ["Stock Quantity", "stockQuantity"],
-                    ["Low Stock Products", "lowStockProducts"],
-                    ["Display Order", "displayOrder"],
+                    ["Total Products *", "totalProducts"],
+                    ["Active Products *", "activeProducts"],
+                    ["Total Brands *", "totalBrands"],
+                    ["Revenue Contribution *", "revenueContribution"],
+                    ["Stock Quantity *", "stockQuantity"],
+                    ["Low Stock Products *", "lowStockProducts"],
+                    ["Display Order *", "displayOrder"],
                   ].map(([label, name]) => (
                     <Grid size={{ xs: 12, md: 3 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type="number"
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                      />
+                      {textField(label, name, "number")}
                     </Grid>
                   ))}
                 </FormSection>
@@ -299,33 +352,28 @@ export default function EditCategoryPage({
                   title="3. Warehouse Information"
                   description="Update warehouse location and internal notes."
                 >
-                  <Grid size={{ xs: 12, md: 3 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Warehouse Location *"
-                      name="warehouseLocation"
-                      value={formik.values.warehouseLocation}
-                      onChange={formik.handleChange}
-                    >
-                      {warehouseLocations.map((location) => (
-                        <MenuItem key={location} value={location}>
-                          {location}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {selectField(
+                      "Warehouse Location *",
+                      "warehouseLocation",
+                      warehouseLocations
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField("Created On *", "createdOn", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField("Updated Date *", "updatedDate", "date")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    {textField("Created By *", "createdBy")}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
@@ -363,18 +411,20 @@ export default function EditCategoryPage({
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 3 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -382,9 +432,10 @@ export default function EditCategoryPage({
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/categories")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

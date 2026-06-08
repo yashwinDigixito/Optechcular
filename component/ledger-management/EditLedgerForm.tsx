@@ -22,11 +22,14 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { ledgerSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   ledger: Ledger;
@@ -49,12 +52,124 @@ export default function EditLedgerForm({ ledger }: Props) {
       notes: ledger.notes || "",
     },
     enableReinitialize: true,
-    validationSchema:ledgerSchema,
+    validationSchema: ledgerSchema,
     onSubmit: (values) => {
       console.log("Updated Ledger:", values);
       router.push("/ledgers");
     },
   });
+   const textField = (
+    label: string,
+    name: string,
+    type: string = "text"
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <TextField
+      select
+      fullWidth
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+
+  const multilineField = (label: string, name: string) => (
+    <TextField
+      fullWidth
+      multiline
+      minRows={3}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
+  );
+
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
+
+    if (step === 1) {
+      formik.setTouched(
+        {
+          ledgerName: true,
+          ledgerGroup: true,
+          balanceType: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).ledgerName ||
+        (errors as any).ledgerGroup ||
+        (errors as any).balanceType ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          openingBalance: true,
+          currentBalance: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).openingBalance ||
+        (errors as any).currentBalance;
+
+      if (!hasError) setStep(3);
+    }
+  };
 
   return (
     <Box
@@ -108,88 +223,29 @@ export default function EditLedgerForm({ ledger }: Props) {
                   description="Update ledger name, group, balance type, and current status."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Ledger Name *"
-                      name="ledgerName"
-                      value={formik.values.ledgerName}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.ledgerName &&
-                        Boolean(formik.errors.ledgerName)
-                      }
-                      helperText={
-                        formik.touched.ledgerName && formik.errors.ledgerName
-                      }
-                    />
+                    {textField("Ledger Name *", "ledgerName")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Ledger Group *"
-                      name="ledgerGroup"
-                      value={formik.values.ledgerGroup}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.ledgerGroup &&
-                        Boolean(formik.errors.ledgerGroup)
-                      }
-                      helperText={
-                        formik.touched.ledgerGroup &&
-                        formik.errors.ledgerGroup
-                      }
-                    >
-                      <MenuItem value="Administrative">Administrative</MenuItem>
-                      <MenuItem value="Utilities">Utilities</MenuItem>
-                      <MenuItem value="Revenue">Revenue</MenuItem>
-                    </TextField>
+                    {selectField("Ledger Group *", "ledgerGroup", [
+                      "Administrative",
+                      "Utilities",
+                      "Revenue",
+                    ])}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Balance Type *"
-                      name="balanceType"
-                      value={formik.values.balanceType}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.balanceType &&
-                        Boolean(formik.errors.balanceType)
-                      }
-                      helperText={
-                        formik.touched.balanceType &&
-                        formik.errors.balanceType
-                      }
-                    >
-                      <MenuItem value="Debit">Debit</MenuItem>
-                      <MenuItem value="Credit">Credit</MenuItem>
-                    </TextField>
+                    {selectField("Balance Type *", "balanceType", [
+                      "Debit",
+                      "Credit",
+                    ])}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status &&
-                        Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                    </TextField>
+                    {selectField("Status *", "status", [
+                      "Active",
+                      "Inactive",
+                    ])}
                   </Grid>
                 </FormSection>
               )}
@@ -200,43 +256,11 @@ export default function EditLedgerForm({ ledger }: Props) {
                   description="Update opening balance and current balance details."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      type="number"
-                      label="Opening Balance"
-                      name="openingBalance"
-                      value={formik.values.openingBalance}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.openingBalance &&
-                        Boolean(formik.errors.openingBalance)
-                      }
-                      helperText={
-                        formik.touched.openingBalance &&
-                        formik.errors.openingBalance
-                      }
-                    />
+                    {textField("Opening Balance *", "openingBalance", "number")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      type="number"
-                      label="Current Balance"
-                      name="currentBalance"
-                      value={formik.values.currentBalance}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.currentBalance &&
-                        Boolean(formik.errors.currentBalance)
-                      }
-                      helperText={
-                        formik.touched.currentBalance &&
-                        formik.errors.currentBalance
-                      }
-                    />
+                    {textField("Current Balance *", "currentBalance", "number")}
                   </Grid>
                 </FormSection>
               )}
@@ -247,15 +271,7 @@ export default function EditLedgerForm({ ledger }: Props) {
                   description="Update internal notes for this ledger."
                 >
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {multilineField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
@@ -297,7 +313,7 @@ export default function EditLedgerForm({ ledger }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -306,7 +322,7 @@ export default function EditLedgerForm({ ledger }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -317,7 +333,7 @@ export default function EditLedgerForm({ ledger }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/ledgers")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

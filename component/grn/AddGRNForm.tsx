@@ -31,23 +31,17 @@ import {
   Typography,
 } from "@mui/material";
 
-import { FormikProvider, useFormik } from "formik";
+import { FormikProvider, getIn, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx } from "../common/BackButton";
-
-const validationSchema = yup.object({
-  grnId: yup.string().required("GRN ID is required"),
-  vendorName: yup.string().required("Vendor name is required"),
-  documentNo: yup.string().required("Document no is required"),
-  documentDate: yup.string().required("Document date is required"),
-  billingMethod: yup.string().required("Billing method is required"),
-  productType: yup.string().required("Product type is required"),
-  status: yup.string().required("Status is required"),
-});
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "../common/BackButton";
+import { GRNSchema } from "../common/FormSection/validations";
 
 const emptyItem = {
   barcode: "",
@@ -78,7 +72,6 @@ const emptyItem = {
 export default function AddGRNForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
-
   const { colors, borderRadius } = themeConfig;
 
   const generateEANBarcode = () => {
@@ -126,14 +119,174 @@ export default function AddGRNForm() {
 
       grnItems: [emptyItem],
     },
-    validationSchema,
+    validationSchema: GRNSchema,
     onSubmit: (values) => {
       console.log("GRN Data:", values);
       router.push("/grn");
     },
   });
 
-  
+  const handleNext = async () => {
+  const errors = await formik.validateForm();
+
+  if (step === 1) {
+    formik.setTouched(
+      {
+        grnId: true,
+        vendorName: true,
+        mobileNumber: true,
+        address: true,
+        gstNumber: true,
+      },
+      true
+    );
+
+    if (
+      !errors.grnId &&
+      !errors.vendorName &&
+      !errors.mobileNumber &&
+      !errors.address &&
+      !errors.gstNumber
+    ) {
+      setStep(2);
+    }
+
+    return;
+  }
+
+  if (step === 2) {
+    formik.setTouched(
+      {
+        documentNo: true,
+        documentDate: true,
+        billingMethod: true,
+        againstPurchaseOrder: true,
+        purchaseOrderNo: true,
+      },
+      true
+    );
+
+    if (
+      !errors.documentNo &&
+      !errors.documentDate &&
+      !errors.billingMethod &&
+      !errors.againstPurchaseOrder &&
+      !errors.purchaseOrderNo
+    ) {
+      setStep(3);
+    }
+
+    return;
+  }
+
+  if (step === 3) {
+    formik.setTouched(
+      {
+        productType: true,
+        entryType: true,
+        barcode: true,
+      },
+      true
+    );
+
+    if (!errors.productType && !errors.entryType && !errors.barcode) {
+      setStep(4);
+    }
+
+    return;
+  }
+
+  if (step === 4) {
+    formik.setTouched(
+      {
+        grnItems: formik.values.grnItems.map(() => ({
+          barcode: true,
+          productName: true,
+          productSku: true,
+          category: true,
+          brand: true,
+          modelNo: true,
+          size: true,
+          so: true,
+          mrp: true,
+          buyingPrice: true,
+          grnQty: true,
+          receivedQty: true,
+          acceptedQty: true,
+          rejectedQty: true,
+          taxPercentage: true,
+          discount: true,
+        })),
+      },
+      true
+    );
+
+    const hasStep4Error = formik.values.grnItems.some((_, index) => {
+      const itemError = (errors as any).grnItems?.[index];
+
+      return (
+        itemError?.barcode ||
+        itemError?.productName ||
+        itemError?.productSku ||
+        itemError?.category ||
+        itemError?.brand ||
+        itemError?.modelNo ||
+        itemError?.size ||
+        itemError?.so ||
+        itemError?.mrp ||
+        itemError?.buyingPrice ||
+        itemError?.grnQty ||
+        itemError?.receivedQty ||
+        itemError?.acceptedQty ||
+        itemError?.rejectedQty ||
+        itemError?.taxPercentage ||
+        itemError?.discount
+      );
+    });
+
+    if (!hasStep4Error) {
+      setStep(5);
+    }
+
+    return;
+  }
+
+  if (step === 5) {
+    formik.setTouched(
+      {
+        grnItems: formik.values.grnItems.map(() => ({
+          batchNo: true,
+          manufactureDate: true,
+          expiryDate: true,
+          polarised: true,
+          photochromatic: true,
+          clipNo: true,
+        })),
+      },
+      true
+    );
+
+    const hasStep5Error = formik.values.grnItems.some((_, index) => {
+      const itemError = (errors as any).grnItems?.[index];
+
+      return (
+        itemError?.batchNo ||
+        itemError?.manufactureDate ||
+        itemError?.expiryDate ||
+        itemError?.polarised ||
+        itemError?.photochromatic ||
+        itemError?.clipNo
+      );
+    });
+
+    if (!hasStep5Error) {
+      setStep(6);
+    }
+
+    return;
+  }
+};
+
   const textField = (
     label: string,
     name: string,
@@ -149,6 +302,7 @@ export default function AddGRNForm() {
         value={(formik.values as any)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
+        sx={fieldSx}
         slotProps={
           type === "date"
             ? {
@@ -206,6 +360,16 @@ export default function AddGRNForm() {
     window.location.reload();
   };
 
+  const itemError = (index: number, field: string) =>
+    Boolean(
+      getIn(formik.touched, `grnItems.${index}.${field}`) &&
+        getIn(formik.errors, `grnItems.${index}.${field}`)
+    );
+
+  const itemHelper = (index: number, field: string) =>
+    getIn(formik.touched, `grnItems.${index}.${field}`) &&
+    getIn(formik.errors, `grnItems.${index}.${field}`);
+
   return (
     <Box
       sx={{
@@ -242,7 +406,7 @@ export default function AddGRNForm() {
               color: colors.textMain,
             }}
           >
-            Add GRN
+            Add Product
           </Typography>
 
           <Button
@@ -277,18 +441,27 @@ export default function AddGRNForm() {
                 >
                   {textField("GRN ID *", "grnId")}
                   {textField("Vendor Name *", "vendorName")}
-                  {textField("Mobile Number", "mobileNumber")}
-                  {textField("GST Number", "gstNumber")}
+                  {textField("Mobile Number *", "mobileNumber")}
+                  {textField("GST Number *", "gstNumber")}
 
                   <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
                       multiline
                       minRows={2}
-                      label="Address"
+                      label="Address *"
                       name="address"
                       value={formik.values.address}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={
+                        formik.touched.address &&
+                        Boolean(formik.errors.address)
+                      }
+                      helperText={
+                        formik.touched.address && formik.errors.address
+                      }
                     />
                   </Grid>
                 </FormSection>
@@ -344,7 +517,7 @@ export default function AddGRNForm() {
                         mb: 1,
                       }}
                     >
-                      Against Purchase Order
+                      Against Purchase Order *
                     </Typography>
 
                     <RadioGroup
@@ -367,7 +540,7 @@ export default function AddGRNForm() {
                   </Grid>
 
                   {formik.values.againstPurchaseOrder === "Yes" &&
-                    textField("Purchase Order No", "purchaseOrderNo")}
+                    textField("Purchase Order No *", "purchaseOrderNo")}
                 </FormSection>
               )}
 
@@ -395,36 +568,21 @@ export default function AddGRNForm() {
                       value={formik.values.productType}
                       onChange={formik.handleChange}
                     >
-                      <FormControlLabel
-                        value="Optical Lens"
-                        control={<Radio />}
-                        label="Optical Lens"
-                      />
-                      <FormControlLabel
-                        value="Frame/Sunglass"
-                        control={<Radio />}
-                        label="Frame/Sunglass"
-                      />
-                      <FormControlLabel
-                        value="Accessories"
-                        control={<Radio />}
-                        label="Accessories"
-                      />
-                      <FormControlLabel
-                        value="Contact Lens"
-                        control={<Radio />}
-                        label="Contact Lens"
-                      />
-                      <FormControlLabel
-                        value="Frame/Sunglass_Rx"
-                        control={<Radio />}
-                        label="Frame/Sunglass_Rx"
-                      />
-                      <FormControlLabel
-                        value="Accompaniments"
-                        control={<Radio />}
-                        label="Accompaniments"
-                      />
+                      {[
+                        "Optical Lens",
+                        "Frame/Sunglass",
+                        "Accessories",
+                        "Contact Lens",
+                        "Frame/Sunglass_Rx",
+                        "Accompaniments",
+                      ].map((item) => (
+                        <FormControlLabel
+                          key={item}
+                          value={item}
+                          control={<Radio />}
+                          label={item}
+                        />
+                      ))}
                     </RadioGroup>
                   </Grid>
 
@@ -438,7 +596,7 @@ export default function AddGRNForm() {
                         mb: 1,
                       }}
                     >
-                      Entry Type
+                      Entry Type *
                     </Typography>
 
                     <RadioGroup
@@ -447,32 +605,38 @@ export default function AddGRNForm() {
                       value={formik.values.entryType}
                       onChange={formik.handleChange}
                     >
-                      <FormControlLabel
-                        value="Combined Entry"
-                        control={<Radio />}
-                        label="Combined Entry"
-                      />
-                      <FormControlLabel
-                        value="Separate Entry"
-                        control={<Radio />}
-                        label="Separate Entry"
-                      />
-                      <FormControlLabel
-                        value="Bulk Process"
-                        control={<Radio />}
-                        label="Bulk Process"
-                      />
+                      {[
+                        "Combined Entry",
+                        "Separate Entry",
+                        "Bulk Process",
+                      ].map((item) => (
+                        <FormControlLabel
+                          key={item}
+                          value={item}
+                          control={<Radio />}
+                          label={item}
+                        />
+                      ))}
                     </RadioGroup>
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
-                      label="Barcode"
+                      label="Barcode *"
                       name="barcode"
                       value={formik.values.barcode}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                       placeholder="Enter or generate barcode"
+                      sx={fieldSx}
+                      error={
+                        formik.touched.barcode &&
+                        Boolean(formik.errors.barcode)
+                      }
+                      helperText={
+                        formik.touched.barcode && formik.errors.barcode
+                      }
                       slotProps={{
                         input: {
                           endAdornment: (
@@ -683,12 +847,20 @@ export default function AddGRNForm() {
                                     onChange={(e) =>
                                       updateItem(index, field, e.target.value)
                                     }
+                                    error={itemError(index, field)}
+                                    helperText={itemHelper(index, field)}
                                     sx={{
                                       width: 130,
-
                                       "& .MuiOutlinedInput-root": {
                                         borderRadius: borderRadius.small,
                                         background: colors.white,
+                                        "& input": {
+                                          fontWeight: 600,
+                                        },
+                                      },
+                                      "& .MuiFormHelperText-root": {
+                                        fontSize: "10px",
+                                        marginLeft: 0,
                                       },
                                     }}
                                   />
@@ -756,18 +928,22 @@ export default function AddGRNForm() {
                             fontFamily: FONT_FAMILY.HEADING,
                           }}
                         >
-                          Item {index + 1} - {item.productName || "Unnamed Product"}
+                          Item {index + 1} -{" "}
+                          {item.productName || "Unnamed Product"}
                         </Typography>
                       </Grid>
 
                       <Grid size={{ xs: 12, md: 4 }}>
                         <TextField
                           fullWidth
-                          label="Batch No"
+                          label="Batch No *"
                           value={item.batchNo}
                           onChange={(e) =>
                             updateItem(index, "batchNo", e.target.value)
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "batchNo")}
+                          helperText={itemHelper(index, "batchNo")}
                         />
                       </Grid>
 
@@ -775,11 +951,18 @@ export default function AddGRNForm() {
                         <TextField
                           fullWidth
                           type="date"
-                          label="Manufacture Date"
+                          label="Manufacture Date *"
                           value={item.manufactureDate}
                           onChange={(e) =>
-                            updateItem(index, "manufactureDate", e.target.value)
+                            updateItem(
+                              index,
+                              "manufactureDate",
+                              e.target.value
+                            )
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "manufactureDate")}
+                          helperText={itemHelper(index, "manufactureDate")}
                           slotProps={{ inputLabel: { shrink: true } }}
                         />
                       </Grid>
@@ -788,11 +971,14 @@ export default function AddGRNForm() {
                         <TextField
                           fullWidth
                           type="date"
-                          label="Expiry Date"
+                          label="Expiry Date *"
                           value={item.expiryDate}
                           onChange={(e) =>
                             updateItem(index, "expiryDate", e.target.value)
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "expiryDate")}
+                          helperText={itemHelper(index, "expiryDate")}
                           slotProps={{ inputLabel: { shrink: true } }}
                         />
                       </Grid>
@@ -801,11 +987,14 @@ export default function AddGRNForm() {
                         <TextField
                           select
                           fullWidth
-                          label="Polarised"
+                          label="Polarised *"
                           value={item.polarised}
                           onChange={(e) =>
                             updateItem(index, "polarised", e.target.value)
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "polarised")}
+                          helperText={itemHelper(index, "polarised")}
                         >
                           <MenuItem value="Yes">Yes</MenuItem>
                           <MenuItem value="No">No</MenuItem>
@@ -816,11 +1005,14 @@ export default function AddGRNForm() {
                         <TextField
                           select
                           fullWidth
-                          label="Photochromatic"
+                          label="Photochromatic *"
                           value={item.photochromatic}
                           onChange={(e) =>
                             updateItem(index, "photochromatic", e.target.value)
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "photochromatic")}
+                          helperText={itemHelper(index, "photochromatic")}
                         >
                           <MenuItem value="Yes">Yes</MenuItem>
                           <MenuItem value="No">No</MenuItem>
@@ -830,11 +1022,14 @@ export default function AddGRNForm() {
                       <Grid size={{ xs: 12, md: 4 }}>
                         <TextField
                           fullWidth
-                          label="Clip No"
+                          label="Clip No *"
                           value={item.clipNo}
                           onChange={(e) =>
                             updateItem(index, "clipNo", e.target.value)
                           }
+                          sx={fieldSx}
+                          error={itemError(index, "clipNo")}
+                          helperText={itemHelper(index, "clipNo")}
                         />
                       </Grid>
                     </Grid>
@@ -856,6 +1051,7 @@ export default function AddGRNForm() {
                       value={formik.values.status}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
+                      sx={fieldSx}
                       error={
                         formik.touched.status && Boolean(formik.errors.status)
                       }
@@ -868,19 +1064,28 @@ export default function AddGRNForm() {
                     </TextField>
                   </Grid>
 
-                  {textField("Created On", "createdOn", "date")}
-                  {textField("Updated Date", "updatedDate", "date")}
-                  {textField("Created By", "createdBy")}
+                  {textField("Created On *", "createdOn", "date")}
+                  {textField("Updated Date *", "updatedDate", "date")}
+                  {textField("Created By *", "createdBy")}
 
                   <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
                       multiline
                       minRows={3}
-                      label="Remarks"
+                      label="Remarks *"
                       name="remarks"
                       value={formik.values.remarks}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={
+                        formik.touched.remarks &&
+                        Boolean(formik.errors.remarks)
+                      }
+                      helperText={
+                        formik.touched.remarks && formik.errors.remarks
+                      }
                     />
                   </Grid>
 
@@ -889,10 +1094,16 @@ export default function AddGRNForm() {
                       fullWidth
                       multiline
                       minRows={3}
-                      label="Notes"
+                      label="Notes *"
                       name="notes"
                       value={formik.values.notes}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={
+                        formik.touched.notes && Boolean(formik.errors.notes)
+                      }
+                      helperText={formik.touched.notes && formik.errors.notes}
                     />
                   </Grid>
                 </FormSection>
@@ -935,7 +1146,7 @@ export default function AddGRNForm() {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -944,7 +1155,7 @@ export default function AddGRNForm() {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -955,7 +1166,7 @@ export default function AddGRNForm() {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/grn")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

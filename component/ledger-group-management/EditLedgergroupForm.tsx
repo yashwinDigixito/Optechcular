@@ -22,17 +22,18 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import * as yup from "yup";
 
 import FormSection from "@/component/common/FormSection";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import { ledgerGroupSchema } from "../common/FormSection/validations";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 interface Props {
   ledgerGroup: LedgerGroup;
 }
-
-
 
 export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
   const router = useRouter();
@@ -47,14 +48,31 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
       notes: ledgerGroup.notes || "",
     },
     enableReinitialize: true,
-     validationSchema:ledgerGroupSchema,
+    validationSchema: ledgerGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Ledger Group:", values);
       router.push("/ledger-groups");
     },
   });
+   const handleNext = async () => {
+    const errors = await formik.validateForm();
 
- 
+    formik.setTouched(
+      {
+        groupName: true,
+        status: true,
+      },
+      true
+    );
+
+    const hasError =
+      (errors as any).groupName || (errors as any).status;
+
+    if (!hasError) {
+      setStep(2);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -114,12 +132,15 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                       value={formik.values.groupName}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
+                      sx={fieldSx}
+                      error={Boolean(
                         formik.touched.groupName &&
-                        Boolean(formik.errors.groupName)
-                      }
+                          formik.errors.groupName
+                      )}
                       helperText={
-                        formik.touched.groupName && formik.errors.groupName
+                        formik.touched.groupName
+                          ? formik.errors.groupName
+                          : ""
                       }
                     />
                   </Grid>
@@ -133,11 +154,13 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                       value={formik.values.status}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status &&
-                        Boolean(formik.errors.status)
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.status && formik.errors.status
+                      )}
+                      helperText={
+                        formik.touched.status ? formik.errors.status : ""
                       }
-                      helperText={formik.touched.status && formik.errors.status}
                     >
                       <MenuItem value="Active">Active</MenuItem>
                       <MenuItem value="Inactive">Inactive</MenuItem>
@@ -156,10 +179,18 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                       fullWidth
                       multiline
                       minRows={3}
-                      label="Notes"
+                      label="Notes *"
                       name="notes"
                       value={formik.values.notes}
                       onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      sx={fieldSx}
+                      error={Boolean(
+                        formik.touched.notes && formik.errors.notes
+                      )}
+                      helperText={
+                        formik.touched.notes ? formik.errors.notes : ""
+                      }
                     />
                   </Grid>
                 </FormSection>
@@ -202,7 +233,7 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
@@ -211,7 +242,7 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                     <Button
                       type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -222,7 +253,7 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
                         type="button"
                         variant="outlined"
                         onClick={() => router.push("/ledger-groups")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>

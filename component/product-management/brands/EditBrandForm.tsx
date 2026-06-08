@@ -7,9 +7,12 @@ import {
   themeConfig,
 } from "@/assets/constants";
 import { brands } from "@/assets/genericdata";
-import BackButton, { primaryButtonSx }from "@/component/common/BackButton";
+import BackButton, {
+  primaryButtonSx,
+  secondaryButtonSx,
+} from "@/component/common/BackButton";
 import FormSection from "@/component/common/FormSection";
-import { brandSchema } from "@/component/common/FormSection/validations";
+import { brandGroupSchema} from "@/component/common/FormSection/validations";
 import {
   Box,
   Button,
@@ -20,18 +23,14 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
+import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-import * as yup from "yup";
-
-
 
 export default function EditBrandPage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
   const { colors, borderRadius } = themeConfig;
@@ -42,6 +41,18 @@ export default function EditBrandPage({
   const brand = React.useMemo(() => {
     return brands.find((item) => item.id === id);
   }, [id]);
+
+  const brandTypes = Array.from(
+    new Set(brands.map((item) => item.brandType).filter(Boolean))
+  );
+
+  const brandGroups = Array.from(
+    new Set(brands.map((item) => item.brandGroup).filter(Boolean))
+  );
+
+  const categoriesList = Array.from(
+    new Set(brands.map((item) => item.category).filter(Boolean))
+  );
 
   const formik = useFormik({
     initialValues: {
@@ -80,26 +91,185 @@ export default function EditBrandPage({
       createdBy: brand?.createdBy || "",
     },
     enableReinitialize: true,
-    validationSchema:{brandSchema},
+    validationSchema: brandGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Brand Data Successfully:", values);
       router.push("/products/brands");
     },
   });
 
-  const brandTypes = Array.from(
-    new Set(brands.map((item) => item.brandType).filter(Boolean))
+  const textField = (
+    label: string,
+    name: string,
+    type: string = "text"
+  ) => (
+    <TextField
+      fullWidth
+      type={type}
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      slotProps={
+        type === "date"
+          ? {
+              inputLabel: {
+                shrink: true,
+              },
+            }
+          : undefined
+      }
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    />
   );
 
-  const brandGroups = Array.from(
-    new Set(brands.map((item) => item.brandGroup).filter(Boolean))
+  const selectField = (
+    label: string,
+    name: string,
+    options: string[]
+  ) => (
+    <TextField
+      select
+      fullWidth
+      label={label}
+      name={name}
+      value={(formik.values as any)[name]}
+      onChange={formik.handleChange}
+      onBlur={formik.handleBlur}
+      sx={fieldSx}
+      error={Boolean(
+        (formik.touched as any)[name] && (formik.errors as any)[name]
+      )}
+      helperText={
+        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
   );
 
-  const categoriesList = Array.from(
-    new Set(brands.map((item) => item.category).filter(Boolean))
-  );
+  const handleNext = async () => {
+    const errors = await formik.validateForm();
 
- 
+    if (step === 1) {
+      formik.setTouched(
+        {
+          brandId: true,
+          brandName: true,
+          brandLogo: true,
+          brandType: true,
+          brandGroup: true,
+          category: true,
+          status: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).brandId ||
+        (errors as any).brandName ||
+        (errors as any).brandLogo ||
+        (errors as any).brandType ||
+        (errors as any).brandGroup ||
+        (errors as any).category ||
+        (errors as any).status;
+
+      if (!hasError) setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      formik.setTouched(
+        {
+          contactPerson: true,
+          email: true,
+          phone: true,
+          website: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).contactPerson ||
+        (errors as any).email ||
+        (errors as any).phone ||
+        (errors as any).website;
+
+      if (!hasError) setStep(3);
+      return;
+    }
+
+    if (step === 3) {
+      formik.setTouched(
+        {
+          address: true,
+          city: true,
+          state: true,
+          country: true,
+          postalCode: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).address ||
+        (errors as any).city ||
+        (errors as any).state ||
+        (errors as any).country ||
+        (errors as any).postalCode;
+
+      if (!hasError) setStep(4);
+      return;
+    }
+
+    if (step === 4) {
+      formik.setTouched(
+        {
+          gstNumber: true,
+          panNumber: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).gstNumber || (errors as any).panNumber;
+
+      if (!hasError) setStep(5);
+      return;
+    }
+
+    if (step === 5) {
+      formik.setTouched(
+        {
+          totalProducts: true,
+          activeProducts: true,
+          totalOrders: true,
+          revenue: true,
+        },
+        true
+      );
+
+      const hasError =
+        (errors as any).totalProducts ||
+        (errors as any).activeProducts ||
+        (errors as any).totalOrders ||
+        (errors as any).revenue;
+
+      if (!hasError) setStep(6);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -139,8 +309,8 @@ export default function EditBrandPage({
             fontFamily: FONT_FAMILY.BODY,
           }}
         >
-          Step {step} of 6 - Update brand details, contact information, address,
-          tax details, and business statistics.
+          Step {step} of 6 - Update brand details, contact information,
+          address, tax details, and business statistics.
         </Typography>
 
         <FormikProvider value={formik}>
@@ -152,128 +322,34 @@ export default function EditBrandPage({
                   description="Update brand basic details, category, group, and status."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Brand ID"
-                      name="brandId"
-                      value={formik.values.brandId}
-                      onChange={formik.handleChange}
-                      placeholder="e.g. BRD-001"
-                    />
+                    {textField("Brand ID *", "brandId")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Brand Name *"
-                      name="brandName"
-                      value={formik.values.brandName}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.brandName &&
-                        Boolean(formik.errors.brandName)
-                      }
-                      helperText={
-                        formik.touched.brandName && formik.errors.brandName
-                      }
-                    />
+                    {textField("Brand Name *", "brandName")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Brand Logo URL"
-                      name="brandLogo"
-                      value={formik.values.brandLogo}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("Brand Logo URL *", "brandLogo")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Brand Type"
-                      name="brandType"
-                      value={formik.values.brandType}
-                      onChange={formik.handleChange}
-                    >
-                      {brandTypes.map((type) => (
-                        <MenuItem key={type} value={type}>
-                          {type}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField("Brand Type *", "brandType", brandTypes)}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Brand Group *"
-                      name="brandGroup"
-                      value={formik.values.brandGroup}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.brandGroup &&
-                        Boolean(formik.errors.brandGroup)
-                      }
-                      helperText={
-                        formik.touched.brandGroup && formik.errors.brandGroup
-                      }
-                    >
-                      {brandGroups.map((group) => (
-                        <MenuItem key={group} value={group}>
-                          {group}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField("Brand Group *", "brandGroup", brandGroups)}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Category *"
-                      name="category"
-                      value={formik.values.category}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.category &&
-                        Boolean(formik.errors.category)
-                      }
-                      helperText={
-                        formik.touched.category && formik.errors.category
-                      }
-                    >
-                      {categoriesList.map((cat) => (
-                        <MenuItem key={cat} value={cat}>
-                          {cat}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                    {selectField("Category *", "category", categoriesList)}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Status *"
-                      name="status"
-                      value={formik.values.status}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={
-                        formik.touched.status && Boolean(formik.errors.status)
-                      }
-                      helperText={formik.touched.status && formik.errors.status}
-                    >
-                      <MenuItem value="Active">Active</MenuItem>
-                      <MenuItem value="Inactive">Inactive</MenuItem>
-                    </TextField>
+                    {selectField("Status *", "status", [
+                      "Active",
+                      "Inactive",
+                    ])}
                   </Grid>
                 </FormSection>
               )}
@@ -283,31 +359,21 @@ export default function EditBrandPage({
                   title="2. Contact Information"
                   description="Update contact person and communication details."
                 >
-                  {[
-                    ["Contact Person *", "contactPerson"],
-                    ["Email *", "email"],
-                    ["Phone *", "phone"],
-                    ["Website", "website"],
-                  ].map(([label, name]) => (
-                    <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={
-                          (formik.touched as any)[name] &&
-                          Boolean((formik.errors as any)[name])
-                        }
-                        helperText={
-                          (formik.touched as any)[name] &&
-                          (formik.errors as any)[name]
-                        }
-                      />
-                    </Grid>
-                  ))}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Contact Person *", "contactPerson")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Email *", "email", "email")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Phone *", "phone")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Website *", "website")}
+                  </Grid>
                 </FormSection>
               )}
 
@@ -316,23 +382,25 @@ export default function EditBrandPage({
                   title="3. Address Information"
                   description="Update brand office or supplier address details."
                 >
-                  {[
-                    ["Address", "address"],
-                    ["City", "city"],
-                    ["State", "state"],
-                    ["Country", "country"],
-                    ["Postal Code", "postalCode"],
-                  ].map(([label, name]) => (
-                    <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                      />
-                    </Grid>
-                  ))}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Address *", "address")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("City *", "city")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("State *", "state")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Country *", "country")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Postal Code *", "postalCode")}
+                  </Grid>
                 </FormSection>
               )}
 
@@ -342,23 +410,11 @@ export default function EditBrandPage({
                   description="Update GST and PAN details if applicable."
                 >
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="GST Number"
-                      name="gstNumber"
-                      value={formik.values.gstNumber}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("GST Number *", "gstNumber")}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="PAN Number"
-                      name="panNumber"
-                      value={formik.values.panNumber}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("PAN Number *", "panNumber")}
                   </Grid>
                 </FormSection>
               )}
@@ -368,23 +424,21 @@ export default function EditBrandPage({
                   title="5. Business Statistics"
                   description="Update or review business performance values."
                 >
-                  {[
-                    ["Total Products", "totalProducts"],
-                    ["Active Products", "activeProducts"],
-                    ["Total Orders", "totalOrders"],
-                    ["Revenue", "revenue"],
-                  ].map(([label, name]) => (
-                    <Grid size={{ xs: 12, md: 6 }} key={name}>
-                      <TextField
-                        fullWidth
-                        type="number"
-                        label={label}
-                        name={name}
-                        value={(formik.values as any)[name]}
-                        onChange={formik.handleChange}
-                      />
-                    </Grid>
-                  ))}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Products *", "totalProducts", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Active Products *", "activeProducts", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Total Orders *", "totalOrders", "number")}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    {textField("Revenue *", "revenue", "number")}
+                  </Grid>
                 </FormSection>
               )}
 
@@ -394,27 +448,11 @@ export default function EditBrandPage({
                   description="Update description and internal notes."
                 >
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Description"
-                      name="description"
-                      value={formik.values.description}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("Description *", "description")}
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      minRows={3}
-                      label="Notes"
-                      name="notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                    />
+                    {textField("Notes *", "notes")}
                   </Grid>
                 </FormSection>
               )}
@@ -453,18 +491,20 @@ export default function EditBrandPage({
                   }}
                 >
                   <Button
+                    type="button"
                     variant="outlined"
                     disabled={step === 1}
                     onClick={() => setStep((prev) => prev - 1)}
-                    sx={primaryButtonSx}
+                    sx={secondaryButtonSx}
                   >
                     Back
                   </Button>
 
                   {step < 6 ? (
                     <Button
+                      type="button"
                       variant="contained"
-                      onClick={() => setStep((prev) => prev + 1)}
+                      onClick={handleNext}
                       sx={primaryButtonSx}
                     >
                       Save & Next
@@ -472,9 +512,10 @@ export default function EditBrandPage({
                   ) : (
                     <Box sx={{ display: "flex", gap: 2 }}>
                       <Button
+                        type="button"
                         variant="outlined"
                         onClick={() => router.push("/products/brands")}
-                        sx={primaryButtonSx}
+                        sx={secondaryButtonSx}
                       >
                         Cancel
                       </Button>
