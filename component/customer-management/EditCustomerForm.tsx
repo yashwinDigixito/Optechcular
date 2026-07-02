@@ -101,7 +101,7 @@ export default function EditCustomerForm({ customer }: Props) {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -116,10 +116,10 @@ export default function EditCustomerForm({ customer }: Props) {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -141,12 +141,12 @@ export default function EditCustomerForm({ customer }: Props) {
       );
 
       const hasError =
-        (errors as any).id ||
-        (errors as any).customerId ||
-        (errors as any).customerName ||
-        (errors as any).fullName ||
-        (errors as any).customerType ||
-        (errors as any).status;
+        (errors as Record<string, string>).id ||
+        (errors as Record<string, string>).customerId ||
+        (errors as Record<string, string>).customerName ||
+        (errors as Record<string, string>).fullName ||
+        (errors as Record<string, string>).customerType ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(2);
       return;
@@ -163,9 +163,9 @@ export default function EditCustomerForm({ customer }: Props) {
       );
 
       const hasError =
-        (errors as any).email ||
-        (errors as any).phone ||
-        (errors as any).alternatePhone;
+        (errors as Record<string, string>).email ||
+        (errors as Record<string, string>).phone ||
+        (errors as Record<string, string>).alternatePhone;
 
       if (!hasError) setStep(3);
       return;
@@ -186,13 +186,13 @@ export default function EditCustomerForm({ customer }: Props) {
       );
 
       const hasError =
-        (errors as any).addressLine1 ||
-        (errors as any).addressLine2 ||
-        (errors as any).address ||
-        (errors as any).city ||
-        (errors as any).state ||
-        (errors as any).country ||
-        (errors as any).postalCode;
+        (errors as Record<string, string>).addressLine1 ||
+        (errors as Record<string, string>).addressLine2 ||
+        (errors as Record<string, string>).address ||
+        (errors as Record<string, string>).city ||
+        (errors as Record<string, string>).state ||
+        (errors as Record<string, string>).country ||
+        (errors as Record<string, string>).postalCode;
 
       if (!hasError) setStep(4);
       return;
@@ -211,11 +211,11 @@ export default function EditCustomerForm({ customer }: Props) {
       );
 
       const hasError =
-        (errors as any).salesPerson ||
-        (errors as any).customerGroup ||
-        (errors as any).totalOrders ||
-        (errors as any).totalRevenue ||
-        (errors as any).lastOrderDate;
+        (errors as Record<string, string>).salesPerson ||
+        (errors as Record<string, string>).customerGroup ||
+        (errors as Record<string, string>).totalOrders ||
+        (errors as Record<string, string>).totalRevenue ||
+        (errors as Record<string, string>).lastOrderDate;
 
       if (!hasError) setStep(5);
       return;
@@ -233,10 +233,10 @@ export default function EditCustomerForm({ customer }: Props) {
       );
 
       const hasError =
-        (errors as any).paymentMethod ||
-        (errors as any).outstandingAmount ||
-        (errors as any).creditLimit ||
-        (errors as any).gstNumber;
+        (errors as Record<string, string>).paymentMethod ||
+        (errors as Record<string, string>).outstandingAmount ||
+        (errors as Record<string, string>).creditLimit ||
+        (errors as Record<string, string>).gstNumber;
 
       if (!hasError) setStep(6);
     }

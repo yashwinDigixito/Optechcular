@@ -21,7 +21,7 @@ export default function BrandManagementPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [brandGroup, setBrandGroup] = useState("");
-  const [brandData, setBrandData] = useState<Brand[]>(brands);
+  const [brandData, setBrandData] = useState<Brand[]>(brands as unknown as Brand[]);
 
   const brandCount = {
     all: brandData.length,

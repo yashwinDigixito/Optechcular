@@ -57,10 +57,10 @@ export function EditableInfoLine({
   name: string;
   isEdit: boolean;
 }) {
-  const formik = useFormikContext<any>();
+  const formik = useFormikContext<Record<string, string | number | boolean>>();
 
   if (!isEdit) {
-    return <InfoLine label={label} value={formik.values[name]} />;
+    return <InfoLine label={label} value={String(formik.values[name])} />;
   }
 
   return (
@@ -81,7 +81,7 @@ export function EditableInfoLine({
 }
 
 export function EditableTextField({ name }: { name: string }) {
-  const formik = useFormikContext<any>();
+  const formik = useFormikContext<Record<string, string | number | boolean>>();
   const error = Boolean(formik.touched[name] && formik.errors[name]);
 
   return (
@@ -89,7 +89,7 @@ export function EditableTextField({ name }: { name: string }) {
       fullWidth
       size="small"
       name={name}
-      value={formik.values[name]}
+      value={String(formik.values[name])}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       error={error}

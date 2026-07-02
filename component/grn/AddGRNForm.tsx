@@ -222,7 +222,7 @@ export default function AddGRNForm() {
     );
 
     const hasStep4Error = formik.values.grnItems.some((_, index) => {
-      const itemError = (errors as any).grnItems?.[index];
+      const itemError = (errors as unknown as Record<string, Record<string, string>[]>).grnItems?.[index];
 
       return (
         itemError?.barcode ||
@@ -267,7 +267,7 @@ export default function AddGRNForm() {
     );
 
     const hasStep5Error = formik.values.grnItems.some((_, index) => {
-      const itemError = (errors as any).grnItems?.[index];
+      const itemError = (errors as unknown as Record<string, Record<string, string>[]>).grnItems?.[index];
 
       return (
         itemError?.batchNo ||
@@ -299,7 +299,7 @@ export default function AddGRNForm() {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -313,11 +313,11 @@ export default function AddGRNForm() {
             : undefined
         }
         error={
-          (formik.touched as any)[name] &&
-          Boolean((formik.errors as any)[name])
+          (formik.touched as unknown as Record<string, boolean>)[name] &&
+          Boolean((formik.errors as unknown as Record<string, string>)[name])
         }
         helperText={
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         }
       />
     </Grid>

@@ -68,15 +68,15 @@ export default function EditLedgerForm({ ledger }: Props) {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -91,15 +91,15 @@ export default function EditLedgerForm({ ledger }: Props) {
       fullWidth
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     >
       {options.map((option) => (
@@ -117,15 +117,15 @@ export default function EditLedgerForm({ ledger }: Props) {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -145,10 +145,10 @@ export default function EditLedgerForm({ ledger }: Props) {
       );
 
       const hasError =
-        (errors as any).ledgerName ||
-        (errors as any).ledgerGroup ||
-        (errors as any).balanceType ||
-        (errors as any).status;
+        (errors as Record<string, string>).ledgerName ||
+        (errors as Record<string, string>).ledgerGroup ||
+        (errors as Record<string, string>).balanceType ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(2);
       return;
@@ -164,8 +164,8 @@ export default function EditLedgerForm({ ledger }: Props) {
       );
 
       const hasError =
-        (errors as any).openingBalance ||
-        (errors as any).currentBalance;
+        (errors as Record<string, string>).openingBalance ||
+        (errors as Record<string, string>).currentBalance;
 
       if (!hasError) setStep(3);
     }

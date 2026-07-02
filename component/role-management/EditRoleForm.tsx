@@ -110,9 +110,9 @@ export default function EditRoleForm({ role }: Props) {
     );
 
     const hasError =
-      (errors as any).roleName ||
-      (errors as any).status ||
-      (errors as any).description;
+      (errors as Record<string, string>).roleName ||
+      (errors as Record<string, string>).status ||
+      (errors as Record<string, string>).description;
 
     if (!hasError) {
       setStep(2);

@@ -59,7 +59,7 @@ export default function AddLedgerGroupForm() {
       );
 
       const hasError =
-        (errors as any).groupName || (errors as any).status;
+        (errors as Record<string, string>).groupName || (errors as Record<string, string>).status;
 
       if (!hasError) {
         setStep(2);

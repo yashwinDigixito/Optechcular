@@ -82,15 +82,15 @@ export default function EditFramePage({
         fullWidth
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       >
         {options.map((option) => (
@@ -114,15 +114,15 @@ export default function EditFramePage({
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -145,12 +145,12 @@ export default function EditFramePage({
       );
 
       const hasError =
-        (errors as any).brand ||
-        (errors as any).modelNo ||
-        (errors as any).rimType ||
-        (errors as any).rimShape ||
-        (errors as any).templeMaterial ||
-        (errors as any).frontMaterial;
+        (errors as Record<string, string>).brand ||
+        (errors as Record<string, string>).modelNo ||
+        (errors as Record<string, string>).rimType ||
+        (errors as Record<string, string>).rimShape ||
+        (errors as Record<string, string>).templeMaterial ||
+        (errors as Record<string, string>).frontMaterial;
 
       if (!hasError) setStep(2);
       return;
@@ -169,11 +169,11 @@ export default function EditFramePage({
       );
 
       const hasError =
-        (errors as any).category ||
-        (errors as any).gender ||
-        (errors as any).hsn ||
-        (errors as any).tax ||
-        (errors as any).captureSerialNo;
+        (errors as Record<string, string>).category ||
+        (errors as Record<string, string>).gender ||
+        (errors as Record<string, string>).hsn ||
+        (errors as Record<string, string>).tax ||
+        (errors as Record<string, string>).captureSerialNo;
 
       if (!hasError) setStep(3);
     }

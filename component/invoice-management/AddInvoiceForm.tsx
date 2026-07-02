@@ -98,7 +98,7 @@ export default function AddInvoiceForm() {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -112,12 +112,12 @@ export default function AddInvoiceForm() {
             : undefined
         }
         error={Boolean(
-          (formik.touched as any)[name] &&
-            (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] &&
+            (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name]
-            ? (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name]
+            ? (formik.errors as unknown as Record<string, string>)[name]
             : ""
         }
       />
@@ -132,7 +132,7 @@ export default function AddInvoiceForm() {
         minRows={3}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -142,12 +142,12 @@ export default function AddInvoiceForm() {
           },
         }}
         error={Boolean(
-          (formik.touched as any)[name] &&
-            (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] &&
+            (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name]
-            ? (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name]
+            ? (formik.errors as unknown as Record<string, string>)[name]
             : ""
         }
       />
@@ -170,11 +170,11 @@ export default function AddInvoiceForm() {
       );
 
       const hasError =
-        (errors as any).invoiceId ||
-        (errors as any).invoiceNo ||
-        (errors as any).orderNo ||
-        (errors as any).invoiceDate ||
-        (errors as any).dueDate;
+        (errors as Record<string, string>).invoiceId ||
+        (errors as Record<string, string>).invoiceNo ||
+        (errors as Record<string, string>).orderNo ||
+        (errors as Record<string, string>).invoiceDate ||
+        (errors as Record<string, string>).dueDate;
 
       if (!hasError) setStep(2);
       return;
@@ -193,11 +193,11 @@ export default function AddInvoiceForm() {
       );
 
       const hasError =
-        (errors as any).customerName ||
-        (errors as any).email ||
-        (errors as any).phone ||
-        (errors as any).billingAddress ||
-        (errors as any).shippingAddress;
+        (errors as Record<string, string>).customerName ||
+        (errors as Record<string, string>).email ||
+        (errors as Record<string, string>).phone ||
+        (errors as Record<string, string>).billingAddress ||
+        (errors as Record<string, string>).shippingAddress;
 
       if (!hasError) setStep(3);
       return;
@@ -221,16 +221,16 @@ export default function AddInvoiceForm() {
       );
 
       const hasError =
-        (errors as any).productName ||
-        (errors as any).productType ||
-        (errors as any).category ||
-        (errors as any).brand ||
-        (errors as any).brandGroup ||
-        (errors as any).material ||
-        (errors as any).quantity ||
-        (errors as any).unitPrice ||
-        (errors as any).tax ||
-        (errors as any).discount;
+        (errors as Record<string, string>).productName ||
+        (errors as Record<string, string>).productType ||
+        (errors as Record<string, string>).category ||
+        (errors as Record<string, string>).brand ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).material ||
+        (errors as Record<string, string>).quantity ||
+        (errors as Record<string, string>).unitPrice ||
+        (errors as Record<string, string>).tax ||
+        (errors as Record<string, string>).discount;
 
       if (!hasError) setStep(4);
       return;
@@ -251,13 +251,13 @@ export default function AddInvoiceForm() {
       );
 
       const hasError =
-        (errors as any).lineTotal ||
-        (errors as any).subtotal ||
-        (errors as any).taxAmount ||
-        (errors as any).discountAmount ||
-        (errors as any).shippingCharge ||
-        (errors as any).paidAmount ||
-        (errors as any).balanceDue;
+        (errors as Record<string, string>).lineTotal ||
+        (errors as Record<string, string>).subtotal ||
+        (errors as Record<string, string>).taxAmount ||
+        (errors as Record<string, string>).discountAmount ||
+        (errors as Record<string, string>).shippingCharge ||
+        (errors as Record<string, string>).paidAmount ||
+        (errors as Record<string, string>).balanceDue;
 
       if (!hasError) setStep(5);
       return;
@@ -276,11 +276,11 @@ export default function AddInvoiceForm() {
       );
 
       const hasError =
-        (errors as any).invoiceStatus ||
-        (errors as any).paymentStatus ||
-        (errors as any).paymentMethod ||
-        (errors as any).transactionId ||
-        (errors as any).notes;
+        (errors as Record<string, string>).invoiceStatus ||
+        (errors as Record<string, string>).paymentStatus ||
+        (errors as Record<string, string>).paymentMethod ||
+        (errors as Record<string, string>).transactionId ||
+        (errors as Record<string, string>).notes;
 
       if (!hasError) setStep(6);
     }

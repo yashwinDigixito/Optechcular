@@ -98,9 +98,9 @@ export default function RoleForm() {
     );
 
     const hasError =
-      (errors as any).roleName ||
-      (errors as any).status ||
-      (errors as any).description;
+      (errors as Record<string, string>).roleName ||
+      (errors as Record<string, string>).status ||
+      (errors as Record<string, string>).description;
 
     if (!hasError) {
       setStep(2);

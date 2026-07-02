@@ -96,7 +96,7 @@ export default function EditBrandGroupPage({
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -110,10 +110,10 @@ export default function EditBrandGroupPage({
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -125,7 +125,7 @@ export default function EditBrandGroupPage({
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -135,10 +135,10 @@ export default function EditBrandGroupPage({
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -153,15 +153,15 @@ export default function EditBrandGroupPage({
       fullWidth
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     >
       {options.map((option) => (
@@ -190,13 +190,13 @@ export default function EditBrandGroupPage({
       );
 
       const hasError =
-        (errors as any).groupId ||
-        (errors as any).groupName ||
-        (errors as any).groupType ||
-        (errors as any).parentCategory ||
-        (errors as any).priorityLevel ||
-        (errors as any).status ||
-        (errors as any).description;
+        (errors as Record<string, string>).groupId ||
+        (errors as Record<string, string>).groupName ||
+        (errors as Record<string, string>).groupType ||
+        (errors as Record<string, string>).parentCategory ||
+        (errors as Record<string, string>).priorityLevel ||
+        (errors as Record<string, string>).status ||
+        (errors as Record<string, string>).description;
 
       if (!hasError) setStep(2);
       return;
@@ -215,11 +215,11 @@ export default function EditBrandGroupPage({
       );
 
       const hasError =
-        (errors as any).totalBrands ||
-        (errors as any).activeBrands ||
-        (errors as any).totalProducts ||
-        (errors as any).revenueContribution ||
-        (errors as any).displayOrder;
+        (errors as Record<string, string>).totalBrands ||
+        (errors as Record<string, string>).activeBrands ||
+        (errors as Record<string, string>).totalProducts ||
+        (errors as Record<string, string>).revenueContribution ||
+        (errors as Record<string, string>).displayOrder;
 
       if (!hasError) setStep(3);
       return;
@@ -236,9 +236,9 @@ export default function EditBrandGroupPage({
       );
 
       const hasError =
-        (errors as any).managerName ||
-        (errors as any).managerEmail ||
-        (errors as any).managerPhone;
+        (errors as Record<string, string>).managerName ||
+        (errors as Record<string, string>).managerEmail ||
+        (errors as Record<string, string>).managerPhone;
 
       if (!hasError) setStep(4);
     }

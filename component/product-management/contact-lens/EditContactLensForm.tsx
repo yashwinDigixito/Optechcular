@@ -95,7 +95,7 @@ export default function EditContactLensPage({
   });
 
   const errorText = (name: string) =>
-    (formik.touched as any)[name] ? (formik.errors as any)[name] : "";
+    (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : "";
 
   const handleNext = async () => {
     const errors = await formik.validateForm();

@@ -86,7 +86,7 @@ export default function AddOrderForm() {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -100,12 +100,12 @@ export default function AddOrderForm() {
             : undefined
         }
         error={Boolean(
-          (formik.touched as any)[name] &&
-            (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] &&
+            (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name]
-            ? (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name]
+            ? (formik.errors as unknown as Record<string, string>)[name]
             : ""
         }
       />
@@ -120,7 +120,7 @@ export default function AddOrderForm() {
         minRows={3}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -130,12 +130,12 @@ export default function AddOrderForm() {
           },
         }}
         error={Boolean(
-          (formik.touched as any)[name] &&
-            (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] &&
+            (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name]
-            ? (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name]
+            ? (formik.errors as unknown as Record<string, string>)[name]
             : ""
         }
       />
@@ -160,13 +160,13 @@ export default function AddOrderForm() {
       );
 
       const hasError =
-        (errors as any).orderNo ||
-        (errors as any).customerName ||
-        (errors as any).email ||
-        (errors as any).phone ||
-        (errors as any).salesPerson ||
-        (errors as any).orderSource ||
-        (errors as any).orderDate;
+        (errors as Record<string, string>).orderNo ||
+        (errors as Record<string, string>).customerName ||
+        (errors as Record<string, string>).email ||
+        (errors as Record<string, string>).phone ||
+        (errors as Record<string, string>).salesPerson ||
+        (errors as Record<string, string>).orderSource ||
+        (errors as Record<string, string>).orderDate;
 
       if (!hasError) setStep(2);
       return;
@@ -189,15 +189,15 @@ export default function AddOrderForm() {
       );
 
       const hasError =
-        (errors as any).productType ||
-        (errors as any).category ||
-        (errors as any).brand ||
-        (errors as any).brandGroup ||
-        (errors as any).material ||
-        (errors as any).rimShape ||
-        (errors as any).productName ||
-        (errors as any).productSku ||
-        (errors as any).productVariant;
+        (errors as Record<string, string>).productType ||
+        (errors as Record<string, string>).category ||
+        (errors as Record<string, string>).brand ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).material ||
+        (errors as Record<string, string>).rimShape ||
+        (errors as Record<string, string>).productName ||
+        (errors as Record<string, string>).productSku ||
+        (errors as Record<string, string>).productVariant;
 
       if (!hasError) setStep(3);
       return;
@@ -218,13 +218,13 @@ export default function AddOrderForm() {
       );
 
       const hasError =
-        (errors as any).quantity ||
-        (errors as any).productPrice ||
-        (errors as any).subtotal ||
-        (errors as any).discount ||
-        (errors as any).tax ||
-        (errors as any).shippingCharge ||
-        (errors as any).totalAmount;
+        (errors as Record<string, string>).quantity ||
+        (errors as Record<string, string>).productPrice ||
+        (errors as Record<string, string>).subtotal ||
+        (errors as Record<string, string>).discount ||
+        (errors as Record<string, string>).tax ||
+        (errors as Record<string, string>).shippingCharge ||
+        (errors as Record<string, string>).totalAmount;
 
       if (!hasError) setStep(4);
       return;
@@ -243,11 +243,11 @@ export default function AddOrderForm() {
       );
 
       const hasError =
-        (errors as any).paymentStatus ||
-        (errors as any).paymentMethod ||
-        (errors as any).transactionId ||
-        (errors as any).paidAmount ||
-        (errors as any).paymentDue;
+        (errors as Record<string, string>).paymentStatus ||
+        (errors as Record<string, string>).paymentMethod ||
+        (errors as Record<string, string>).transactionId ||
+        (errors as Record<string, string>).paidAmount ||
+        (errors as Record<string, string>).paymentDue;
 
       if (!hasError) setStep(5);
       return;
@@ -263,8 +263,8 @@ export default function AddOrderForm() {
       );
 
       const hasError =
-        (errors as any).status ||
-        (errors as any).deliveryStatus;
+        (errors as Record<string, string>).status ||
+        (errors as Record<string, string>).deliveryStatus;
 
       if (!hasError) setStep(6);
       return;

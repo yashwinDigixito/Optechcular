@@ -89,7 +89,7 @@ export default function BrandForm() {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -104,10 +104,10 @@ export default function BrandForm() {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -122,15 +122,15 @@ export default function BrandForm() {
       fullWidth
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     >
       {options.map((option) => (
@@ -159,13 +159,13 @@ export default function BrandForm() {
       );
 
       const hasError =
-        (errors as any).brandId ||
-        (errors as any).brandName ||
-        (errors as any).brandLogo ||
-        (errors as any).brandType ||
-        (errors as any).brandGroup ||
-        (errors as any).category ||
-        (errors as any).status;
+        (errors as Record<string, string>).brandId ||
+        (errors as Record<string, string>).brandName ||
+        (errors as Record<string, string>).brandLogo ||
+        (errors as Record<string, string>).brandType ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).category ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(2);
       return;
@@ -183,10 +183,10 @@ export default function BrandForm() {
       );
 
       const hasError =
-        (errors as any).contactPerson ||
-        (errors as any).email ||
-        (errors as any).phone ||
-        (errors as any).website;
+        (errors as Record<string, string>).contactPerson ||
+        (errors as Record<string, string>).email ||
+        (errors as Record<string, string>).phone ||
+        (errors as Record<string, string>).website;
 
       if (!hasError) setStep(3);
       return;
@@ -205,11 +205,11 @@ export default function BrandForm() {
       );
 
       const hasError =
-        (errors as any).address ||
-        (errors as any).city ||
-        (errors as any).state ||
-        (errors as any).country ||
-        (errors as any).postalCode;
+        (errors as Record<string, string>).address ||
+        (errors as Record<string, string>).city ||
+        (errors as Record<string, string>).state ||
+        (errors as Record<string, string>).country ||
+        (errors as Record<string, string>).postalCode;
 
       if (!hasError) setStep(4);
       return;
@@ -225,7 +225,7 @@ export default function BrandForm() {
       );
 
       const hasError =
-        (errors as any).gstNumber || (errors as any).panNumber;
+        (errors as Record<string, string>).gstNumber || (errors as Record<string, string>).panNumber;
 
       if (!hasError) setStep(5);
       return;
@@ -243,10 +243,10 @@ export default function BrandForm() {
       );
 
       const hasError =
-        (errors as any).totalProducts ||
-        (errors as any).activeProducts ||
-        (errors as any).totalOrders ||
-        (errors as any).revenue;
+        (errors as Record<string, string>).totalProducts ||
+        (errors as Record<string, string>).activeProducts ||
+        (errors as Record<string, string>).totalOrders ||
+        (errors as Record<string, string>).revenue;
 
       if (!hasError) setStep(6);
       return;

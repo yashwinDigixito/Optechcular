@@ -2,7 +2,7 @@ export const fieldSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: "#fff",
-    fontSize: "13px",
+    fontSize: "15px",
 
     "& input": {
       fontWeight: 600,
@@ -20,8 +20,18 @@ export const fieldSx = {
   },
 
   "& .MuiInputLabel-root": {
-    fontSize: "12px",
+    fontSize: "14px",
     fontWeight: 600,
+  },
+
+ 
+  "& .MuiInputLabel-root.MuiInputLabel-shrink": {
+    transform: "translate(14px, -9px) scale(0.90)", 
+  },
+
+  "& .MuiOutlinedInput-root fieldset legend": {
+  
+    fontSize: "0.90em", 
   },
 
   "& .MuiInputLabel-root.Mui-error": {
@@ -42,7 +52,7 @@ export const fieldSx = {
   "& .MuiFormHelperText-root": {
     marginLeft: 0,
     marginTop: "4px",
-    fontSize: "11px",
+    fontSize: "14px",
     fontWeight: 600,
     color: "#DC2626",
   },

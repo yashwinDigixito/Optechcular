@@ -75,7 +75,7 @@ export default function AddInventoryForm() {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -90,10 +90,10 @@ export default function AddInventoryForm() {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -105,7 +105,7 @@ export default function AddInventoryForm() {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -115,10 +115,10 @@ export default function AddInventoryForm() {
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -142,14 +142,14 @@ export default function AddInventoryForm() {
       );
 
       const hasError =
-        (errors as any).productName ||
-        (errors as any).sku ||
-        (errors as any).barcode ||
-        (errors as any).category ||
-        (errors as any).brand ||
-        (errors as any).brandGroup ||
-        (errors as any).material ||
-        (errors as any).rimShape;
+        (errors as Record<string, string>).productName ||
+        (errors as Record<string, string>).sku ||
+        (errors as Record<string, string>).barcode ||
+        (errors as Record<string, string>).category ||
+        (errors as Record<string, string>).brand ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).material ||
+        (errors as Record<string, string>).rimShape;
 
       if (!hasError) setStep(2);
       return;
@@ -167,10 +167,10 @@ export default function AddInventoryForm() {
       );
 
       const hasError =
-        (errors as any).branch ||
-        (errors as any).stock ||
-        (errors as any).minStock ||
-        (errors as any).unitOfMeasure;
+        (errors as Record<string, string>).branch ||
+        (errors as Record<string, string>).stock ||
+        (errors as Record<string, string>).minStock ||
+        (errors as Record<string, string>).unitOfMeasure;
 
       if (!hasError) setStep(3);
       return;
@@ -188,10 +188,10 @@ export default function AddInventoryForm() {
       );
 
       const hasError =
-        (errors as any).costPrice ||
-        (errors as any).price ||
-        (errors as any).currency ||
-        (errors as any).status;
+        (errors as Record<string, string>).costPrice ||
+        (errors as Record<string, string>).price ||
+        (errors as Record<string, string>).currency ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(4);
       return;

@@ -829,6 +829,7 @@ export interface FrameVariation {
   price: number | "";
   buyingPrice: number | "";
   sellingPrice: number | "";
+  images?: VariationImage[];
 }
 
 

@@ -84,7 +84,7 @@ export default function CategoryForm() {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -99,10 +99,10 @@ export default function CategoryForm() {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -117,15 +117,15 @@ export default function CategoryForm() {
       fullWidth
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     >
       {options.map((option) => (
@@ -143,7 +143,7 @@ export default function CategoryForm() {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -153,10 +153,10 @@ export default function CategoryForm() {
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -180,14 +180,14 @@ export default function CategoryForm() {
       );
 
       const hasError =
-        (errors as any).categoryId ||
-        (errors as any).categoryName ||
-        (errors as any).categoryCode ||
-        (errors as any).categoryType ||
-        (errors as any).parentCategory ||
-        (errors as any).priorityLevel ||
-        (errors as any).status ||
-        (errors as any).description;
+        (errors as Record<string, string>).categoryId ||
+        (errors as Record<string, string>).categoryName ||
+        (errors as Record<string, string>).categoryCode ||
+        (errors as Record<string, string>).categoryType ||
+        (errors as Record<string, string>).parentCategory ||
+        (errors as Record<string, string>).priorityLevel ||
+        (errors as Record<string, string>).status ||
+        (errors as Record<string, string>).description;
 
       if (!hasError) setStep(2);
       return;
@@ -208,13 +208,13 @@ export default function CategoryForm() {
       );
 
       const hasError =
-        (errors as any).totalProducts ||
-        (errors as any).activeProducts ||
-        (errors as any).totalBrands ||
-        (errors as any).revenueContribution ||
-        (errors as any).stockQuantity ||
-        (errors as any).lowStockProducts ||
-        (errors as any).displayOrder;
+        (errors as Record<string, string>).totalProducts ||
+        (errors as Record<string, string>).activeProducts ||
+        (errors as Record<string, string>).totalBrands ||
+        (errors as Record<string, string>).revenueContribution ||
+        (errors as Record<string, string>).stockQuantity ||
+        (errors as Record<string, string>).lowStockProducts ||
+        (errors as Record<string, string>).displayOrder;
 
       if (!hasError) setStep(3);
       return;

@@ -84,7 +84,7 @@ export default function EditStoreForm({ store }: Props) {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         placeholder={placeholder}
@@ -99,10 +99,10 @@ export default function EditStoreForm({ store }: Props) {
             : undefined
         }
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -119,15 +119,15 @@ export default function EditStoreForm({ store }: Props) {
         fullWidth
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       >
         {options.map((option) => (
@@ -151,16 +151,16 @@ export default function EditStoreForm({ store }: Props) {
         minRows={3}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         placeholder={placeholder}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -183,12 +183,12 @@ export default function EditStoreForm({ store }: Props) {
       );
 
       const hasError =
-        (errors as any).id ||
-        (errors as any).storeName ||
-        (errors as any).storeCode ||
-        (errors as any).storeType ||
-        (errors as any).status ||
-        (errors as any).createdOn;
+        (errors as Record<string, string>).id ||
+        (errors as Record<string, string>).storeName ||
+        (errors as Record<string, string>).storeCode ||
+        (errors as Record<string, string>).storeType ||
+        (errors as Record<string, string>).status ||
+        (errors as Record<string, string>).createdOn;
 
       if (!hasError) setStep(2);
       return;
@@ -207,11 +207,11 @@ export default function EditStoreForm({ store }: Props) {
       );
 
       const hasError =
-        (errors as any).manager ||
-        (errors as any).operatingHours ||
-        (errors as any).phone ||
-        (errors as any).email ||
-        (errors as any).location;
+        (errors as Record<string, string>).manager ||
+        (errors as Record<string, string>).operatingHours ||
+        (errors as Record<string, string>).phone ||
+        (errors as Record<string, string>).email ||
+        (errors as Record<string, string>).location;
 
       if (!hasError) setStep(3);
     }

@@ -72,7 +72,7 @@ export default function EditExpenseForm({ expense }: Props) {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -86,10 +86,10 @@ export default function EditExpenseForm({ expense }: Props) {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -104,15 +104,15 @@ export default function EditExpenseForm({ expense }: Props) {
       fullWidth
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     >
       {options.map((option) => (
@@ -130,7 +130,7 @@ export default function EditExpenseForm({ expense }: Props) {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -140,10 +140,10 @@ export default function EditExpenseForm({ expense }: Props) {
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -163,10 +163,10 @@ export default function EditExpenseForm({ expense }: Props) {
       );
 
       const hasError =
-        (errors as any).expenseName ||
-        (errors as any).ledger ||
-        (errors as any).amount ||
-        (errors as any).expenseDate;
+        (errors as Record<string, string>).expenseName ||
+        (errors as Record<string, string>).ledger ||
+        (errors as Record<string, string>).amount ||
+        (errors as Record<string, string>).expenseDate;
 
       if (!hasError) setStep(2);
       return;
@@ -182,7 +182,7 @@ export default function EditExpenseForm({ expense }: Props) {
       );
 
       const hasError =
-        (errors as any).paymentMethod || (errors as any).status;
+        (errors as Record<string, string>).paymentMethod || (errors as Record<string, string>).status;
 
       if (!hasError) setStep(3);
     }

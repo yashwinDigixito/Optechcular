@@ -121,8 +121,8 @@ export default function SidebarMenu({ collapsed }: Props) {
     }, 250);
   };
 
-  const isChildActive = (menu: any) =>
-    Boolean(menu.children?.some((child: any) => pathname === child.path));
+  const isChildActive = (menu: Record<string, unknown>) =>
+    Boolean((menu.children as Record<string, unknown>[])?.some((child: Record<string, unknown>) => pathname === child.path));
 
   return (
     <Drawer

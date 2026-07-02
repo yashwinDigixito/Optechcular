@@ -77,7 +77,7 @@ export default function RimShapeForm() {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -92,10 +92,10 @@ export default function RimShapeForm() {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -107,7 +107,7 @@ export default function RimShapeForm() {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -117,10 +117,10 @@ export default function RimShapeForm() {
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -144,14 +144,14 @@ export default function RimShapeForm() {
       );
 
       const hasError =
-        (errors as any).rimShapeId ||
-        (errors as any).rimShapeCode ||
-        (errors as any).shapeName ||
-        (errors as any).shapeCategory ||
-        (errors as any).applicableFor ||
-        (errors as any).categoryName ||
-        (errors as any).brandGroup ||
-        (errors as any).status;
+        (errors as Record<string, string>).rimShapeId ||
+        (errors as Record<string, string>).rimShapeCode ||
+        (errors as Record<string, string>).shapeName ||
+        (errors as Record<string, string>).shapeCategory ||
+        (errors as Record<string, string>).applicableFor ||
+        (errors as Record<string, string>).categoryName ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(2);
       return;
@@ -168,9 +168,9 @@ export default function RimShapeForm() {
       );
 
       const hasError =
-        (errors as any).linkedBrands ||
-        (errors as any).materialUsed ||
-        (errors as any).totalProducts;
+        (errors as Record<string, string>).linkedBrands ||
+        (errors as Record<string, string>).materialUsed ||
+        (errors as Record<string, string>).totalProducts;
 
       if (!hasError) setStep(3);
       return;

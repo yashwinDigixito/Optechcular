@@ -96,7 +96,7 @@ export default function AddSalesTargetForm() {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -110,10 +110,10 @@ export default function AddSalesTargetForm() {
             : undefined
         }
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -130,15 +130,15 @@ export default function AddSalesTargetForm() {
         fullWidth
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       >
         {options.map((option) => (
@@ -158,15 +158,15 @@ export default function AddSalesTargetForm() {
         minRows={3}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -186,9 +186,9 @@ export default function AddSalesTargetForm() {
       );
 
       const hasError =
-        (errors as any).targetId ||
-        (errors as any).salesPersonId ||
-        (errors as any).salesPersonName;
+        (errors as Record<string, string>).targetId ||
+        (errors as Record<string, string>).salesPersonId ||
+        (errors as Record<string, string>).salesPersonName;
 
       if (!hasError) setStep(2);
       return;
@@ -206,10 +206,10 @@ export default function AddSalesTargetForm() {
       );
 
       const hasError =
-        (errors as any).targetAmount ||
-        (errors as any).achievedAmount ||
-        (errors as any).dueDate ||
-        (errors as any).month;
+        (errors as Record<string, string>).targetAmount ||
+        (errors as Record<string, string>).achievedAmount ||
+        (errors as Record<string, string>).dueDate ||
+        (errors as Record<string, string>).month;
 
       if (!hasError) setStep(3);
       return;
@@ -226,9 +226,9 @@ export default function AddSalesTargetForm() {
       );
 
       const hasError =
-        (errors as any).status ||
-        (errors as any).createdOn ||
-        (errors as any).createdBy;
+        (errors as Record<string, string>).status ||
+        (errors as Record<string, string>).createdOn ||
+        (errors as Record<string, string>).createdBy;
 
       if (!hasError) setStep(4);
     }

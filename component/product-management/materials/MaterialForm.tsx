@@ -81,7 +81,7 @@ export default function MaterialForm() {
       type={type}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       placeholder={placeholder}
@@ -96,10 +96,10 @@ export default function MaterialForm() {
           : undefined
       }
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -111,7 +111,7 @@ export default function MaterialForm() {
       minRows={3}
       label={label}
       name={name}
-      value={(formik.values as any)[name]}
+      value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
       onChange={formik.handleChange}
       onBlur={formik.handleBlur}
       sx={fieldSx}
@@ -121,10 +121,10 @@ export default function MaterialForm() {
         },
       }}
       error={Boolean(
-        (formik.touched as any)[name] && (formik.errors as any)[name]
+        (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
       )}
       helperText={
-        (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+        (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
       }
     />
   );
@@ -148,14 +148,14 @@ export default function MaterialForm() {
       );
 
       const hasError =
-        (errors as any).materialId ||
-        (errors as any).materialCode ||
-        (errors as any).materialName ||
-        (errors as any).applicableFor ||
-        (errors as any).categoryName ||
-        (errors as any).brandGroup ||
-        (errors as any).linkedBrands ||
-        (errors as any).status;
+        (errors as Record<string, string>).materialId ||
+        (errors as Record<string, string>).materialCode ||
+        (errors as Record<string, string>).materialName ||
+        (errors as Record<string, string>).applicableFor ||
+        (errors as Record<string, string>).categoryName ||
+        (errors as Record<string, string>).brandGroup ||
+        (errors as Record<string, string>).linkedBrands ||
+        (errors as Record<string, string>).status;
 
       if (!hasError) setStep(2);
       return;
@@ -173,10 +173,10 @@ export default function MaterialForm() {
       );
 
       const hasError =
-        (errors as any).purchasePrice ||
-        (errors as any).sellingPrice ||
-        (errors as any).tax ||
-        (errors as any).hsnCode;
+        (errors as Record<string, string>).purchasePrice ||
+        (errors as Record<string, string>).sellingPrice ||
+        (errors as Record<string, string>).tax ||
+        (errors as Record<string, string>).hsnCode;
 
       if (!hasError) setStep(3);
       return;
@@ -194,10 +194,10 @@ export default function MaterialForm() {
       );
 
       const hasError =
-        (errors as any).stockQuantity ||
-        (errors as any).minimumStockLevel ||
-        (errors as any).warehouseLocation ||
-        (errors as any).supplierName;
+        (errors as Record<string, string>).stockQuantity ||
+        (errors as Record<string, string>).minimumStockLevel ||
+        (errors as Record<string, string>).warehouseLocation ||
+        (errors as Record<string, string>).supplierName;
 
       if (!hasError) setStep(4);
       return;

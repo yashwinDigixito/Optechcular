@@ -101,7 +101,7 @@ export default function EditUserForm({ user }: Props) {
         type={type}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
@@ -115,10 +115,10 @@ export default function EditUserForm({ user }: Props) {
             : undefined
         }
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -136,7 +136,7 @@ export default function EditUserForm({ user }: Props) {
         fullWidth
         label={label}
         name={name}
-        value={String((formik.values as any)[name])}
+        value={String((formik.values as unknown as Record<string, string | number | boolean>)[name])}
         onChange={(event) => {
           if (name === "twoFactorEnabled") {
             formik.setFieldValue(name, event.target.value === "true");
@@ -147,10 +147,10 @@ export default function EditUserForm({ user }: Props) {
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       >
         {options.map((option) => (
@@ -170,15 +170,15 @@ export default function EditUserForm({ user }: Props) {
         minRows={3}
         label={label}
         name={name}
-        value={(formik.values as any)[name]}
+        value={(formik.values as unknown as Record<string, string | number | boolean>)[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         sx={fieldSx}
         error={Boolean(
-          (formik.touched as any)[name] && (formik.errors as any)[name]
+          (formik.touched as unknown as Record<string, boolean>)[name] && (formik.errors as unknown as Record<string, string>)[name]
         )}
         helperText={
-          (formik.touched as any)[name] ? (formik.errors as any)[name] : ""
+          (formik.touched as unknown as Record<string, boolean>)[name] ? (formik.errors as unknown as Record<string, string>)[name] : ""
         }
       />
     </Grid>
@@ -201,12 +201,12 @@ export default function EditUserForm({ user }: Props) {
       );
 
       const hasError =
-        (errors as any).id ||
-        (errors as any).userId ||
-        (errors as any).fullName ||
-        (errors as any).username ||
-        (errors as any).email ||
-        (errors as any).phone;
+        (errors as unknown as Record<string, string>).id ||
+        (errors as unknown as Record<string, string>).userId ||
+        (errors as unknown as Record<string, string>).fullName ||
+        (errors as unknown as Record<string, string>).username ||
+        (errors as unknown as Record<string, string>).email ||
+        (errors as unknown as Record<string, string>).phone;
 
       if (!hasError) setStep(2);
       return;
@@ -227,13 +227,13 @@ export default function EditUserForm({ user }: Props) {
       );
 
       const hasError =
-        (errors as any).role ||
-        (errors as any).department ||
-        (errors as any).status ||
-        (errors as any).password ||
-        (errors as any).profileImage ||
-        (errors as any).permissions ||
-        (errors as any).accessLevel;
+        (errors as unknown as Record<string, string>).role ||
+        (errors as unknown as Record<string, string>).department ||
+        (errors as unknown as Record<string, string>).status ||
+        (errors as unknown as Record<string, string>).password ||
+        (errors as unknown as Record<string, string>).profileImage ||
+        (errors as unknown as Record<string, string>).permissions ||
+        (errors as unknown as Record<string, string>).accessLevel;
 
       if (!hasError) setStep(3);
       return;
@@ -251,10 +251,10 @@ export default function EditUserForm({ user }: Props) {
       );
 
       const hasError =
-        (errors as any).address ||
-        (errors as any).city ||
-        (errors as any).state ||
-        (errors as any).country;
+        (errors as unknown as Record<string, string>).address ||
+        (errors as unknown as Record<string, string>).city ||
+        (errors as unknown as Record<string, string>).state ||
+        (errors as unknown as Record<string, string>).country;
 
       if (!hasError) setStep(4);
       return;
@@ -270,8 +270,8 @@ export default function EditUserForm({ user }: Props) {
       );
 
       const hasError =
-        (errors as any).totalOrdersManaged ||
-        (errors as any).assignedCustomers;
+        (errors as unknown as Record<string, string>).totalOrdersManaged ||
+        (errors as unknown as Record<string, string>).assignedCustomers;
 
       if (!hasError) setStep(5);
       return;
@@ -292,13 +292,13 @@ export default function EditUserForm({ user }: Props) {
       );
 
       const hasError =
-        (errors as any).lastLogin ||
-        (errors as any).lastActivity ||
-        (errors as any).loginStatus ||
-        (errors as any).twoFactorEnabled ||
-        (errors as any).createdOn ||
-        (errors as any).updatedDate ||
-        (errors as any).createdBy;
+        (errors as unknown as Record<string, string>).lastLogin ||
+        (errors as unknown as Record<string, string>).lastActivity ||
+        (errors as unknown as Record<string, string>).loginStatus ||
+        (errors as unknown as Record<string, string>).twoFactorEnabled ||
+        (errors as unknown as Record<string, string>).createdOn ||
+        (errors as unknown as Record<string, string>).updatedDate ||
+        (errors as unknown as Record<string, string>).createdBy;
 
       if (!hasError) setStep(6);
     }
