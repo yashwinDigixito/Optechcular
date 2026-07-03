@@ -22,6 +22,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -51,6 +52,7 @@ export default function EditLedgerGroupForm({ ledgerGroup }: Props) {
     validationSchema: ledgerGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Ledger Group:", values);
+      toast.success("Updated successfully!");
       router.push("/ledger-groups");
     },
   });

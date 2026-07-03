@@ -84,7 +84,7 @@ export default function AddCustomerForm() {
         console.log("Customer Data:", payload);
 
       
-        toast.success("Customer saved successfully!");
+        toast.success("Saved successfully!");
         
         router.push("/customers");
       } catch (error) {
@@ -580,14 +580,6 @@ export default function AddCustomerForm() {
                         type="submit"
                         variant="contained"
                         sx={primaryButtonSx}
-                        onClick={() => {
-                        
-                          formik.validateForm().then(errors => {
-                            if (Object.keys(errors).length > 0) {
-                              toast.error("Please fix validation errors before saving.");
-                            }
-                          })
-                        }}
                       >
                         Save Customer
                       </Button>

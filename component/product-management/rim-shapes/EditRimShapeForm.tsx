@@ -74,6 +74,7 @@ export default function EditRimShapePage({
       };
 
       console.log("Updated Rim Shape Data Successfully:", payload);
+      toast.success("Updated successfully!");
       router.push("/products/rim-shapes");
     },
   });

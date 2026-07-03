@@ -20,6 +20,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import BackButton, {
   primaryButtonSx,
@@ -84,6 +85,7 @@ export default function EditCustomerForm({ customer }: Props) {
       };
 
       console.log("Updated Customer:", payload);
+      toast.success("Updated successfully!");
       router.push("/customers");
     },
   });

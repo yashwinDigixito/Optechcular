@@ -25,6 +25,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 
 const groupTypes = [
@@ -77,6 +78,7 @@ export default function BrandGroupForm() {
     validationSchema: brandGroupSchema,
     onSubmit: (values) => {
       console.log("Brand Group Data Saved Successfully:", values);
+      toast.success("Saved successfully!");
       router.push("/products/brand-groups");
     },
   });

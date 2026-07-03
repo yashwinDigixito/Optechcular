@@ -19,6 +19,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -118,6 +119,7 @@ export default function EditOrderForm({ order }: Props) {
     validationSchema: orderSchema,
     onSubmit: (values) => {
       console.log("Updated Order:", values);
+      toast.success("Updated successfully!");
       router.push("/orders");
     },
   });

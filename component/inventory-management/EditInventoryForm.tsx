@@ -23,6 +23,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { inventorySchema } from "../common/FormSection/validations";
 import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
@@ -64,6 +65,7 @@ export default function EditInventoryForm({ inventory }: Props) {
     validationSchema: inventorySchema,
     onSubmit: (values) => {
       console.log("Updated Inventory Data Successfully:", values);
+      toast.success("Updated successfully!");
       router.push("/inventory");
     },
   });

@@ -66,6 +66,7 @@ export default function EditFramePage({
     validationSchema: frameValidation,
     onSubmit: (values) => {
       console.log("Frame Record Updated Successfully:", values);
+      toast.success("Updated successfully!");
       router.push("/products/frames");
     },
   });

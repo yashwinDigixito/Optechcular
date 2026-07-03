@@ -22,6 +22,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -84,6 +85,7 @@ export default function EditUserForm({ user }: Props) {
       };
 
       console.log("Updated User:", payload);
+      toast.success("Updated successfully!");
       router.push("/users");
     },
   });

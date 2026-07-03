@@ -22,6 +22,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { orderSchema } from "../common/FormSection/validations";
 import { fieldSx } from "@/component/common/FormSection/FormStyles";
 export default function AddOrderForm() {
@@ -71,6 +72,7 @@ export default function AddOrderForm() {
     validationSchema: orderSchema,
     onSubmit: (values) => {
       console.log("Order Data:", values);
+      toast.success("Saved successfully!");
       router.push("/orders");
     },
   });

@@ -27,6 +27,7 @@ import {
 import { FormikProvider, getIn, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 export default function ContactLensForm() {
   const router = useRouter();
@@ -79,6 +80,7 @@ export default function ContactLensForm() {
     validationSchema: contactLensValidation,
     onSubmit: (values) => {
       console.log(values);
+      toast.success("Saved successfully!");
       router.push("/products/contact-lens");
     },
   });

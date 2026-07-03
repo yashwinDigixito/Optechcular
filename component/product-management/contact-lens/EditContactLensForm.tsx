@@ -28,6 +28,7 @@ import {
 import { FormikProvider, getIn, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "react-toastify";
 
 export default function EditContactLensPage({
   params,
@@ -90,6 +91,7 @@ export default function EditContactLensPage({
     validationSchema: contactLensValidation,
     onSubmit: (values) => {
       console.log("Contact Lens Record Updated Successfully:", values);
+      toast.success("Updated successfully!");
       router.push("/products/contact-lens");
     },
   });

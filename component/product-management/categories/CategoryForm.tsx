@@ -25,6 +25,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 const categoryTypes = ["Product Category"];
 const parentCategories = ["Eyewear", "Vision Care"];
@@ -68,6 +69,7 @@ export default function CategoryForm() {
     validationSchema: categorySchema,
     onSubmit: (values) => {
       console.log("Category Data Saved Successfully:", values);
+      toast.success("Saved successfully!");
       router.push("/products/categories");
     },
   });

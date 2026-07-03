@@ -94,6 +94,7 @@ export default function EditBrandPage({
     validationSchema: brandGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Brand Data Successfully:", values);
+      toast.success("Updated successfully!");
       router.push("/products/brands");
     },
   });

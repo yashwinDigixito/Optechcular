@@ -20,6 +20,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -76,6 +77,7 @@ export default function AddInvoiceForm() {
     validationSchema: invoiceSchema,
     onSubmit: (values) => {
       console.log("Invoice Data:", values);
+      toast.success("Saved successfully!");
       router.push("/invoices");
     },
   });

@@ -23,6 +23,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -78,6 +79,7 @@ export default function EditRoleForm({ role }: Props) {
     validationSchema: roleSchema,
     onSubmit: (values) => {
       console.log("Updated Role:", values);
+      toast.success("Updated successfully!");
       router.push("/roles");
     },
   });

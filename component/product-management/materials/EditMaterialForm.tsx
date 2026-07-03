@@ -77,6 +77,7 @@ export default function EditMaterialPage({
       };
 
       console.log("Updated Material Data Successfully:", payload);
+      toast.success("Updated successfully!");
       router.push("/products/materials");
     },
   });

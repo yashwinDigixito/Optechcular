@@ -24,6 +24,7 @@ import { FormikProvider, useFormik } from "formik";
 import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 export default function MaterialForm() {
   const router = useRouter();
@@ -65,6 +66,7 @@ export default function MaterialForm() {
       };
 
       console.log("Material Data Saved Successfully:", payload);
+      toast.success("Saved successfully!");
       router.push("/products/materials");
     },
   });

@@ -34,6 +34,7 @@ import {
 import { FormikProvider, getIn, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { fieldSx } from "@/component/common/FormSection/FormStyles";
 
 import FormSection from "@/component/common/FormSection";
@@ -122,6 +123,7 @@ export default function AddGRNForm() {
     validationSchema: GRNSchema,
     onSubmit: (values) => {
       console.log("GRN Data:", values);
+      toast.success("Saved successfully!");
       router.push("/grn");
     },
   });

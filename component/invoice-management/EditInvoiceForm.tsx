@@ -18,6 +18,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import { Invoice } from "@/assets/types";
 import BackButton, {
@@ -80,6 +81,7 @@ export default function EditInvoiceForm({ invoice }: Props) {
     validationSchema: invoiceSchema,
     onSubmit: (values) => {
       console.log("Updated Invoice Data:", values);
+      toast.success("Updated successfully!");
       router.push("/invoices");
     },
   });

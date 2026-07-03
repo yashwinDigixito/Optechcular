@@ -80,6 +80,7 @@ export default function EditCategoryPage({
     validationSchema: categorySchema,
     onSubmit: (values) => {
       console.log("Updated Category Data Successfully:", values);
+      toast.success("Updated successfully!");
       router.push("/products/categories");
     },
   });

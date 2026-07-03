@@ -83,6 +83,7 @@ export default function EditBrandGroupPage({
     validationSchema: brandGroupSchema,
     onSubmit: (values) => {
       console.log("Updated Brand Group:", values);
+      toast.success("Updated successfully!");
       router.push("/products/brand-groups");
     },
   });

@@ -25,6 +25,7 @@ import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 const categoriesList = ["Contact Lens", "Optical Lens", "Frame", "Accessories"];
 const brandTypes = ["Manufacturer", "Supplier", "Distributor", "Private Label"];
@@ -74,6 +75,7 @@ export default function BrandForm() {
     validationSchema: brandGroupSchema,
     onSubmit: (values) => {
       console.log("Brand Data Saved Successfully:", values);
+      toast.success("Saved successfully!");
       router.push("/products/brands");
     },
   });

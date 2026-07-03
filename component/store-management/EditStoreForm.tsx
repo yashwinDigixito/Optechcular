@@ -22,6 +22,7 @@ import { fieldSx } from "@/component/common/FormSection/FormStyles";
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import FormSection from "@/component/common/FormSection";
 import BackButton, {
@@ -65,6 +66,7 @@ export default function EditStoreForm({ store }: Props) {
     validationSchema: storeSchema,
     onSubmit: (values) => {
       console.log("Updated Store:", values);
+      toast.success("Updated successfully!");
       router.push("/stores");
     },
   });

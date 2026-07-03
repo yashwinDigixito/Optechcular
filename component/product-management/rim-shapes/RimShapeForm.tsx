@@ -62,6 +62,7 @@ export default function RimShapeForm() {
       };
 
       console.log("Rim Shape Saved Successfully:", payload);
+      toast.success("Saved successfully!");
       router.push("/products/rim-shapes");
     },
   });
