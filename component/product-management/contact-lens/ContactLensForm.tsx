@@ -408,6 +408,7 @@ export default function ContactLensForm() {
                     <Box
                       sx={{
                         p: 2,
+                        pt:3,
                         background: "#EEF6FF",
                         borderRadius: "10px",
                         mb: 2,
@@ -432,7 +433,11 @@ export default function ContactLensForm() {
                           />
                         </Grid>
 
-                        <Grid size={{ xs: 12, md: 2 }}>
+                        <Grid 
+                         sx={{
+                        mb: 1.5,
+                      }}
+                        size={{ xs: 12, md: 2 }}>
                           <Button variant="contained" fullWidth sx={primaryButtonSx}>
                             Apply
                           </Button>
@@ -456,7 +461,11 @@ export default function ContactLensForm() {
                           />
                         </Grid>
 
-                        <Grid size={{ xs: 12, md: 2 }}>
+                        <Grid 
+                         sx={{
+                        mb: 1.5,
+                      }}
+                        size={{ xs: 12, md: 2 }}>
                           <Button variant="contained" fullWidth sx={primaryButtonSx}>
                             Apply
                           </Button>

@@ -1,16 +1,24 @@
 export const fieldSx = {
+  marginBottom: "12px", 
+
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: "#fff",
     fontSize: "15px",
 
     "& input": {
-      fontWeight: 600,
+      fontWeight: 400,
       color: "#111827",
+
+      "&:-webkit-autofill": {
+        WebkitBoxShadow: "0 0 0 1000px white inset !important",
+        WebkitTextFillColor: "#111827 !important",
+        transition: "background-color 5000s ease-in-out 0s",
+      },
     },
 
     "& textarea": {
-      fontWeight: 600,
+      fontWeight: 400,
       color: "#111827",
     },
   },
@@ -24,13 +32,15 @@ export const fieldSx = {
     fontWeight: 600,
   },
 
- 
+  "& .MuiInputLabel-root:not(.MuiInputLabel-shrink)": {
+    transform: "translate(14px, 11px) scale(1)", 
+  },
+
   "& .MuiInputLabel-root.MuiInputLabel-shrink": {
     transform: "translate(14px, -9px) scale(0.90)", 
   },
 
   "& .MuiOutlinedInput-root fieldset legend": {
-  
     fontSize: "0.90em", 
   },
 
@@ -45,15 +55,17 @@ export const fieldSx = {
   },
 
   "& .MuiSelect-select": {
-    fontWeight: 600,
+    fontWeight: 400,
     color: "#111827",
   },
 
   "& .MuiFormHelperText-root": {
+    position: "absolute",
+    bottom: "-24px", 
     marginLeft: 0,
-    marginTop: "4px",
-    fontSize: "14px",
-    fontWeight: 600,
+    fontSize: "13px",
+    left: "14px",
+    fontWeight: 500,
     color: "#DC2626",
   },
 };

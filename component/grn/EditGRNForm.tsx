@@ -114,8 +114,6 @@ export default function EditGRNForm({ grn }: Props) {
     },
   });
 
-  
-
   const textField = (
     label: string,
     name: string,
@@ -789,7 +787,8 @@ export default function EditGRNForm({ grn }: Props) {
                                     error={itemError(index, field)}
                                     helperText={itemHelper(index, field)}
                                     sx={{
-                                      width: 130,
+                                      width: 160,
+                                      marginBottom: "14px",
                                       "& .MuiOutlinedInput-root": {
                                         borderRadius: borderRadius.small,
                                         background: colors.white,
@@ -798,8 +797,13 @@ export default function EditGRNForm({ grn }: Props) {
                                         },
                                       },
                                       "& .MuiFormHelperText-root": {
-                                        fontSize: "10px",
+                                        position: "absolute",
+                                        bottom: "-16px",
                                         marginLeft: 0,
+                                        whiteSpace: "nowrap",
+                                        fontSize: "10px",
+                                        fontWeight: 600,
+                                        color: "#DC2626",
                                       },
                                     }}
                                   />

@@ -438,6 +438,7 @@ export default function EditContactLensPage({
                     <Box
                       sx={{
                         p: 2,
+                        pt: 3.5,
                         background: "#EEF6FF",
                         borderRadius: "10px",
                         mb: 2,
@@ -461,19 +462,15 @@ export default function EditContactLensPage({
     />
   </Grid>
 
-  <Grid size={{ xs: 12, md: 2 }}>
-    <Button
-      variant="contained"
-      fullWidth
-      sx={{
-        ...primaryButtonSx,
-        minWidth: "130px",
-        height: "52px",
-      }}
-    >
-      Apply
-    </Button>
-  </Grid>
+   <Grid 
+                         sx={{
+                        mb: 1.5,
+                      }}
+                        size={{ xs: 12, md: 2 }}>
+                          <Button variant="contained" fullWidth sx={primaryButtonSx}>
+                            Apply
+                          </Button>
+                        </Grid>
 
   <Grid size={{ xs: 12, md: 4 }}>
     <TextField
@@ -492,19 +489,15 @@ export default function EditContactLensPage({
     />
   </Grid>
 
-  <Grid size={{ xs: 12, md: 2 }}>
-    <Button
-      variant="contained"
-      fullWidth
-      sx={{
-        ...primaryButtonSx,
-        minWidth: "130px",
-        height: "52px",
-      }}
-    >
-      Apply
-    </Button>
-  </Grid>
+   <Grid 
+                         sx={{
+                        mb: 1.5,
+                      }}
+                        size={{ xs: 12, md: 2 }}>
+                          <Button variant="contained" fullWidth sx={primaryButtonSx}>
+                            Apply
+                          </Button>
+                        </Grid>
 </Grid>
                     </Box>
 

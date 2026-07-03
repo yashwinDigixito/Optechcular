@@ -21,6 +21,8 @@ import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { toast } from "react-toastify";
+
 import BackButton, {
   primaryButtonSx,
   secondaryButtonSx,
@@ -68,22 +70,30 @@ export default function AddCustomerForm() {
       createdBy: "Admin",
     },
     validationSchema: CustomerSchema,
-    onSubmit: (values) => {
-      const payload = {
-        ...values,
-        address:
-          values.address ||
-          `${values.addressLine1}${
-            values.addressLine2 ? ", " + values.addressLine2 : ""
-          }`,
-      };
+    onSubmit: async (values) => {
+      try {
+        const payload = {
+          ...values,
+          address:
+            values.address ||
+            `${values.addressLine1}${
+              values.addressLine2 ? ", " + values.addressLine2 : ""
+            }`,
+        };
 
-      console.log("Customer Data:", payload);
-      router.push("/customers");
+        console.log("Customer Data:", payload);
+
+      
+        toast.success("Customer saved successfully!");
+        
+        router.push("/customers");
+      } catch (error) {
+   
+        toast.error("Failed to save customer.");
+      }
     },
   });
 
-  
   const textField = (
     label: string,
     name: string,
@@ -141,6 +151,7 @@ export default function AddCustomerForm() {
         (errors as Record<string, string>).fullName ||
         (errors as Record<string, string>).customerType ||
         (errors as Record<string, string>).status;
+
 
       if (!hasError) setStep(2);
       return;
@@ -569,6 +580,14 @@ export default function AddCustomerForm() {
                         type="submit"
                         variant="contained"
                         sx={primaryButtonSx}
+                        onClick={() => {
+                        
+                          formik.validateForm().then(errors => {
+                            if (Object.keys(errors).length > 0) {
+                              toast.error("Please fix validation errors before saving.");
+                            }
+                          })
+                        }}
                       >
                         Save Customer
                       </Button>

@@ -1,4 +1,3 @@
-
 import {
   FONT_FAMILY,
   FONT_SIZE,
@@ -28,10 +27,6 @@ import {
   getFadeInStyle,
 } from "@/component/common/ViewPage";
 
-
-
-
-
 export function ModernCard({
   title,
   children,
@@ -42,7 +37,7 @@ export function ModernCard({
   return (
     <Card sx={modernCard}>
       <Typography sx={cardTitle}>{title}</Typography>
-      <Divider sx={{ my: 2 }} />
+      <Divider sx={{ my: 2.5, opacity: 0.6 }} />
       {children}
     </Card>
   );
@@ -70,7 +65,7 @@ export function EditableInfoLine({
       sx={{
         py: 1.5,
         alignItems: { xs: "stretch", sm: "center" },
-        borderBottom: "1px solid #E2E8F0",
+        borderBottom: "1px solid rgba(226, 232, 240, 0.6)",
         "&:last-child": { borderBottom: "none" },
       }}
     >
@@ -94,208 +89,292 @@ export function EditableTextField({ name }: { name: string }) {
       onBlur={formik.handleBlur}
       error={error}
       helperText={error ? String(formik.errors[name]) : ""}
+      sx={{
+        "& .MuiOutlinedInput-root": {
+          borderRadius: "10px",
+          backgroundColor: "#F8FAFC",
+          transition: "all 0.2s",
+          "&:hover": { backgroundColor: "#F1F5F9" },
+          "&.Mui-focused": { backgroundColor: "#FFF", boxShadow: "0 0 0 3px rgba(37, 99, 235, 0.1)" }
+        }
+      }}
     />
   );
 }
 
+
 export const heroCard = {
-  p: { xs: 2.5, md: 3 },
+  p: { xs: 3, md: 4 },
   mt: 2,
-  borderRadius: "24px",
-  boxShadow: "0 20px 45px rgba(15, 23, 42, 0.08)",
-  border: "1px solid #E2E8F0",
-  bgcolor: themeConfig.colors.white,
+  borderRadius: "28px",
+  boxShadow: "0 20px 40px rgba(37, 99, 235, 0.15)",
+  background: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #3B82F6 100%)",
+  color: "#ffffff",
+  position: "relative",
+  overflow: "hidden",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   flexWrap: "wrap",
-  gap: 2,
-  
+  gap: 3,
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: "-50%",
+    left: "-50%",
+    width: "200%",
+    height: "200%",
+    background: "radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%)",
+    opacity: 0.8,
+    pointerEvents: "none",
+  },
+  "& > *": {
+    position: "relative",
+    zIndex: 2,
+  }
 };
 
 export const heroAvatar = {
-  width: 64,
-  height: 64,
-  bgcolor: themeConfig.colors.primaryLight,
-  color: themeConfig.colors.primary,
+  width: 72,
+  height: 72,
+  bgcolor: "rgba(255, 255, 255, 0.15)",
+  color: "#ffffff",
+  backdropFilter: "blur(10px)",
+  border: "2px solid rgba(255, 255, 255, 0.3)",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+  "& svg": { fontSize: "36px" }
 };
 
 export const pageTitle = {
-  fontSize: { xs: "22px", md: FONT_SIZE.PAGE_HEADING },
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontSize: { xs: "24px", md: "32px" },
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.HEADING,
-  color: themeConfig.colors.textMain,
+  color: "#ffffff",
+  letterSpacing: "-0.5px",
 };
 
 export const headerSubTitle = {
   mt: 0.5,
-  color: themeConfig.colors.textSecondary,
-  fontSize: FONT_SIZE.BODY,
+  color: "rgba(255, 255, 255, 0.85)",
+  fontSize: "15px",
   fontFamily: FONT_FAMILY.BODY,
+  fontWeight: 500,
 };
 
 export const statusChip = {
-  bgcolor: themeConfig.colors.successBg,
-  color: themeConfig.colors.success,
-  fontWeight: FONT_WEIGHT.BOLD,
+  bgcolor: "rgba(255, 255, 255, 0.2)",
+  color: "#ffffff",
+  fontWeight: 700,
   fontFamily: FONT_FAMILY.BODY,
+  backdropFilter: "blur(8px)",
   borderRadius: "999px",
+  border: "1px solid rgba(255, 255, 255, 0.3)",
 };
 
 export const primaryBtn = {
-  bgcolor: themeConfig.colors.primary,
-  color: themeConfig.colors.white,
+  bgcolor: "#ffffff",
+  color: "#2563EB",
   textTransform: "none",
-  borderRadius: "12px",
-  fontWeight: FONT_WEIGHT.BOLD,
+  borderRadius: "14px",
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.BUTTON,
-  px: 2.5,
-  py: 1,
+  px: 3.5,
+  py: 1.2,
+  boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
+  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
   "&:hover": {
-    bgcolor: themeConfig.colors.primary,
+    bgcolor: "#F8FAFC",
+    transform: "translateY(-3px)",
+    boxShadow: "0 12px 25px rgba(0,0,0,0.2)",
   },
 };
 
 export const outlineBtn = {
   textTransform: "none",
-  borderRadius: "12px",
-  fontWeight: FONT_WEIGHT.BOLD,
+  borderRadius: "14px",
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.BUTTON,
-  color: themeConfig.colors.error,
-  border: `1px solid ${themeConfig.colors.error}`,
-  px: 2.5,
-  py: 1,
+  color: "#ffffff",
+  border: `2px solid rgba(255, 255, 255, 0.5)`,
+  px: 3.5,
+  py: 1.2,
+  transition: "all 0.3s",
+  "&:hover": {
+    background: "rgba(255,255,255,0.1)",
+    borderColor: "#ffffff"
+  }
 };
 
+
 export const statCard = {
-  p: 2.5,
-  borderRadius: "20px",
-  boxShadow: "0 14px 30px rgba(15, 23, 42, 0.06)",
-  border: "1px solid #E2E8F0",
-  bgcolor: themeConfig.colors.white,
+  p: 3,
+  borderRadius: "24px",
+  boxShadow: "0 10px 40px rgba(15, 23, 42, 0.04)",
+  border: "1px solid rgba(226, 232, 240, 0.8)",
+  bgcolor: "rgba(255, 255, 255, 0.9)",
+  backdropFilter: "blur(20px)",
   display: "flex",
   alignItems: "center",
-  gap: 2,
+  gap: 2.5,
+  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+  "&:hover": {
+    transform: "translateY(-5px)",
+    boxShadow: "0 20px 40px rgba(37, 99, 235, 0.08)",
+    borderColor: "rgba(37, 99, 235, 0.2)",
+  },
 };
 
 export const statIcon = {
-  width: 54,
-  height: 54,
-  borderRadius: "16px",
-  bgcolor: themeConfig.colors.primaryLight,
-  color: themeConfig.colors.primary,
+  width: 60,
+  height: 60,
+  borderRadius: "18px",
+  background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
+  color: "#2563EB",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+  boxShadow: "inset 0 2px 4px rgba(255,255,255,0.5)",
+  "& svg": {
+    fontSize: "28px",
+  }
 };
 
 export const statValue = {
-  fontSize: FONT_SIZE.SECTION_HEADING,
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontSize: "26px",
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.HEADING,
   color: themeConfig.colors.textMain,
+  lineHeight: 1.2,
 };
 
 export const statLabel = {
   color: themeConfig.colors.textSecondary,
-  fontSize: FONT_SIZE.SMALL,
+  fontSize: "13px",
+  fontWeight: 600,
   fontFamily: FONT_FAMILY.BODY,
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  mt: 0.5
 };
 
 export const modernCard = {
-  p: 3,
-  borderRadius: "22px",
-  boxShadow: "0 14px 30px rgba(15, 23, 42, 0.06)",
-  border: "1px solid #E2E8F0",
-  bgcolor: themeConfig.colors.white,
+  p: { xs: 3, md: 4 },
+  borderRadius: "28px",
+  boxShadow: "0 12px 40px rgba(15, 23, 42, 0.03)",
+  border: "1px solid rgba(226, 232, 240, 0.6)",
+  bgcolor: "#ffffff",
+  position: "relative",
+  overflow: "hidden",
+  transition: "box-shadow 0.3s ease",
+  "&:hover": {
+    boxShadow: "0 16px 50px rgba(15, 23, 42, 0.06)",
+  }
 };
 
 export const cardTitle = {
-  fontSize: FONT_SIZE.SECTION_HEADING,
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontSize: "20px",
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.HEADING,
   color: themeConfig.colors.textMain,
 };
 
 export const branchCard = {
-  p: 2,
-  borderRadius: "18px",
+  p: 3,
+  borderRadius: "20px",
   boxShadow: "none",
-  bgcolor: "#F8FAFC",
+  background: "linear-gradient(145deg, #F8FAFC 0%, #F1F5F9 100%)",
   border: "1px solid #E2E8F0",
+  transition: "all 0.3s ease",
+  "&:hover": {
+    transform: "scale(1.02)",
+    background: "linear-gradient(145deg, #ffffff 0%, #F8FAFC 100%)",
+    boxShadow: "0 12px 24px rgba(15, 23, 42, 0.04)",
+  }
 };
 
 export const branchName = {
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontWeight: 700,
+  fontSize: "15px",
   fontFamily: FONT_FAMILY.BODY,
   color: themeConfig.colors.textMain,
 };
 
 export const branchValue = {
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontWeight: 800,
+  fontSize: "16px",
   fontFamily: FONT_FAMILY.BODY,
-  color: themeConfig.colors.success,
+  color: "#16A34A",
 };
 
 export const progressStyle = {
-  mt: 1.5,
+  mt: 2,
   height: 8,
   borderRadius: 10,
-  bgcolor: "#E2E8F0",
+  bgcolor: "rgba(226, 232, 240, 0.8)",
   "& .MuiLinearProgress-bar": {
-    bgcolor: themeConfig.colors.primary,
+    background: "linear-gradient(90deg, #3B82F6 0%, #2563EB 100%)",
     borderRadius: 10,
   },
 };
 
 export const profileCard = {
-  p: 3,
-  borderRadius: "24px",
-  boxShadow: "0 16px 35px rgba(15, 23, 42, 0.08)",
+  p: 4,
+  borderRadius: "28px",
+  boxShadow: "0 20px 45px rgba(15, 23, 42, 0.06)",
   border: "1px solid #E2E8F0",
-  bgcolor: themeConfig.colors.white,
+  bgcolor: "#ffffff",
   textAlign: "center",
+  position: "relative",
+  overflow: "hidden"
 };
 
 export const profileAvatar = {
-  width: 90,
-  height: 90,
+  width: 100,
+  height: 100,
   mx: "auto",
-  mb: 2,
-  bgcolor: themeConfig.colors.primary,
-  color: themeConfig.colors.white,
-  fontSize: "34px",
-  fontWeight: FONT_WEIGHT.BOLD,
+  mb: 2.5,
+  background: "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
+  color: "#ffffff",
+  fontSize: "40px",
+  fontWeight: 800,
+  boxShadow: "0 10px 25px rgba(37, 99, 235, 0.3)",
 };
 
 export const profileTitle = {
-  fontSize: FONT_SIZE.SECTION_HEADING,
-  fontWeight: FONT_WEIGHT.BOLD,
+  fontSize: "22px",
+  fontWeight: 800,
   fontFamily: FONT_FAMILY.HEADING,
   color: themeConfig.colors.textMain,
 };
 
 export const profileSubTitle = {
-  color: themeConfig.colors.textSecondary,
-  fontSize: FONT_SIZE.SMALL,
+  color: "#2563EB",
+  fontSize: "14px",
+  fontWeight: 700,
   fontFamily: FONT_FAMILY.BODY,
-  mt: 0.5,
+  mt: 1,
+  backgroundColor: "#EFF6FF",
+  display: "inline-block",
+  px: 2,
+  py: 0.5,
+  borderRadius: "999px"
 };
 
 export const editableLabel = {
   width: { xs: "100%", sm: "200px" },
   flexShrink: 0,
-  fontSize: FONT_SIZE.BODY,
+  fontSize: "13px",
   color: themeConfig.colors.textSecondary,
-  fontWeight: FONT_WEIGHT.MEDIUM,
+  fontWeight: 700,
   fontFamily: FONT_FAMILY.SUB_HEADING,
   textTransform: "uppercase",
   letterSpacing: "0.5px",
 };
 
 export const smallText = {
-  mt: 1,
+  mt: 1.5,
   color: themeConfig.colors.textSecondary,
-  fontSize: FONT_SIZE.SMALL,
+  fontSize: "13px",
+  fontWeight: 600,
   fontFamily: FONT_FAMILY.BODY,
 };

@@ -25,6 +25,9 @@ type Props = {
 type ContactLensDetail = ContactLens["contactLensDetails"][number];
 
 const fieldSx = {
+
+  marginBottom: "18px",
+
   "& .MuiOutlinedInput-root": {
     height: 42,
     borderRadius: "8px",
@@ -48,14 +51,21 @@ const fieldSx = {
   },
 
   "& .MuiFormHelperText-root": {
+  
+    position: "absolute",
+    bottom: "-18px",
     marginLeft: 0,
-    marginTop: "4px",
+    
+ 
+    whiteSpace: "nowrap", 
+    
     fontSize: "11px",
+    pt:2,
+    pl:1,
     fontWeight: 600,
     color: "#DC2626",
   },
 };
-
 export default function ContactLensVariants({ formik }: Props) {
   const generateEANBarcode = () => {
     let result = "890";

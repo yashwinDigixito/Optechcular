@@ -35,25 +35,20 @@ import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
-import {
-  FONT_FAMILY,
-  FONT_SIZE,
-  FONT_WEIGHT,
-  themeConfig,
-} from "@/assets/constants";
-
-import {
-  IconLine,
-  InfoLine,
-  SideCard,
-  getFadeInStyle,
-} from "@/component/common/ViewPage";
+import { themeConfig } from "@/assets/constants";
+import { IconLine } from "@/component/common/ViewPage";
 
 import BackButton from "../common/BackButton";
 import { profileSchema } from "../common/FormSection/validations";
-import { branchCard, branchName, branchValue, EditableInfoLine, EditableTextField, headerSubTitle, heroAvatar, heroCard, ModernCard, outlineBtn, pageTitle, primaryBtn, profileAvatar, profileCard, profileSubTitle, profileTitle, progressStyle, smallText, statCard, statIcon, statLabel, statusChip, statValue } from "./profiletheme";
+import { 
+  branchCard, branchName, branchValue, EditableInfoLine, 
+  EditableTextField, headerSubTitle, heroAvatar, heroCard, 
+  ModernCard, outlineBtn, pageTitle, primaryBtn, profileAvatar, 
+  profileCard, profileSubTitle, profileTitle, progressStyle, 
+  smallText, statCard, statIcon, statLabel, statusChip, statValue 
+} from "./profiletheme";
 
-const { colors, borderRadius } = themeConfig;
+const { colors } = themeConfig;
 
 export default function ProfilePage() {
   const [isEdit, setIsEdit] = useState(false);
@@ -88,26 +83,10 @@ export default function ProfilePage() {
   const profile = formik.values;
 
   const stats = [
-    {
-      label: "Total Stores",
-      value: profile.totalStores,
-      icon: <StoreOutlinedIcon />,
-    },
-    {
-      label: "Total Users",
-      value: profile.totalUsers,
-      icon: <PeopleOutlineOutlinedIcon />,
-    },
-    {
-      label: "Products",
-      value: profile.totalProducts,
-      icon: <Inventory2OutlinedIcon />,
-    },
-    {
-      label: "Monthly Sales",
-      value: profile.monthlySales,
-      icon: <TrendingUpOutlinedIcon />,
-    },
+    { label: "Total Stores", value: profile.totalStores, icon: <StoreOutlinedIcon /> },
+    { label: "Total Users", value: profile.totalUsers, icon: <PeopleOutlineOutlinedIcon /> },
+    { label: "Products", value: profile.totalProducts, icon: <Inventory2OutlinedIcon /> },
+    { label: "Monthly Sales", value: profile.monthlySales, icon: <TrendingUpOutlinedIcon /> },
   ];
 
   return (
@@ -117,8 +96,9 @@ export default function ProfilePage() {
         onSubmit={formik.handleSubmit}
         sx={{
           minHeight: "100vh",
-          bgcolor: "#F8FAFC",
-          pb: 5,
+        
+          background: "radial-gradient(circle at top left, #F8FAFC 0%, #F1F5F9 100%)",
+          pb: 8,
         }}
       >
         <BackButton href="/dashboard" />
@@ -126,19 +106,19 @@ export default function ProfilePage() {
         <Container maxWidth="xl">
           <Card sx={heroCard}>
             <Box>
-              <Stack direction="row" spacing={2} sx={{alignItems:"center"}}>
+              <Stack direction="row" spacing={3} sx={{alignItems:"center"}}>
                 <Avatar sx={heroAvatar}>
                   <StoreOutlinedIcon />
                 </Avatar>
 
                 <Box>
-                  <Stack direction="row" spacing={1.2} sx={{alignItems:"center"}}>
+                  <Stack direction="row" spacing={1.5} sx={{alignItems:"center", mb: 0.5}}>
                     <Typography sx={pageTitle}>
                       {profile.companyName}
                     </Typography>
 
                     <Chip
-                      icon={<VerifiedOutlinedIcon />}
+                      icon={<VerifiedOutlinedIcon fontSize="small" />}
                       label={profile.status}
                       size="small"
                       sx={statusChip}
@@ -146,7 +126,7 @@ export default function ProfilePage() {
                   </Stack>
 
                   <Typography sx={headerSubTitle}>
-                    {profile.businessType} • Store Code: {profile.storeCode}
+                    {profile.businessType} &nbsp;•&nbsp; Store Code: {profile.storeCode}
                   </Typography>
                 </Box>
               </Stack>
@@ -161,21 +141,12 @@ export default function ProfilePage() {
                 Edit Profile
               </Button>
             ) : (
-              <Stack direction="row" spacing={1}>
-                <Button type="submit" startIcon={<SaveOutlinedIcon />} sx={primaryBtn}>
-                  Save
-                </Button>
-
-                <Button
-                  type="button"
-                  startIcon={<CloseIcon />}
-                  onClick={() => {
-                    formik.resetForm();
-                    setIsEdit(false);
-                  }}
-                  sx={outlineBtn}
-                >
+              <Stack direction="row" spacing={2}>
+                <Button type="button" startIcon={<CloseIcon />} onClick={() => { formik.resetForm(); setIsEdit(false); }} sx={outlineBtn}>
                   Cancel
+                </Button>
+                <Button type="submit" startIcon={<SaveOutlinedIcon />} sx={{...primaryBtn, bgcolor: "#10B981", color: "#FFF", "&:hover": { bgcolor: "#059669" }}}>
+                  Save Changes
                 </Button>
               </Stack>
             )}
@@ -195,9 +166,9 @@ export default function ProfilePage() {
             ))}
           </Grid>
 
-          <Grid container spacing={3} sx={{ mt: 3 }}>
+          <Grid container spacing={4} sx={{ mt: 2 }}>
             <Grid size={{ xs: 12, lg: 8 }}>
-              <Stack spacing={3}>
+              <Stack spacing={4}>
                 <ModernCard title="Personal Details">
                   <EditableInfoLine isEdit={isEdit} name="ownerName" label="Owner Name" />
                   <EditableInfoLine isEdit={isEdit} name="email" label="Primary Email" />
@@ -215,7 +186,7 @@ export default function ProfilePage() {
                 </ModernCard>
 
                 <ModernCard title="Branch Performance">
-                  <Grid container spacing={2}>
+                  <Grid container spacing={3}>
                     {[
                       ["Main Showroom", "₹3.4L", 82],
                       ["Warehouse Hub", "₹2.1L", 64],
@@ -247,14 +218,16 @@ export default function ProfilePage() {
             </Grid>
 
             <Grid size={{ xs: 12, lg: 4 }}>
-              <Stack spacing={3} sx={{ position: { lg: "sticky" }, top: 24 }}>
+              <Stack spacing={4} sx={{ position: { lg: "sticky" }, top: 32 }}>
                 <Card sx={profileCard}>
                   <Avatar sx={profileAvatar}>
                     {profile.companyName.charAt(0)}
                   </Avatar>
 
                   {isEdit ? (
-                    <EditableTextField name="companyName" />
+                    <Box sx={{ mb: 2 }}>
+                      <EditableTextField name="companyName" />
+                    </Box>
                   ) : (
                     <Typography sx={profileTitle}>
                       {profile.companyName}
@@ -265,27 +238,31 @@ export default function ProfilePage() {
                     {profile.plan}
                   </Typography>
 
-                  <Divider sx={{ my: 2 }} />
+                  <Divider sx={{ my: 3, opacity: 0.6 }} />
 
                   <Typography sx={smallText}>
-                    Established {profile.established}
+                    Established Since {profile.established}
                   </Typography>
                 </Card>
 
                 <ModernCard title="Contact Profile">
-                  <IconLine icon={<MailOutlineOutlinedIcon sx={{ color: colors.primary }} />} text={profile.email} />
-                  <IconLine icon={<PhoneOutlinedIcon sx={{ color: colors.primary }} />} text={profile.phone} />
-                  <IconLine icon={<BadgeOutlinedIcon sx={{ color: colors.primary }} />} text={`Store Code: ${profile.storeCode}`} />
-                  <IconLine icon={<LocationOnOutlinedIcon sx={{ color: colors.primary }} />} text={profile.address} />
+                  <Stack spacing={2}>
+                    <IconLine icon={<MailOutlineOutlinedIcon sx={{ color: "#2563EB" }} />} text={profile.email} />
+                    <IconLine icon={<PhoneOutlinedIcon sx={{ color: "#2563EB" }} />} text={profile.phone} />
+                    <IconLine icon={<BadgeOutlinedIcon sx={{ color: "#2563EB" }} />} text={`Store Code: ${profile.storeCode}`} />
+                    <IconLine icon={<LocationOnOutlinedIcon sx={{ color: "#2563EB" }} />} text={profile.address} />
+                  </Stack>
                 </ModernCard>
 
                 <ModernCard title="Operational Metrics">
-                  <IconLine icon={<Inventory2OutlinedIcon sx={{ color: colors.primary }} />} text={`Inventory Value: ${profile.inventoryValue}`} />
-                  <IconLine icon={<VisibilityOutlinedIcon sx={{ color: colors.primary }} />} text="Frame Stock: 860 Units" />
-                  <IconLine icon={<PaymentsOutlinedIcon sx={{ color: colors.primary }} />} text="Pending Payments: ₹1.2L" />
-                  <IconLine icon={<ShoppingCartOutlinedIcon sx={{ color: colors.primary }} />} text="Purchase Orders: 36 Orders" />
-                  <IconLine icon={<ReceiptLongOutlinedIcon sx={{ color: colors.primary }} />} text="Invoices Generated: 128 Invoices" />
-                  <IconLine icon={<AssignmentIndOutlinedIcon sx={{ color: colors.primary }} />} text="Recent Activity: Profile reviewed" />
+                  <Stack spacing={2}>
+                    <IconLine icon={<Inventory2OutlinedIcon sx={{ color: "#2563EB" }} />} text={`Inventory Value: ${profile.inventoryValue}`} />
+                    <IconLine icon={<VisibilityOutlinedIcon sx={{ color: "#2563EB" }} />} text="Frame Stock: 860 Units" />
+                    <IconLine icon={<PaymentsOutlinedIcon sx={{ color: "#2563EB" }} />} text="Pending Payments: ₹1.2L" />
+                    <IconLine icon={<ShoppingCartOutlinedIcon sx={{ color: "#2563EB" }} />} text="Purchase Orders: 36 Orders" />
+                    <IconLine icon={<ReceiptLongOutlinedIcon sx={{ color: "#2563EB" }} />} text="Invoices Generated: 128 Invoices" />
+                    <IconLine icon={<AssignmentIndOutlinedIcon sx={{ color: "#2563EB" }} />} text="Recent Activity: Profile reviewed" />
+                  </Stack>
                 </ModernCard>
               </Stack>
             </Grid>
@@ -295,4 +272,3 @@ export default function ProfilePage() {
     </FormikProvider>
   );
 }
-
