@@ -793,7 +793,7 @@ export default function AddGRNForm() {
                               <TableCell
                                 key={head}
                                 sx={{
-                                  textAlign: "center",
+                                  textAlign: "left",
                                   fontWeight: FONT_WEIGHT.BOLD,
                                   fontFamily: FONT_FAMILY.BODY,
                                   color: colors.textMain,
@@ -852,17 +852,25 @@ export default function AddGRNForm() {
                                     error={itemError(index, field)}
                                     helperText={itemHelper(index, field)}
                                     sx={{
-                                      width: 130,
+                                      width: 180,
+                                        
+                                      marginBottom: "14px",
                                       "& .MuiOutlinedInput-root": {
+                                        fontSize: "14px",
                                         borderRadius: borderRadius.small,
                                         background: colors.white,
                                         "& input": {
-                                          fontWeight: 600,
+                                          fontWeight: 500,
                                         },
                                       },
                                       "& .MuiFormHelperText-root": {
-                                        fontSize: "10px",
+                                        position: "absolute",
+                                        bottom: "-16px",
                                         marginLeft: 0,
+                                        whiteSpace: "nowrap",
+                                        fontSize: "10px",
+                                        fontWeight: 600,
+                                        color: "#DC2626",
                                       },
                                     }}
                                   />

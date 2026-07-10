@@ -51,6 +51,7 @@ const Navbar = ({
   localStorage.removeItem(
     "isLoggedIn"
   );
+  window.dispatchEvent(new Event('authChange'));
   handleClose();
   router.replace("/");
 };

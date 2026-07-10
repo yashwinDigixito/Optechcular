@@ -730,7 +730,7 @@ export default function EditGRNForm({ grn }: Props) {
                               <TableCell
                                 key={head}
                                 sx={{
-                                  textAlign: "center",
+                                  textAlign: "left",
                                   fontWeight: FONT_WEIGHT.BOLD,
                                   fontFamily: FONT_FAMILY.BODY,
                                   color: colors.textMain,
@@ -789,13 +789,15 @@ export default function EditGRNForm({ grn }: Props) {
                                     error={itemError(index, field)}
                                     helperText={itemHelper(index, field)}
                                     sx={{
-                                      width: 160,
+                                      width: 180,
+                                        
                                       marginBottom: "14px",
                                       "& .MuiOutlinedInput-root": {
+                                        fontSize: "14px",
                                         borderRadius: borderRadius.small,
                                         background: colors.white,
                                         "& input": {
-                                          fontWeight: 600,
+                                          fontWeight: 500,
                                         },
                                       },
                                       "& .MuiFormHelperText-root": {

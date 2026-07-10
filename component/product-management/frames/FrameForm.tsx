@@ -273,27 +273,11 @@ export default function FrameForm() {
                     </Typography>
 
                     <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                      {["Optical Frame", "Sunglasses"].map((item) => (
+                      {["Optical Frame", "Sunglasses","Rx-able", "Clip-on"].map((item) => (
                         <FormControlLabel
                           key={item}
                           control={
                             <Radio
-                              checked={formik.values.category === item}
-                              onChange={() =>
-                                formik.setFieldValue("category", item)
-                              }
-                              size="small"
-                            />
-                          }
-                          label={item}
-                        />
-                      ))}
-
-                      {["Rx-able", "Clip-on"].map((item) => (
-                        <FormControlLabel
-                          key={item}
-                          control={
-                            <Checkbox
                               checked={formik.values.category === item}
                               onChange={() =>
                                 formik.setFieldValue("category", item)
@@ -331,7 +315,7 @@ export default function FrameForm() {
 
                   {selectField("Tax % *", "tax", ["5", "12", "18"], 3)}
 
-                  <Grid size={{ xs: 12, md: 3 }}>
+                  <Grid size={{ xs: 12,}} sx={{ mt: -2 }}>
                     <Box
                       sx={{
                         display: "flex",

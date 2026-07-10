@@ -12,15 +12,11 @@ children: React.ReactNode;
     const pathname = usePathname();
 
     useEffect(() => {
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
 
-    if (!isLoggedIn && pathname !== "/") {
-    router.replace("/");
-    }
-
-    if (isLoggedIn && pathname === "/") {
-    router.replace("/dashboard");
-    }
+        if (!isLoggedIn && pathname !== "/") {
+            router.replace("/");
+        }
     }, [pathname, router]);
 
     return <>{children}</>;

@@ -45,7 +45,7 @@ export default async function CustomerViewPage({
 
     return (
         <Box sx={{ width: "100%", minHeight: "100vh", bgcolor: colors.bgLight }}>
-            {/* Navigation Header */}
+           
   <BackButton
   href="/customers"
   fadeInStyle={getFadeInStyle(0.1)}
@@ -181,7 +181,7 @@ export default async function CustomerViewPage({
                         </Stack>
                     </Box>
 
-                    {/* Right Section (Sticky Component) */}
+               
                     <Box 
                         sx={{ 
                             width: { xs: "100%", lg: "40%" },

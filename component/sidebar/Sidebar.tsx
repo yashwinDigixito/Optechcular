@@ -41,7 +41,7 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import { usePathname } from "next/navigation";
 
 const sidebarMenus = [
-  { title: "Dashboard", icon: <DashboardOutlinedIcon />, path: "/dashboard" },
+  { title: "Dashboard", icon: <DashboardOutlinedIcon />, path: "/" },
   { title: "Customer Management", icon: <UserCircle />, path: "/customers" },
   {
     title: "Product Management",
@@ -162,7 +162,7 @@ export default function SidebarMenu({ collapsed }: Props) {
         }}
       >
         {collapsed ? (
-          <Link href="/dashboard" style={{ textDecoration: "none" }}>
+          <Link href="/" style={{ textDecoration: "none" }}>
             <Box
               sx={{
                 width: 56,
@@ -184,7 +184,7 @@ export default function SidebarMenu({ collapsed }: Props) {
           </Link>
         ) : (
           <>
-            <Link href="/dashboard" style={{ textDecoration: "none" }}>
+            <Link href="/" style={{ textDecoration: "none" }}>
               <Typography
                 sx={{
                   fontSize: "24px",

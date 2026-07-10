@@ -31,6 +31,7 @@ import {
 import { FormikProvider, useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "react-toastify";
 
 export default function EditFramePage({
   params,
@@ -266,7 +267,7 @@ export default function EditFramePage({
                 </FormSection>
               )}
 
-              {step === 2 && (
+                           {step === 2 && (
                 <FormSection
                   title="2. Category & Tax Details"
                   description="Update category, gender, HSN code, tax, and serial number preference."
@@ -288,7 +289,7 @@ export default function EditFramePage({
                     </Typography>
 
                     <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                      {["Optical Frame", "Sunglasses"].map((item) => (
+                      {["Optical Frame", "Sunglasses","Rx-able", "Clip-on"].map((item) => (
                         <FormControlLabel
                           key={item}
                           control={
@@ -304,21 +305,7 @@ export default function EditFramePage({
                         />
                       ))}
 
-                      {["Rx-able", "Clip-on"].map((item) => (
-                        <FormControlLabel
-                          key={item}
-                          control={
-                            <Checkbox
-                              checked={formik.values.category === item}
-                              onChange={() =>
-                                formik.setFieldValue("category", item)
-                              }
-                              size="small"
-                            />
-                          }
-                          label={item}
-                        />
-                      ))}
+                     
                     </Box>
 
                     {formik.touched.category && formik.errors.category && (
@@ -327,7 +314,7 @@ export default function EditFramePage({
                           color: colors.error,
                           fontSize: "11px",
                           fontWeight: 600,
-                          mt: 0.5,
+                          mt: 2.5,
                         }}
                       >
                         {formik.errors.category}
@@ -346,7 +333,8 @@ export default function EditFramePage({
 
                   {selectField("Tax % *", "tax", ["5", "12", "18"], 3)}
 
-                  <Grid size={{ xs: 12, md: 3 }}>
+                
+                  <Grid size={{ xs: 12 }} sx={{ mt: -2 }}>
                     <Box
                       sx={{
                         display: "flex",
